@@ -1,0 +1,3665 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Act. 3.2 · Migrar la MiniApp a Laravel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f5f0e6;
+      --ink: #1d1b1a;
+      --red: #ff2d20;
+      --teal: #0f766e;
+      --amber: #e8a317;
+      --card: #fffdf8;
+      --line: #d9cfba;
+      --ok: #2b8a3e;
+      --ok-bg: #eaf7ee;
+      --ko: #c92a2a;
+      --ko-bg: #ffe9e6;
+      --muted: #6b6355
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 70px
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper) radial-gradient(#d9cfba 1px, transparent 1px) 0 0/22px 22px;
+      color: var(--ink);
+      font: 16px/1.6 Figtree, sans-serif
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: Unbounded, sans-serif;
+      line-height: 1.15;
+      margin: 0 0 .6em
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 9;
+      background: var(--ink);
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      align-items: center
+    }
+
+    nav a {
+      color: #f5f0e6;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 99px;
+      white-space: nowrap
+    }
+
+    nav a:hover,
+    nav a.on {
+      background: var(--red)
+    }
+
+    #bar {
+      margin-left: auto;
+      min-width: 150px;
+      color: #f5f0e6;
+      font: 12px JetBrains Mono
+    }
+
+    #bar i {
+      display: block;
+      height: 6px;
+      background: #444;
+      border-radius: 9px;
+      margin-top: 3px
+    }
+
+    #bar b {
+      display: block;
+      height: 6px;
+      width: 0;
+      background: var(--amber);
+      border-radius: 9px;
+      transition: .3s
+    }
+
+    header {
+      padding: 56px 6vw 40px;
+      border-bottom: 4px solid var(--ink)
+    }
+
+    header h1 {
+      font-size: clamp(28px, 5vw, 54px);
+      max-width: 900px
+    }
+
+    header h1 em {
+      color: var(--red);
+      font-style: normal
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      font: 600 12px JetBrains Mono;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin: 0 6px 6px 0
+    }
+
+    .badge.r {
+      background: var(--red)
+    }
+
+    .badge.t {
+      background: var(--teal)
+    }
+
+    .badge.a {
+      background: var(--amber);
+      color: var(--ink)
+    }
+
+    .lede {
+      max-width: 780px;
+      font-size: 18px
+    }
+
+    main {
+      max-width: 980px;
+      margin: auto;
+      padding: 0 5vw 80px
+    }
+
+    section {
+      margin-top: 56px
+    }
+
+    h2 {
+      font-size: 26px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    h2 .n {
+      background: var(--red);
+      color: #fff;
+      border-radius: 10px;
+      padding: 2px 12px;
+      font-size: 20px
+    }
+
+    h2 .min {
+      font: 600 12px JetBrains Mono;
+      background: var(--amber);
+      color: var(--ink);
+      padding: 3px 9px;
+      border-radius: 99px
+    }
+
+    h3 {
+      font-size: 17px;
+      margin-top: 1.6em
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 16px 0;
+      box-shadow: 5px 5px 0 var(--ink)
+    }
+
+    .tip {
+      border-left: 6px solid var(--teal);
+      background: #e6f3f1;
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0
+    }
+
+    .tip.warn {
+      border-left-color: var(--red);
+      background: var(--ko-bg)
+    }
+
+    .exp {
+      border-left: 6px solid var(--ok);
+      background: var(--ok-bg);
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      margin: 12px 0;
+      font-size: 15px
+    }
+
+    .kicker {
+      font: 700 11px JetBrains Mono;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 22px 0 6px
+    }
+
+    code {
+      font-family: JetBrains Mono, monospace;
+      font-size: .88em;
+      background: #ece4d2;
+      padding: 1px 6px;
+      border-radius: 5px
+    }
+
+    pre {
+      position: relative;
+      background: #1d1b1a;
+      color: #f5f0e6;
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font: 13px/1.55 JetBrains Mono, monospace;
+      margin: 14px 0
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit
+    }
+
+    .src .k {
+      color: #ffb4ae
+    }
+
+    .src .s {
+      color: #a8e6a3
+    }
+
+    .src .c {
+      color: #9aa39b;
+      font-style: italic
+    }
+
+    .src .n {
+      color: #ffd76a
+    }
+
+    .src .t {
+      color: #7fd4ff
+    }
+
+    .code {
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 14px 0;
+      background: #1d1b1a
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #2b2a28;
+      color: #f5f0e6;
+      font: 600 12px JetBrains Mono;
+      padding: 7px 12px
+    }
+
+    .code-head .lbl {
+      background: var(--amber);
+      color: var(--ink);
+      padding: 2px 9px;
+      border-radius: 99px
+    }
+
+    .code-head .lbl.b {
+      background: var(--teal);
+      color: #fff
+    }
+
+    .code-head .lbl.r {
+      background: var(--red);
+      color: #fff
+    }
+
+    .code-head button {
+      margin-left: auto;
+      background: #fff2;
+      color: #fff;
+      border: 1px solid #fff5;
+      border-radius: 6px;
+      font: 12px JetBrains Mono;
+      padding: 3px 9px;
+      cursor: pointer
+    }
+
+    .code-head button:hover {
+      background: var(--red)
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      font-size: 14px
+    }
+
+    th {
+      background: var(--ink);
+      color: #fff;
+      text-align: left
+    }
+
+    th,
+    td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top
+    }
+
+    button.b {
+      background: var(--ink);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font: 600 14px Figtree;
+      cursor: pointer
+    }
+
+    button.b:hover {
+      background: var(--red)
+    }
+
+    button.b.ghost {
+      background: var(--card);
+      color: var(--ink);
+      border: 2px solid var(--ink)
+    }
+
+    button.b.ghost:hover {
+      background: var(--amber)
+    }
+
+    .btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0
+    }
+
+    /* ── comparador antes/después ── */
+    .duo {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin: 16px 0
+    }
+
+    .duo .col {
+      min-width: 0
+    }
+
+    .duo.hide-a .col.a {
+      display: none
+    }
+
+    .duo.hide-b .col.b {
+      display: none
+    }
+
+    .duo .col.b {
+      border-top: 2px dashed var(--line);
+      padding-top: 16px
+    }
+
+    .duo.hide-a .col.b,
+    .duo.hide-b .col.b {
+      border-top: 0;
+      padding-top: 0
+    }
+
+    .duo .cap {
+      font: 700 11px JetBrains Mono;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 6px
+    }
+
+    /* ── árboles ── */
+    .ftree {
+      font: 13px/1.7 JetBrains Mono;
+      background: #fbf7ef;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 10px 0;
+      overflow-x: auto;
+      white-space: pre
+    }
+
+    .ftree .dir {
+      color: var(--teal);
+      font-weight: 600
+    }
+
+    .ftree .new {
+      background: var(--ok-bg);
+      border-radius: 4px;
+      padding: 0 4px
+    }
+
+    .ftree .same {
+      background: #ece4d2;
+      border-radius: 4px;
+      padding: 0 4px
+    }
+
+    .ftree .gone {
+      color: var(--ko);
+      text-decoration: line-through
+    }
+
+    .legend {
+      font: 12px JetBrains Mono;
+      color: var(--muted);
+      margin: -4px 0 12px
+    }
+
+    .legend b {
+      padding: 1px 6px;
+      border-radius: 4px
+    }
+
+    /* ── diagrama de flujo ── */
+    .flow {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px 0
+    }
+
+    .node {
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: var(--card);
+      text-align: center;
+      font-size: 13px;
+      min-width: 130px
+    }
+
+    .node b {
+      display: block;
+      font-family: Unbounded, sans-serif;
+      font-size: 13px
+    }
+
+    .node.app {
+      background: #ffe1de
+    }
+
+    .node.db {
+      background: #dcf0ed
+    }
+
+    .arr {
+      align-self: center;
+      font: 700 12px JetBrains Mono;
+      color: var(--red)
+    }
+
+    /* ── comparador de pasos ── */
+    .flow2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px
+    }
+
+    @media (max-width: 780px) {
+      .flow2 {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .step {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin: 6px 0;
+      font: 13px/1.5 JetBrains Mono;
+      cursor: pointer
+    }
+
+    .step:hover {
+      border-color: var(--ink)
+    }
+
+    .step b {
+      color: var(--teal)
+    }
+
+    .step.hit {
+      border-color: var(--red);
+      background: var(--ko-bg)
+    }
+
+    .step .who {
+      float: right;
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    /* ── pestañas ── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 14px 0 0
+    }
+
+    .tabs button {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      padding: 6px 15px;
+      font: 600 13px Figtree;
+      cursor: pointer
+    }
+
+    .tabs button.on {
+      background: var(--ink);
+      color: #fff
+    }
+
+    .pane {
+      border: 2px solid var(--ink);
+      border-top: 0;
+      border-radius: 0 0 14px 14px;
+      padding: 16px 18px;
+      background: var(--card)
+    }
+
+    .pane[hidden] {
+      display: none
+    }
+
+    /* ── retos ── */
+    .reto {
+      background: #fff6d6;
+      border: 2px dashed var(--amber);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin: 16px 0
+    }
+
+    .reto .q {
+      font-weight: 700
+    }
+
+    .reto .q span {
+      background: var(--amber);
+      border-radius: 6px;
+      padding: 1px 9px;
+      margin-right: 6px;
+      font: 700 13px JetBrains Mono
+    }
+
+    .reto .a {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fff;
+      border-left: 5px solid var(--teal);
+      border-radius: 0 8px 8px 0
+    }
+
+    .reto.open .a {
+      display: block
+    }
+
+    .reto button {
+      margin-top: 10px
+    }
+
+    /* ── plan de trabajo ── */
+    .plan {
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      background: var(--card);
+      padding: 16px 18px;
+      margin: 14px 0
+    }
+
+    .plan ol {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+      counter-reset: p
+    }
+
+    .plan li {
+      counter-increment: p;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--line)
+    }
+
+    .plan li:last-child {
+      border-bottom: 0
+    }
+
+    .plan li::before {
+      content: counter(p);
+      background: var(--ink);
+      color: #fff;
+      border-radius: 6px;
+      font: 700 12px JetBrains Mono;
+      padding: 2px 8px;
+      flex: none
+    }
+
+    .plan li.done::before {
+      background: var(--ok)
+    }
+
+    .plan li.done {
+      color: var(--muted)
+    }
+
+    .plan input {
+      margin-top: 4px;
+      accent-color: var(--teal);
+      width: 17px;
+      height: 17px;
+      flex: none
+    }
+
+    .plan .n {
+      font: 600 12px JetBrains Mono;
+      background: var(--amber);
+      border-radius: 99px;
+      padding: 1px 9px;
+      margin-left: 6px
+    }
+
+    /* ── reparto de tiempos ── */
+    .timebar {
+      display: flex;
+      height: 46px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 16px 0
+    }
+
+    .timebar div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 600 11px JetBrains Mono;
+      color: #fff;
+      border-right: 2px solid var(--paper)
+    }
+
+    /* ── tareas (checklist) ── */
+    .task {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 7px 0;
+      cursor: pointer
+    }
+
+    .task input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--red);
+      margin-top: 3px;
+      flex: none
+    }
+
+    .task input:checked+span {
+      text-decoration: line-through;
+      opacity: .55
+    }
+
+    /* ── glosario ── */
+    .glo input {
+      font: inherit;
+      padding: 9px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 420px;
+      margin-bottom: 10px
+    }
+
+    /* ── laboratorio ── */
+    .lab {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0
+    }
+
+    @media(max-width:640px) {
+      .lab {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .box {
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      background: var(--card)
+    }
+
+    .box code {
+      font-size: 1.05em;
+      display: inline-block;
+      margin-top: 4px
+    }
+
+    #verd {
+      grid-column: 1/-1;
+      text-align: center;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid var(--ink)
+    }
+
+    .ok {
+      background: #c9efd6
+    }
+
+    .ko {
+      background: #ffd0cb
+    }
+
+    .me {
+      background: #ffe9a8
+    }
+
+    .opt {
+      display: flex;
+      gap: 8px;
+      padding: 4px 0;
+      cursor: pointer
+    }
+
+    .opt input {
+      accent-color: var(--red)
+    }
+
+    /* ── ampliaciones ── */
+    .amps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin: 18px 0
+    }
+
+    .amp {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+      display: flex;
+      flex-direction: column
+    }
+
+    .amp.done {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      box-shadow: 5px 5px 0 var(--ok)
+    }
+
+    .amp-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 8px
+    }
+
+    .amp-n {
+      font: 700 12px JetBrains Mono;
+      background: var(--teal);
+      color: #fff;
+      padding: 2px 9px;
+      border-radius: 6px
+    }
+
+    .amp-lv {
+      margin-left: auto;
+      font: 600 11px JetBrains Mono;
+      background: #ece4d2;
+      border-radius: 99px;
+      padding: 2px 9px
+    }
+
+    .amp>p {
+      font-size: 15px;
+      margin: 0 0 10px
+    }
+
+    .amp-h {
+      font-size: 14px;
+      margin: 0 0 10px
+    }
+
+    .amp-h summary {
+      cursor: pointer;
+      font: 600 13px JetBrains Mono;
+      color: var(--teal)
+    }
+
+    .amp-h p {
+      font-size: 14px;
+      margin: 6px 0 0
+    }
+
+    .amp-done {
+      align-self: flex-start;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font: 600 13px Figtree;
+      cursor: pointer;
+      color: var(--ink)
+    }
+
+    .amp-done:hover {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff
+    }
+
+    .amp.done .amp-done {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff
+    }
+
+    .amp-count {
+      font: 13px JetBrains Mono;
+      color: var(--muted);
+      margin: 12px 0 0
+    }
+
+    .amp-count b {
+      color: var(--teal)
+    }
+
+    details {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      margin: 8px 0;
+      padding: 8px 14px
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700
+    }
+
+    input[type=text],
+    textarea {
+      width: 100%;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 9px;
+      font: 15px Figtree;
+      background: #fff
+    }
+
+    .fl {
+      display: block;
+      font: 600 13px JetBrains Mono;
+      margin: 0 0 6px;
+      color: var(--muted)
+    }
+
+    .navh {
+      display: none
+    }
+
+    @media (min-width:1200px) {
+      html {
+        scroll-padding-top: 24px
+      }
+
+      body {
+        padding-left: 238px
+      }
+
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 238px;
+        height: 100vh;
+        flex-direction: column;
+        align-items: stretch;
+        overflow-x: hidden;
+        overflow-y: auto;
+        border-right: 4px solid var(--ink);
+        padding: 16px 10px
+      }
+
+      nav a {
+        text-align: left;
+        padding: 8px 12px;
+        border-radius: 8px
+      }
+
+      .navh {
+        display: block;
+        font: 700 11px JetBrains Mono;
+        color: var(--amber);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        padding: 2px 12px 12px
+      }
+
+      #bar {
+        margin-left: 0;
+        margin-top: auto;
+        padding-top: 14px
+      }
+    }
+
+    footer {
+      border-top: 4px solid var(--ink);
+      padding: 26px 6vw;
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0)
+    }
+
+    @media print {
+      nav,
+      .btns,
+      .tabs {
+        display: none
+      }
+
+      body {
+        background: #fff
+      }
+
+      .card,
+      .duo,
+      .pane {
+        box-shadow: none;
+        break-inside: avoid
+      }
+    }
+  </style>
+
+
+<style>
+/* red-guias:estilo */
+/* Bloque "Sigue tu ruta": enlaces cruzados entre guías. */
+.red-guias{
+  /* Reset: hay guías que estilan el <nav> genérico (sticky, fijo, oculto). */
+  position:static;
+  top:auto;
+  right:auto;
+  bottom:auto;
+  left:auto;
+  z-index:auto;
+  float:none;
+  transform:none;
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:none;
+  min-height:0;
+  max-height:none;
+  overflow:visible;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:normal;
+  backdrop-filter:none;
+  border-right:none;
+  border-bottom:none;
+  border-top:none;
+  border-left:none;
+  margin:2.5rem 0 0;
+  padding:1.25rem 1.4rem;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--card);
+  color:var(--ink);
+}
+.red-guias h2{
+  display:block;
+  margin:0 0 .35rem;
+  font-size:1.05rem;
+  line-height:1.3;
+  letter-spacing:.02em;
+  color:var(--ink);
+}
+.red-guias p.red-guias-lead{
+  margin:0 0 .9rem;
+  font-size:.95rem;
+  line-height:1.55;
+  color:var(--muted);
+}
+.red-guias ul.red-guias-lista{
+  margin:0;
+  padding:0;
+  list-style:none;
+  display:grid;
+  gap:.55rem;
+}
+.red-guias li{
+  display:grid;
+  gap:.15rem;
+  max-width:none;
+  padding:.65rem .8rem;
+  border-left:3px solid var(--teal);
+}
+.red-guias li > span.red-guias-tipo{
+  font-size:.68rem;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--teal);
+  font-weight:700;
+}
+.red-guias a{
+  font-weight:600;
+  color:var(--teal);
+  text-decoration:none;
+  padding:0;
+  border-radius:0;
+  background:none;
+  border-bottom:1px solid transparent;
+}
+.red-guias a::before{
+  content:none;
+}
+.red-guias a:hover,
+.red-guias a:focus-visible{
+  border-bottom-color:var(--teal);
+  background:none;
+  color:var(--teal);
+}
+.red-guias li > span.red-guias-motivo{
+  font-size:.85rem;
+  line-height:1.5;
+  color:var(--muted);
+}
+.red-guias p.red-guias-indice{
+  margin:1rem 0 0;
+  font-size:.9rem;
+}
+.red-guias p.red-guias-indice a{
+  color:var(--muted);
+  font-weight:500;
+  border-bottom:1px dotted var(--line);
+}
+@media print{
+  .red-guias{
+    display:block !important;
+    position:static !important;
+    background:#fff !important;
+    border-color:#bbb !important;
+    color:#111 !important;
+  }
+  .red-guias h2{color:#111 !important}
+  .red-guias p.red-guias-lead,
+  .red-guias li > span.red-guias-motivo,
+  .red-guias p.red-guias-indice a{color:#444 !important}
+  .red-guias li{background:#f6f6f6 !important;border-left-color:#888 !important}
+  .red-guias li > span.red-guias-tipo,
+  .red-guias a{color:#111 !important}
+}
+</style>
+</head>
+
+<body>
+  <nav id="nav" aria-label="Índice de la guía"><span class="navh">Índice</span><a href="#obj">Objetivos</a><a
+      href="#intro">Antes de empezar</a><a href="#arbol">Lo que hay que migrar</a><a href="#stack">Dónde
+      trabajar</a><a href="#copiar">Copiar tu dominio</a><a href="#migraciones">Migraciones</a><a
+      href="#modelo">El modelo</a><a href="#repo">El repositorio</a><a href="#login">Login y roles</a><a
+      href="#rutas">Rutas y controladores</a><a href="#vistas">Vistas Blade</a><a href="#datos">Los
+      datos</a><a href="#prueba">La prueba final</a><a href="#retos">Retos</a><a href="#glo">Glosario</a><a
+      href="#sos">SOS</a>
+    <div id="bar"><span id="pc" aria-live="polite">0/0</span><i><b id="pb"></b></i></div>
+  </nav>
+
+  <header>
+    <span class="badge r">Actividad 3.2</span><span class="badge">2º DAM</span><span
+      class="badge t">4 horas</span><span class="badge">Continuación de la 3.1</span><span
+      class="badge a">práctica · con entrega</span>
+    <h1>Migrar tu biblioteca: <em>tu app</em> en Laravel</h1>
+    <p class="lede">En la actividad 2.2 construiste una biblioteca a mano: clases, herencia, un
+      repositorio, PDO, sesiones y páginas sueltas. En la 3.1 levantaste Laravel 12 en Docker. Ahora
+      toca lo que faltaba: <b>llevar tu propia aplicación a Laravel</b> y entender, cambiando de sitio
+      cada cosa, <b>qué hace el framework por ti</b>.</p>
+    <div class="flow">
+      <div class="node"><b>Tu código</b>app/Classes<br>app/Repos · app/Services</div><span class="arr">se copia<br>tal cual</span>
+      <div class="node app"><b>app</b>Apache + PHP 8.4<br>Laravel 12</div><span class="arr">red Docker<br>db:3306</span>
+      <div class="node db"><b>db</b>MariaDB 11<br>migraciones + seeders</div>
+    </div>
+    <div class="timebar" id="timebar"></div>
+  </header>
+
+  <main>
+
+    <!-- ═══════════════ OBJETIVOS ═══════════════ -->
+    <section id="obj">
+      <h2><span class="n">Objetivos</span>Qué vas a aprender</h2>
+      <p>Al terminar esta actividad serás capaz de…</p>
+      <div class="card">
+        <ul>
+          <li><b>Explicar</b> qué es una migración y por qué el esquema de la base de datos deja de ser un
+            <code>init.sql</code> y pasa a ser <b>código versionado</b>.</li>
+          <li><b>Escribir</b> migraciones, modelos Eloquent, controladores, rutas y vistas Blade.</li>
+          <li><b>Traducir</b> tu capa de autenticación (funciones sueltas) a los mecanismos de Laravel
+            (modelo <code>Usuario</code>, <code>Auth::attempt()</code> y middleware).</li>
+          <li><b>Reutilizar</b> tu dominio: copiar tus clases de la 2.2 y ver que <b>siguen siendo tuyas</b>
+            (misma jerarquía, mismas excepciones, mismo servicio).</li>
+          <li><b>Comprobar</b> que la migración funciona: una prueba funcional completa que lo
+            demuestra.</li>
+          <li><b>Diagnosticar</b> los fallos típicos de una migración con una tabla de errores.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Antes de empezar</h3>
+        <p><b>Qué debes saber ya</b> (no lo repetimos, pero lo vas a usar):</p>
+        <ul>
+          <li><b>PHP 8 con POO</b>: clases, herencia, interfaces, traits, tipos y excepciones propias — de la
+            <a href="ASETE%20-%20ACT%202.2.html">actividad 2.2</a>.</li>
+          <li><b>Composer y PSR-4</b>: qué es <code>vendor/autoload.php</code> y por qué
+            <code>"App\\": "app/"</code> — de la 2.2.</li>
+          <li><b>PDO y SQL</b>: <code>prepare</code>, <code>execute</code> y el <code>SELECT</code> de tu
+            repositorio — de la <a href="ASETE%20-%20ACT%202.1.html">actividad 2.1</a>.</li>
+          <li><b>Docker Compose</b>: <code>docker compose exec</code>, volúmenes y redes — de la
+            <a href="ASETE%20-%20ACT%201.2.html">actividad 1.2</a>.</li>
+          <li><b>Laravel 12 y Artisan</b>: <code>php artisan migrate</code> y <code>route:list</code> — de la
+            <a href="ASETE%20-%20ACT%203.1.html">actividad 3.1</a>.</li>
+          <li><b>Y lo más importante</b>: la lectura previa
+            <a href="ASETE%20-%20ACT%203.1%20-%20PUENTE.html">«De la MiniApp a Laravel»</a>. Ahí está la
+            <b>explicación</b> de cada equivalencia; aquí la vas a <b>ejecutar</b>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Qué hay que entregar</h3>
+        <ol>
+          <li><b>La carpeta <code>proyecto/</code></b> con tu aplicación migrada y funcionando. Sin
+            <code>vendor/</code> y sin los <code>.env</code> (como en el <code>.gitignore</code> de la 3.1).</li>
+          <li><b>Un <code>reflexion.md</code></b> con las respuestas a los retos y a las preguntas de
+            cierre.</li>
+          <li><b>Capturas de pantalla</b>: el catálogo, la ficha de un material, un préstamo hecho, el error
+            de «material no disponible», el <b>403</b> del panel de admin para un usuario normal, y la salida
+            de <code>php artisan route:list</code>.</li>
+        </ol>
+        <div class="tip"><b>La prueba de fuego</b> es la captura del error de «material no disponible»:
+          es la prueba visible de que <b>tu dominio ha sobrevivido</b> a la migración. Si en tu Laravel el
+          error sale de tu propia excepción, has migrated bien.</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ INTRO ═══════════════ -->
+    <section id="intro">
+      <h2><span class="n">0</span> Antes de empezar <span class="min">10 min</span></h2>
+
+      <div class="card">
+        <div class="kicker">La idea en una frase</div>
+        <p style="font-size:19px;margin:0"><b>No vas a reescribir tu aplicación: vas a cambiarle el
+          sitio a cada cosa.</b> Tus clases se quedan donde están; lo que cambia es <b>de dónde salen los
+          datos</b> y <b>quién decide qué se ve</b>.</p>
+        <p style="margin-bottom:0">En tu PHP de la 2.2, cada página que escribiste llevaba dentro, a mano,
+          las mismas cinco cosas: <i>dónde está la ruta, cómo me conecto a la base de datos, cómo valido el
+          formulario, cómo escapo el HTML y cómo redirijo si no estoy logueado</i>. En Laravel esas cinco
+          cosas ya están resueltas, mantenidas y conectadas entre sí. Tú escribes solo <b>tu
+          aplicación</b>: las clases, las reglas, el dominio.</p>
+      </div>
+
+      <div class="kicker">Lo que tienes delante</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34%">De dónde vienes</th>
+            <th style="width:33%">Qué te llevas</th>
+            <th>Qué te vas a encontrar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>La 2.2</b><br><span style="font-size:13px;color:var(--muted)">MiniApp Biblioteca con
+              POO</span></td>
+            <td><code>app/Classes/</code>, <code>app/Repos/</code>, <code>app/Services/</code>,
+              <code>app/Exceptions/</code>, <code>public/</code> y el <code>init.sql</code></td>
+            <td>Tu <b>casa</b>. Sus clases son tuyas y se van a quedar contigo.</td>
+          </tr>
+          <tr>
+            <td><b>El puente</b><br><span style="font-size:13px;color:var(--muted)">documento de lectura</span></td>
+            <td>La explicación de cada equivalencia (página→ruta, PDO→Eloquent,
+              <code>require</code>→layout)</td>
+            <td>El <b>mapa</b>. Esta actividad es el viaje.</td>
+          </tr>
+          <tr>
+            <td><b>La 3.1</b><br><span style="font-size:13px;color:var(--muted)">taller de Laravel</span></td>
+            <td>Un Laravel 12 <b>vacío</b> en Docker, con Apache, PHP 8.4 y MariaDB 11.4</td>
+            <td>El <b>taller</b>. Aquí es donde ocurre la migración.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tip warn"><b>Una advertencia antes de tocar nada.</b> El taller de la 3.1 y tu app de la
+        2.2 <b>usan el mismo puerto (el 8080)</b> y <b>son bases de datos distintas</b>. Si los levantas a
+        la vez, uno de los dos no arranca. La sección 2 lo resuelve; léela antes de la 3.</div>
+
+      <div class="exp"><b>La regla de oro de esta actividad:</b> <b>tu dominio no se toca.</b> Si en algún
+        momento te ves reescribiendo <code>Libro.php</code> o <code>PrestamoService.php</code>, te has
+        salido del camino. Lo que se reescribe es la <b>periferie</b>: la conexión, las rutas, las
+        plantillas y el login.</div>
+    </section>
+
+    <!-- ═══════════════ LO QUE HAY QUE MIGRAR ═══════════════ -->
+    <section id="arbol">
+      <h2><span class="n">1</span> Lo que hay que migrar <span class="min">15 min</span></h2>
+
+      <p>Antes de mover nada, mira los dos árboles. El de la izquierda es lo que construiste en la 2.2; el
+        de la derecha, lo que vas a tener en Laravel. <b>No son el mismo proyecto</b>: son el mismo
+        proyecto con las piezas colocadas en otro sitio.</p>
+
+      <div class="btns">
+        <button class="b ghost" type="button" id="tBoth">Ver las dos</button>
+        <button class="b ghost" type="button" id="tOnly22">Solo la 2.2</button>
+        <button class="b ghost" type="button" id="tOnlyLaravel">Solo Laravel</button>
+      </div>
+
+      <div class="duo" id="arboles">
+        <div class="col a">
+          <div class="cap">Tu proyecto al final de la 2.2</div>
+          <div class="ftree"><span class="dir">src/</span>
+├── <span class="dir">app/</span>                    <span class="same">← igual en Laravel</span>
+│   ├── <span class="dir">Classes/</span>             <span class="same">Libro, Revista, DVD, Prestable, Traits/</span>
+│   ├── <span class="dir">Repos/</span>               <span class="same">MaterialRepo</span>
+│   ├── <span class="dir">Config/</span>              <span class="gone">db.php</span>
+│   ├── <span class="dir">Exceptions/</span>          <span class="same">MaterialNoEncontradoException…</span>
+│   ├── <span class="dir">Services/</span>            <span class="same">PrestamoService</span>
+│   └── <span class="dir">Includes/</span>            <span class="gone">auth.php, header.php, footer.php</span>
+├── <span class="dir">public/</span>                 <span class="new">Laravel: un único index.php</span>
+│   ├── <span class="gone">login.php</span>
+│   ├── <span class="gone">logout.php</span>
+│   ├── <span class="gone">index.php</span>
+│   ├── <span class="gone">material.php</span>
+│   ├── <span class="gone">prestar.php</span>
+│   └── <span class="gone">admin.php</span>
+├── <span class="dir">vendor/</span>                 <span class="same">Composer, igual</span>
+├── <span class="same">composer.json</span>           <span class="same">"App\\": "app/" — idéntico</span>
+└── <span class="gone">mariadb/init.sql</span>        <span class="new">Laravel: migraciones + seeders</span></div>
+        </div>
+        <div class="col b">
+          <div class="cap">Un proyecto Laravel 12</div>
+          <div class="ftree"><span class="dir">proyecto/</span>
+├── <span class="dir">app/</span>
+│   ├── <span class="dir">Classes/</span>             <span class="same">MaterialBiblioteca, Libro… — sin tocar</span>
+│   ├── <span class="dir">Exceptions/</span>         <span class="same">tus excepciones — sin tocar</span>
+│   ├── <span class="dir">Services/</span>           <span class="same">PrestamoService — sin tocar</span>
+│   ├── <span class="dir">Repos/</span>              <span class="same">MaterialRepo — se reescribe</span>
+│   ├── <span class="dir">Http/Controllers/</span>   <span class="new">NUEVO</span>
+│   ├── <span class="dir">Http/Middleware/</span>     <span class="new">NUEVO</span>
+│   ├── <span class="dir">Models/</span>             <span class="new">NUEVO: la fila de la tabla</span>
+│   ├── <span class="dir">Providers/</span>
+│   └── <span class="dir">bootstrap/app.php</span>   <span class="new">NUEVO</span>
+│
+├── <span class="dir">routes/</span>
+│   └── <span class="new">web.php</span>             <span class="new">NUEVO: la tabla de rutas</span>
+│
+├── <span class="dir">resources/views/</span>
+│   ├── <span class="new">layouts/app.blade.php</span>  <span class="new">sustituye a header.php + footer.php</span>
+│   └── <span class="new">materiales/{index,show}.blade.php</span>
+│
+├── <span class="dir">config/</span>
+│   ├── <span class="new">auth.php</span>            <span class="new">apunta a tu tabla usuarios</span>
+│   └── <span class="new">database.php</span>        <span class="new">sustituye a app/Config/db.php</span>
+│
+├── <span class="dir">database/</span>
+│   ├── <span class="new">migrations/</span>         <span class="new">sustituye a init.sql</span>
+│   └── <span class="new">seeders/</span>            <span class="new">los datos de ejemplo</span>
+│
+├── <span class="dir">public/</span>
+│   └── <span class="new">index.php</span>           <span class="new">el front controller</span>
+│
+└── <span class="dir">vendor/</span>                 <span class="same">Composer, igual</span></div>
+        </div>
+      </div>
+
+      <p class="legend"><b class="same" style="background:#ece4d2">gris</b> = igual &nbsp;·&nbsp;
+        <b class="new" style="background:var(--ok-bg)">verde</b> = nuevo &nbsp;·&nbsp;
+        <b class="gone" style="background:var(--ko-bg);text-decoration:line-through">tachado</b> = desaparece</p>
+
+      <div class="exp">
+        <p style="margin:0"><b>Lo importante:</b> <code>app/</code> con PSR-4, <code>public/</code> como raíz del
+          servidor web y <code>vendor/</code> de Composer <b>es literalmente el esqueleto de Laravel</b>. Por eso
+          la 2.2 está escrita como está: no es casualidad, es el puente. Vas a <b>copiar tu carpeta
+          <code>app/</code> casi tal cual</b> y tu <code>composer.json</code> te servirá tal cual.</p>
+      </div>
+
+      <div class="tip warn"><b>Y una advertencia que el puente no te dice:</b> el puente te enseña las
+        equivalencias <b>una a una</b>. La realidad es que <b>tus seis ficheros de <code>public/</code> no se
+        copian</b>: se convierten en rutas y controladores. Copiarlos tal cual sería un desastre: quedarían
+        accesibles como PHP suelto y se ejecutarían <b>sin pasar por el router</b>, saltándose la
+        autenticación. La sección 4 lo detalla.</div>
+
+      <div class="kicker">El mapa de la migración, de un vistazo</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34%">Tu fichero de la 2.2</th>
+            <th style="width:33%">En Laravel</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>app/Classes/*</code> (7 ficheros)</td>
+            <td><code>app/Classes/*</code></td>
+            <td><b>Idéntico.</b> Ni una línea.</td>
+          </tr>
+          <tr>
+            <td><code>app/Exceptions/*</code> (2 ficheros)</td>
+            <td><code>app/Exceptions/*</code></td>
+            <td><b>Idéntico.</b></td>
+          </tr>
+          <tr>
+            <td><code>app/Services/PrestamoService.php</code></td>
+            <td><code>app/Services/PrestamoService.php</code></td>
+            <td><b>Idéntico.</b> Ni una línea.</td>
+          </tr>
+          <tr>
+            <td><code>app/Repos/MaterialRepo.php</code></td>
+            <td><code>app/Repos/MaterialRepo.php</code></td>
+            <td><b>Reescrito</b>: mismo contrato, misma excepción, mismo <code>hidratar()</code>.</td>
+          </tr>
+          <tr>
+            <td><code>app/Config/db.php</code></td>
+            <td><code>config/database.php</code> + <code>.env</code></td>
+            <td><b>Desaparece.</b> Es una función global.</td>
+          </tr>
+          <tr>
+            <td><code>app/Includes/auth.php</code></td>
+            <td><code>AuthController</code> + middleware <code>auth</code> + <code>RolAdmin</code></td>
+            <td><b>Desaparece.</b> Sus 5 funciones se reparten.</td>
+          </tr>
+          <tr>
+            <td><code>app/Includes/header.php</code> + <code>footer.php</code></td>
+            <td><code>resources/views/layouts/app.blade.php</code></td>
+            <td><b>Desaparece.</b> Un layout Blade.</td>
+          </tr>
+          <tr>
+            <td><code>app/Includes/exceptions.php</code></td>
+            <td><code>bootstrap/app.php</code> → <code>withExceptions()</code></td>
+            <td><b>Desaparece.</b></td>
+          </tr>
+          <tr>
+            <td><code>public/*.php</code> (6 ficheros)</td>
+            <td><code>routes/web.php</code> + 4 controladores</td>
+            <td><b>Desaparecen.</b> Se convierten en rutas.</td>
+          </tr>
+          <tr>
+            <td><code>mariadb/init.sql</code></td>
+            <td><code>database/migrations/</code> + <code>database/seeders/</code></td>
+            <td><b>Se parte en dos:</b> el esquema y los datos.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ═══════════════ EL STACK ═══════════════ -->
+    <section id="stack">
+      <h2><span class="n">2</span> Dónde vas a trabajar <span class="min">10 min</span></h2>
+
+      <p>Antes de copiar nada, hay que resolver un problema <b>práctico</b> que el puente no menciona porque
+        allí no hacía falta: <b>tú tienes dos stacks de contenedores y los dos quieren el puerto 8080</b>.</p>
+
+      <div class="ftree"><span class="dir">lamp-docker/</span>            <span class="new">tu app de la 2.2</span>
+├── <span class="dir">apache/</span>              lamp-apache    → <span class="same">"8080:80"</span>
+├── <span class="dir">php/</span>                 lamp-php
+├── <span class="dir">mariadb/</span>             lamp-mariadb   → BD <span class="same">lamp_db</span>
+│   └── init.sql           <span class="same">materiales · prestamos · usuarios</span>
+└── <span class="dir">src/</span>                 <span class="same">tu app POO (la que vas a migrar)</span>
+
+<span class="dir">laravel-docker/</span>          <span class="new">el taller de la 3.1</span>
+├── docker-compose.yml     laravel_app     → <span class="gone">"8080:80"</span>
+├── Dockerfile             laravel_db      → BD <span class="gone">laravel</span>
+└── <span class="dir">proyecto/</span>           <span class="new">Laravel 12 vacío</span></div>
+
+      <div class="tip warn"><b>El problema:</b> si levantas <code>lamp-docker</code> y
+        <code>laravel-docker</code> a la vez, Docker dirá
+        <code>Bind for 0.0.0.0:8080 failed: port is already allocated</code> y uno de los dos no arranca.
+        Además, <b>los datos están en bases de datos distintas</b>: los materiales que prestaste están en
+        <code>lamp_db</code>, y tu Laravel habla con <code>laravel</code>.</div>
+
+      <div class="kicker">Laboratorio: ¿puedo levantar los dos?</div>
+      <div class="card">
+        <p>Marca lo que has hecho y mira qué ocurre:</p>
+        <label class="opt"><input type="checkbox" id="l1"> He parado <code>lamp-docker</code>
+          (<code>docker compose down</code>, <b>sin</b> <code>-v</code>)</label>
+        <label class="opt"><input type="checkbox" id="l2"> He movido el puerto de Laravel a
+          <code>8081:80</code></label>
+        <label class="opt"><input type="checkbox" id="l3"> He volcado la BD vieja antes de nada
+          (<code>mariadb-dump</code>)</label>
+        <div class="lab">
+          <div id="verd" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="exp" id="stackVer"></div>
+
+      <h3>Las dos salidas</h3>
+      <div class="duo">
+        <div class="col a">
+          <div class="cap">Opción A · Los dos a la vez (recomendada)</div>
+          <p>Mueves el puerto de Laravel a <code>8081:80</code>. Así tienes la app vieja en el <b>8080</b> y
+            la nueva en el <b>8081</b>, y puedes <b>compararlas</b> en dos pestañas. Es lo más útil en clase:
+            ves las dos versiones de la misma pantalla a la vez.</p>
+          <div class="code">
+            <div class="code-head"><span class="lbl r">docker-compose.yml</span><span class="lbl">YAML</span></div>
+            <pre class="src" data-lang="yaml"><code>  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: laravel_app
+    ports:
+      - "8081:80"      # antes: "8080:80"</code></pre>
+          </div>
+          <p>Y la URL de la aplicación, en <code>proyecto/.env</code>:</p>
+          <div class="code">
+            <div class="code-head"><span class="lbl b">proyecto/.env</span><span class="lbl">INI</span></div>
+            <pre class="src" data-lang="ini"><code>APP_URL=http://localhost:8081</code></pre>
+          </div>
+        </div>
+        <div class="col b">
+          <div class="cap">Opción B · Solo Laravel</div>
+          <p>Detienes el stack viejo y trabajas solo en Laravel. Es más limpio, pero pierdes la comparación en
+            vivo.</p>
+          <div class="code">
+            <div class="code-head"><span class="lbl r">powershell</span></div>
+            <pre class="src" data-lang="bash"><code>cd $HOME\dam\lamp-docker
+docker compose down        # SIN -v: no borres el volumen de la BD</code></pre>
+          </div>
+          <div class="tip warn"><b>Cuidado con el <code>-v</code>.</b> <code>docker compose down -v</code>
+            borra también el volumen: se pierden los materiales y los usuarios de tu biblioteca. Como en la
+            3.1, <b>el <code>-v</code> es un <code>rm</code> disfrazado</b>.</div>
+        </div>
+      </div>
+
+      <h3>Antes de nada: copia de seguridad</h3>
+      <p>Con el stack viejo todavía en marcha, vuelca su base de datos. Te sirve de red de seguridad y, si al
+        final quieres tus filas reales en vez de las de ejemplo, de ahí las sacas.</p>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span><span class="lbl">desde lamp-docker\</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec mariadb mariadb-dump -u lamp_user -plamp_pass lamp_db &gt; biblioteca.sql</code></pre>
+      </div>
+      <p>Comprueba que el fichero existe y tiene un tamaño razonable:</p>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>dir biblioteca.sql
+notepad biblioteca.sql</code></pre>
+      </div>
+      <div class="tip"><b>Este paso es opcional</b> si vas a usar los seeders (que es lo que hace esta
+        actividad). Se incluye porque un volcado es la red de seguridad de verdad: si algo sale mal, siempre
+        puedes volver a empezar desde aquí.</div>
+    </section>
+
+    <!-- ═══════════════ COPIAR EL DOMINIO ═══════════════ -->
+    <section id="copiar">
+      <h2><span class="n">3</span> Copiar tu dominio <span class="min">25 min</span></h2>
+
+      <p>Copiamos <b>cuatro carpetas</b> y <b>no copiamos dos ficheros</b>. Es el momento clave de toda la
+        actividad, y la buena noticia es que es casi mecánico: <b>PSR-4 es el mismo</b>. Tu
+        <code>composer.json</code> de la 2.2 decía <code>"App\\": "app/"</code>, y el de Laravel 12
+        dice exactamente lo mismo. Por eso tus namespaces siguen funcionando <b>sin tocar una línea</b>.</p>
+
+      <h3>Lo que se copia tal cual</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:26%">Carpeta</th>
+            <th style="width:26%">Namespace</th>
+            <th>Qué contiene</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>app/Classes/</code></td>
+            <td><code>App\Classes</code><br>(+ <code>App\Classes\Traits</code>)</td>
+            <td><code>MaterialBiblioteca</code>, <code>Libro</code>, <code>Revista</code>, <code>DVD</code>,
+              <code>Prestable</code>, <code>Loggable</code>, <code>TieneFechas</code></td>
+          </tr>
+          <tr>
+            <td><code>app/Exceptions/</code></td>
+            <td><code>App\Exceptions</code></td>
+            <td>Tus dos excepciones propias</td>
+          </tr>
+          <tr>
+            <td><code>app/Services/</code></td>
+            <td><code>App\Services</code></td>
+            <td><code>PrestamoService</code> — <b>sin tocar</b></td>
+          </tr>
+          <tr>
+            <td><code>app/Repos/</code></td>
+            <td><code>App\Repos</code></td>
+            <td><code>MaterialRepo</code> — se reescribe en la sección 5</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Lo que NO se copia (y por qué)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:26%">Fichero</th>
+            <th>Por qué no</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>app/Config/db.php</code></td>
+            <td>Es una <b>función global</b> (<code>db(): PDO</code>), no una clase: el autoloader de Composer
+              solo carga clases. En Laravel la configuración de la base de datos es
+              <code>config/database.php</code> leyendo el <code>.env</code>.</td>
+          </tr>
+          <tr>
+            <td><code>app/Includes/auth.php</code></td>
+            <td>Sus 5 funciones (<code>login</code>, <code>logout</code>, <code>currentUser</code>,
+              <code>requireLogin</code>, <code>requireAdmin</code>) se reparten entre un controlador, el
+              middleware <code>auth</code> y el middleware <code>rol:admin</code>. Sección 6.</td>
+          </tr>
+          <tr>
+            <td><code>app/Includes/header.php</code><br><code>footer.php</code></td>
+            <td>Son tu esqueleto HTML. En Laravel es un <b>layout Blade</b>: una sola plantilla con huecos.
+              Sección 8.</td>
+          </tr>
+          <tr>
+            <td><code>app/Includes/exceptions.php</code></td>
+            <td>Tu manejador global de excepciones. En Laravel se declara en
+              <code>bootstrap/app.php</code>. Sección 6.</td>
+          </tr>
+          <tr>
+            <td><code>public/*.php</code> (los 6)</td>
+            <td><b>Peligroso copiarlos.</b> quedarían como PHP suelto en la raíz del servidor web y se
+              ejecutarían <b>sin pasar por el router</b>: tu <code>material.php</code> seguiría funcionando
+              saltándose la autenticación. Se convierten en rutas y controladores. Sección 7.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>La copia</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span><span class="lbl">ajusta las rutas a las tuyas</span></div>
+        <pre class="src" data-lang="bash"><code>$origen  = "$HOME\dam\lamp-docker\src"
+$destino = "$HOME\dam\laravel-docker\proyecto"
+
+Copy-Item -Recurse -Force "$origen\app\Classes"    "$destino\app\Classes"
+Copy-Item -Recurse -Force "$origen\app\Exceptions" "$destino\app\Exceptions"
+Copy-Item -Recurse -Force "$origen\app\Services"   "$destino\app\Services"
+Copy-Item -Recurse -Force "$origen\app\Repos"      "$destino\app\Repos"</code></pre>
+      </div>
+
+      <div class="tip warn"><b>Una limpieza dentro de <code>MaterialRepo.php</code>.</b> Al copiarlo sigue
+        están la línea <code>require_once __DIR__ . '/../Config/db.php';</code>, y ese fichero ya no existe
+        (no lo has copiado). <b>Bórrala</b>: la conexión la hace Eloquent, no tu función.</div>
+
+      <h3>Di a Composer que están las clases nuevas</h3>
+      <p>Copiar ficheros no basta: el autoloader tiene que saber que existen. Y la orden que se te olvida
+        <b>siempre</b> (ya te pasó en la 2.2, en el reto 1.3):</p>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>cd $HOME\dam\laravel-docker
+docker compose exec app composer dump-autoload</code></pre>
+      </div>
+
+      <div class="exp"><b>El chequeo fino.</b> Antes de seguir, comprueba que las clases se resuelven. Mete una
+        ruta de prueba en <code>proyecto/routes/web.php</code>:</div>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">routes/web.php</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>Route::get('/dominio', function () {
+    return get_class(new App\Classes\Libro('El Quijote', 'Cervantes', 1605, '978-8420412146'));
+});</code></pre>
+      </div>
+      <p>Y visita <code>http://localhost:8081/dominio</code>. Deberías ver
+        <code>App\Classes\Libro</code>.</p>
+
+      <div class="tip warn"><b>Errores típicos de esta sección:</b></div>
+      <ul>
+        <li><code>Class "App\Classes\Libro" not found</code> → falta el <code>dump-autoload</code>.</li>
+        <li><code>Class "App\Classes\Libro" not found</code> <b>después</b> de copiar → la carpeta está en el
+          sitio equivocado: debe quedar en <code>proyecto\app\Classes\Libro.php</code>. En Windows las
+          mayúsculas y minúsculas <b>cuentan</b>.</li>
+        <li><code>Failed to open stream … app/Config/db.php</code> → te has dejado el
+          <code>require_once</code> de <code>db.php</code> dentro de <code>MaterialRepo</code>.</li>
+      </ul>
+    </section>
+
+    <!-- ═══════════════ MIGRACIONES ═══════════════ -->
+    <section id="migraciones">
+      <h2><span class="n">4</span> De <code>init.sql</code> a migraciones <span class="min">30 min</span></h2>
+
+      <p>Tu esquema estaba en <code>mariadb/init.sql</code>: un fichero de SQL que se ejecutaba <b>una sola
+        vez</b>, la primera vez que se creaba el volumen de MariaDB. El puente ya te dijo que en Laravel eso
+        son <b>migraciones</b>. Ahora toca ver <b>qué son</b> y escribirlas.</p>
+
+      <div class="card">
+        <div class="kicker">Qué es una migración</div>
+        <p style="margin:0">Una migración es <b>un fichero PHP que describe un cambio en el esquema</b> de la
+          base de datos. Laravel guarda en su propia tabla <code>migrations</code> <b>qué migraciones se han
+          aplicado</b>: así sabe cuáles ejecutar y cuáles saltarse. El esquema deja de ser «un fichero que
+          ejecutas a mano» y pasa a ser <b>código versionado</b>: si mañana añades una columna, escribes una
+          migración nueva y <code>migrate</code> la aplica — en los seis ordenadores del aula a la vez, sin
+          que nadie se acuerde de ejecutar un script.</p>
+      </div>
+
+      <div class="tip"><b>El puente te lo dijo y ahora se ve:</b> «el esquema pasa a ser <b>código
+        versionado</b>: si mañana añades una columna, la migración la añade». Eso era la idea; esto es la
+        implementación.</div>
+
+      <h3>Las tres migraciones</h3>
+      <p>Crea tres ficheros. El nombre lleva la fecha y la hora, así que <b>el orden de creación es el orden
+        de ejecución</b>: créalas en este orden y las tablas con claves foráneas funcionarán.</p>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:migration create_usuarios_table
+docker compose exec app php artisan make:migration create_materiales_table
+docker compose exec app php artisan make:migration create_prestamos_table</code></pre>
+      </div>
+
+      <div class="tabs" id="tabsMig">
+        <button type="button" class="on" data-tab="u">usuarios</button><button type="button"
+          data-tab="m">materiales</button><button type="button" data-tab="p">prestamos</button>
+      </div>
+
+      <div class="pane active" id="pane-mig-u">
+        <div class="code">
+          <div class="code-head"><span class="lbl b">create_usuarios_table</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('usuarios', function (Blueprint $table) {
+            $table-&gt;id();                                  // BIGINT UNSIGNED AUTO_INCREMENT
+            $table-&gt;string('email', 100)-&gt;unique();
+            $table-&gt;string('password_hash', 255);          // ← el nombre de TU tabla, no 'password'
+            $table-&gt;enum('rol', ['user', 'admin'])-&gt;default('user');
+            $table-&gt;timestamp('creado_en')-&gt;useCurrent();
+            $table-&gt;rememberToken();                      // solo si vas a usar «recordarme»
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('usuarios');
+    }
+};</code></pre>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-mig-m" hidden>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">create_materiales_table</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('materiales', function (Blueprint $table) {
+            $table-&gt;id();
+            $table-&gt;enum('tipo', ['libro', 'revista', 'dvd']);
+            $table-&gt;string('titulo', 200);
+            $table-&gt;string('autor', 150);
+            $table-&gt;integer('anio')-&gt;nullable();
+            $table-&gt;string('isbn', 20)-&gt;nullable();        // solo libros
+            $table-&gt;integer('numero')-&gt;nullable();         // solo revistas
+            $table-&gt;integer('duracion_min')-&gt;nullable();   // solo DVDs
+            $table-&gt;boolean('disponible')-&gt;default(true);
+            $table-&gt;timestamp('creado_en')-&gt;useCurrent();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('materiales');
+    }
+};</code></pre>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-mig-p" hidden>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">create_prestamos_table</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('prestamos', function (Blueprint $table) {
+            $table-&gt;id();
+            $table-&gt;foreignId('material_id')-&gt;constrained('materiales');
+            $table-&gt;foreignId('usuario_id')-&gt;constrained('usuarios');
+            $table-&gt;timestamp('fecha_prestamo')-&gt;useCurrent();
+            $table-&gt;timestamp('fecha_devolucion')-&gt;nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('prestamos');
+    }
+};</code></pre>
+        </div>
+      </div>
+
+      <div class="exp"><b>Lee las migraciones y compáralas con tu <code>init.sql</code>:</b> son lo mismo.
+        Tu <code>CREATE TABLE usuarios</code> se ha convertido en <code>Schema::create('usuarios', …)</code>;
+        tu <code>VARCHAR(100)</code>, en <code>string('email', 100)</code>; tu
+        <code>ENUM('user','admin')</code>, en <code>enum('rol', ['user','admin'])</code>. <b>No es un
+        lenguaje nuevo:</b> es la misma idea escrita en PHP.</div>
+
+      <h3>Aplicarlas</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan migrate</code></pre>
+      </div>
+
+      <div class="kicker">Comprobar</div>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec db mariadb -u laravel_user -plaravel_pass laravel -e "SHOW TABLES; DESCRIBE materiales;"</code></pre>
+      </div>
+      <p>Debes ver <code>materiales</code>, <code>prestamos</code> y <code>usuarios</code> (y las de Laravel:
+        <code>users</code>, <code>sessions</code>, <code>cache</code>…). En <code>DESCRIBE materiales</code>
+        tienen que estar las 9 columnas con los mismos nombres y tipos que en tu <code>init.sql</code>.</p>
+
+      <div class="tip warn"><b>Sobre la tabla <code>users</code> que crea Laravel por defecto:</b> se queda
+        ahí, <b>sin usar</b>. No la borres sin motivo: la migración que viene con el proyecto crea también
+        <code>password_reset_tokens</code> y <b><code>sessions</code></b>, y
+        <code>SESSION_DRIVER=database</code> depende de esa tabla. Si quieres, más adelante lo simpático
+        será que tu tabla se llame <code>users</code> y borrar la de Laravel; aquí hemos decidido
+        <b>conservar <code>usuarios</code></b> (sección 6) y por eso <code>users</code> se queda vacía.</div>
+
+      <div class="exp"><b>Un detalle que te va a morder si no lo sabes:</b> el <code>enum</code> de
+        Laravel genera un <code>ENUM</code> de verdad en MariaDB, y el <code>boolean</code> un
+        <code>TINYINT(1)</code>. Tu tabla y la nueva se parecen mucho, y por eso los datos de tu
+        <code>biblioteca.sql</code> servirían tal cual.</div>
+    </section>
+
+    <!-- ═══════════════ EL MODELO ═══════════════ -->
+    <section id="modelo">
+      <h2><span class="n">5</span> El modelo Eloquent <span class="min">30 min</span></h2>
+
+      <p>Aquí empieza lo que de verdad es Laravel. Hasta ahora has movido ficheros; ahora empieza a
+        <b>cambiar de modelo mental</b>.</p>
+
+      <div class="card">
+        <div class="kicker">El punto más importante de toda la actividad</div>
+        <p style="font-size:19px;margin:0">A partir de aquí conviven <b>dos clases con nombre parecido</b>, y
+          confundirlas es el error más fácil que vas a cometer:</p>
+      </div>
+
+      <div class="duo">
+        <div class="col a">
+          <div class="cap">Tu clase de dominio (la que ya tienes)</div>
+          <div class="code">
+            <div class="code-head"><span class="lbl r">app/Classes/MaterialBiblioteca.php</span><span class="lbl">PHP</span></div>
+            <pre class="src" data-lang="php"><code>class MaterialBiblioteca {
+    private int $id;
+    private string $titulo;
+    private string $autor;
+    private ?int $anio;
+    private bool $disponible;
+
+    public function getTitulo(): string { … }
+    public function isDisponible(): bool { … }
+    public function mostrarFicha(): string { … }
+}</code></pre>
+          </div>
+          <ul>
+            <li><b>Qué es</b>: tu objeto de dominio. Un libro, una revista, un DVD.</li>
+            <li><b>Qué sabe</b>: de la biblioteca. Qué es un libro, cuántos días se presta, cómo se muestra
+              su ficha.</li>
+            <li><b>Quién la crea</b>: <b>tú</b>, en tu <code>hidratar()</code>.</li>
+            <li><b>De la BD</b>: <b>no sabe nada</b>. Jamás ha oído hablar de SQL.</li>
+          </ul>
+        </div>
+        <div class="col b">
+          <div class="cap">El modelo Eloquent (nuevo)</div>
+          <div class="code">
+            <div class="code-head"><span class="lbl b">app/Models/Material.php</span><span class="lbl">PHP</span></div>
+            <pre class="src" data-lang="php"><code>class Material extends Model
+{
+    protected $table = 'materiales';
+    public $timestamps = false;
+    protected $fillable = ['tipo', 'titulo', …];
+    protected $casts = ['disponible' =&gt; 'boolean'];
+}</code></pre>
+          </div>
+          <ul>
+            <li><b>Qué es</b>: <b>una fila</b> de la tabla <code>materiales</code>.</li>
+            <li><b>Qué sabe</b>: de SQL y de los tipos de las columnas.</li>
+            <li><b>Quién la crea</b>: <b>Eloquent</b>.</li>
+            <li><b>De la BD</b>: <b>sí</b>, es la puerta de entrada.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exp"><b>La idea que lo resume todo:</b> <b>Eloquent trae la fila; tú construyes el
+        objeto.</b> Por eso tu jerarquía (<code>Libro extends MaterialBiblioteca</code>) <b>no se toca</b>: la
+        sigue decidiendo tu <code>match</code> sobre el tipo. Esta es la diferencia entre el «camino B» del
+        puente (tu dominio intacto) y el «camino A» (Eloquent puro, que borra tus clases).</div>
+
+      <div class="tip warn"><b>Un aviso sobre el puente:</b> su §4 insinúa que con el camino B «hay que
+        enseñarle a hidratar un <code>Libro</code> cuando <code>tipo='libro'</code>». <b>No hace falta</b>: eso
+        solo sería necesario si dejaras que Eloquent construyera tus objetos. Como el modelo se llama
+        <code>Material</code> y tu clase se llama <code>MaterialBiblioteca</code>, <b>no se pisan</b>, y tu
+        <code>hidratar()</code> sigue haciendo su trabajo.</div>
+
+      <h3>El modelo, completo</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:model Material</code></pre>
+      </div>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">app/Models/Material.php</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Material extends Model
+{
+    protected $table = 'materiales';
+
+    // La tabla no tiene created_at/updated_at, sino creado_en: lo desactivamos.
+    public $timestamps = false;
+
+    protected $fillable = [
+        'tipo', 'titulo', 'autor', 'anio',
+        'isbn', 'numero', 'duracion_min', 'disponible',
+    ];
+
+    protected $casts = [
+        'disponible' =&gt; 'boolean',   // ← la BD lo guarda como 0/1; PHP lo quiere true/false
+    ]
+}</code></pre>
+      </div>
+
+      <div class="exp"><b>Sobre <code>$casts</code>:</b> sin él, <code>disponible</code> te llegaría como
+        <code>0</code> o <code>1</code> (enteros) y tu <code>MaterialBiblioteca</code> espera un
+        <code>bool</code>. Con el cast, Eloquent ya te lo devuelve como <code>true</code>/<code>false</code> y
+        tu <code>hidratar()</code> puede seguir haciendo <code>(bool)$fila['disponible']</code> <b>sin ningún
+        cambio</b>.</div>
+
+      <div class="tip"><b>Sobre <code>$timestamps = false</code>:</b> Laravel, por defecto, espera que tu
+        tabla tenga <code>created_at</code> y <code>updated_at</code>, que él escribe automáticamente. La tuya
+        se llama <code>creado_en</code> y no la quiere managed. Al desactivarlo, Eloquent <b>no toca</b> esas
+        columnas… y tu <code>setFechaCreacion($fila['creado_en'])</code> sigue funcionando. Si te lo saltas,
+        Laravel buscará <code>created_at</code> y te destrozará la fecha de creación.</div>
+
+      <h3>Comprobarlo</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan tinker</code></pre>
+      </div>
+      <div class="code">
+        <div class="code-head"><span class="lbl">tinker</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>&gt;&gt;&gt; Material::count();
+6
+&gt;&gt;&gt; Material::where('tipo', 'revista')-&gt;pluck('titulo');
+// Illuminate\Support\Collection with 2 items
+// ["National Geographic", "Muy Interesante"]
+&gt;&gt;&gt; Material::first()-&gt;disponible;
+true</code></pre>
+      </div>
+
+      <div class="tip warn"><b>Errores típicos:</b> <code>Class "App\Models\Material" not found</code> → falta
+        el <code>dump-autoload</code>. <code>Base table or view not found: materiales</code> → faltan las
+        migraciones. <code>Unknown column 'tipo' in 'field list'</code> → falta
+        <code>protected $table</code>: Eloquent asumiría la tabla <code>materials</code> (en inglés y en
+        plural).</div>
+    </section>
+
+    <!-- ═══════════════ EL REPOSITORIO ═══════════════ -->
+    <section id="repo">
+      <h2><span class="n">6</span> <code>MaterialRepo</code>: lo único que cambia <span class="min">30 min</span></h2>
+
+      <p>Aquí se ve la migración. Reescribes el repositorio, pero <b>conservas</b> el contrato de los
+        métodos, tus excepciones propias y tu <code>hidratar()</code>. <b>Cambia</b> de dónde sale la fila.</p>
+
+      <h3>El antes</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">app/Repos/MaterialRepo.php</span><span class="lbl">PHP · tu versión de la 2.2</span></div>
+        <pre class="src" data-lang="php"><code>public function findById(int $id): MaterialBiblioteca
+{
+    $stmt = db()-&gt;prepare('SELECT * FROM materiales WHERE id = ?');
+    $stmt-&gt;execute([$id]);
+    $fila = $stmt-&gt;fetch();
+
+    if ($fila === false) {
+        throw new MaterialNoEncontradoException($id);
+    }
+
+    return $this-&gt;hidratar($fila);
+}</code></pre>
+      </div>
+
+      <h3>El después</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">app/Repos/MaterialRepo.php</span><span class="lbl">PHP · en Laravel</span></div>
+        <pre class="src" data-lang="php"><code>public function findById(int $id): MaterialBiblioteca
+{
+    $fila = Material::find($id);
+
+    if ($fila === null) {
+        throw new MaterialNoEncontradoException($id);   // ← TU excepción, intacta
+    }
+
+    return $this-&gt;hidratar($fila-&gt;toArray());        // ← TU hidratación, intacta
+}</code></pre>
+      </div>
+
+      <div class="exp"><b>Lo que ha cambiado: dos palabras.</b> <code>db()-&gt;prepare(...)</code> por
+        <code>Material::find(...)</code>, y <code>$stmt-&gt;fetch()</code> por <code>$fila-&gt;toArray()</code>.
+        Todo lo demás —la firma, el tipo de retorno, tu excepción, tu <code>hidratar()</code>— <b>igual</b>.</div>
+
+      <h3>El repositorio entero</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">app/Repos/MaterialRepo.php</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>&lt;?php
+
+declare(strict_types=1);
+
+namespace App\Repos;
+
+use App\Classes\DVD;
+use App\Classes\Libro;
+use App\Classes\MaterialBiblioteca;
+use App\Classes\Revista;
+use App\Exceptions\MaterialNoEncontradoException;
+use App\Models\Material;
+use App\Models\Prestamo;
+use RuntimeException;
+
+class MaterialRepo
+{
+    public function findAll(): array
+    {
+        // Antes: db()-&gt;query('SELECT * FROM materiales ORDER BY tipo, titulo')
+        $materiales = [];
+
+        foreach (Material::orderBy('tipo')-&gt;orderBy('titulo')-&gt;get() as $fila) {
+            $materiales[] = $this-&gt;hidratar($fila-&gt;toArray());
+        }
+
+        return $materiales;
+    }
+
+    public function findById(int $id): MaterialBiblioteca
+    {
+        // Antes: db()-&gt;prepare(...) + if ($fila === false) throw ...
+        $fila = Material::find($id);
+
+        if ($fila === null) {
+            throw new MaterialNoEncontradoException($id);
+        }
+
+        return $this-&gt;hidratar($fila-&gt;toArray());
+    }
+
+    public function setDisponible(int $id, bool $disponible): void
+    {
+        // Antes: UPDATE materiales SET disponible = ? WHERE id = ?
+        Material::where('id', $id)-&gt;update(['disponible' =&gt; $disponible]);
+    }
+
+    public function registrarPrestamo(int $materialId, int $usuarioId): void
+    {
+        // Antes: INSERT INTO prestamos (material_id, usuario_id) VALUES (?, ?)
+        Prestamo::create([
+            'material_id' =&gt; $materialId,
+            'usuario_id'  =&gt; $usuarioId,
+        ]);
+    }
+
+    /**
+     * ESTE MÉTODO NO CAMBIA. Sigue siendo tu `match` sobre la columna `tipo`:
+     * la fila la trae Eloquent, el objeto lo sigue construyendo tu código.
+     */
+    private function hidratar(array $fila): MaterialBiblioteca
+    {
+        $material = match ($fila['tipo']) {
+            'libro'   =&gt; new Libro(
+                $fila['titulo'], $fila['autor'], (int)$fila['anio'],
+                $fila['isbn'] ?? '', (bool)$fila['disponible'], (int)$fila['id']
+            ),
+            'revista' =&gt; new Revista(
+                $fila['titulo'], $fila['autor'], (int)$fila['anio'],
+                (int)$fila['numero'], (bool)$fila['disponible'], (int)$fila['id']
+            ),
+            'dvd'     =&gt; new DVD(
+                $fila['titulo'], $fila['autor'], (int)$fila['anio'],
+                (int)$fila['duracion_min'], (bool)$fila['disponible'], (int)$fila['id']
+            ),
+            default   =&gt; throw new RuntimeException("Tipo desconocido: {$fila['tipo']}"),
+        };
+        $material-&gt;setFechaCreacion($fila['creado_en'] ?? null);
+        return $material;
+    }
+}</code></pre>
+      </div>
+
+      <div class="tip warn"><b>Hecho aposta: tu <code>hidratar()</code> es idéntico al de la 2.2</b> — salvo
+        que ahora la fila le llega como <code>array</code> desde <code>$fila-&gt;toArray()</code> en lugar de
+        venir de <code>$stmt-&gt;fetch()</code>. Ese <code>toArray()</code> es <b>el puente de una línea</b>
+        que te permite no tocar ni una línea de tu lógica de hidratación.</div>
+
+      <h3>Y el modelo <code>Prestamo</code></h3>
+      <p>Tu <code>registrarPrestamo()</code> hacía un <code>INSERT</code> a mano. Con Eloquent, cada tabla
+        tiene su modelo:</p>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:model Prestamo</code></pre>
+      </div>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">app/Models/Prestamo.php</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Prestamo extends Model
+{
+    protected $table = 'prestamos';
+    public $timestamps = false;      // la tabla usa fecha_prestamo, no created_at
+    protected $fillable = ['material_id', 'usuario_id', 'fecha_devolucion'];
+}</code></pre>
+      </div>
+
+      <div class="exp"><b>Y <code>PrestamoService</code> no se toca.</b> Ni una línea. ¿Por qué puede ser?
+        Porque en la 2.2 ya escribiste <code>public function __construct(private MaterialRepo $repo) {}</code>:
+        esa inyección por constructor es <b>exactamente</b> lo que Laravel espera. El contenedor de
+        dependencias ve que el servicio necesita un <code>MaterialRepo</code>, ve que el repositorio no
+        necesita nada, construye una instancia y se la pasa. Por eso en Laravel el controlador <b>no</b>
+        escribe <code>new MaterialRepo()</code>: nadie lo instancia a mano. <b>Tu código de la 2.2 ya estaba
+        escrito para Laravel.</b></div>
+
+      <h3>Comprobar que tu dominio sobrevive</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl">tinker</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>&gt;&gt;&gt; $repo = new App\Repos\MaterialRepo();
+&gt;&gt;&gt; $m = $repo-&gt;findById(1);
+&gt;&gt;&gt; get_class($m);
+App\Classes\Libro          // ← ¡tu clase de dominio, no el modelo Eloquent!
+&gt;&gt;&gt; $m-&gt;mostrarFicha();
+'[Libro] Cien años de soledad — García Márquez (1967)'
+&gt;&gt;&gt; $repo-&gt;findById(9999);
+// App\Exceptions\MaterialNoEncontradoException: No existe un material con id 9999</code></pre>
+      </div>
+      <div class="tip"><b>Si aquí pone <code>App\Models\Material</code> en vez de
+        <code>App\Classes\Libro</code>, tu <code>hidratar()</code> no se está usando</b>: mira si has
+        devuelto <code>$fila</code> en lugar de <code>$this-&gt;hidratar($fila-&gt;toArray())</code>.</div>
+    </section>
+
+    <!-- ═══════════════ LOGIN Y ROLES ═══════════════ -->
+    <section id="login">
+      <h2><span class="n">7</span> Login, roles y errores <span class="min">25 min</span></h2>
+
+      <p>Tu <code>app/Includes/auth.php</code> tenía cinco funciones sueltas. En Laravel, esas cinco cosas
+        tienen nombre propio: <b>un modelo de usuario</b>, <b>un controlador</b>, <b>dos middleware</b> y
+        <b>el manejador de excepciones</b>. Vamos una por una.</p>
+
+      <div class="tabs" id="tabsLogin">
+        <button type="button" class="on" data-tab="u">El modelo Usuario</button><button type="button"
+          data-tab="c">El config/auth.php</button><button type="button" data-tab="m">El middleware rol:admin</button><button
+          type="button" data-tab="e">El manejador de errores</button><button type="button"
+          data-tab="l">El login</button>
+      </div>
+
+      <div class="pane active" id="pane-login-u">
+        <h3>El modelo <code>Usuario</code></h3>
+        <p>Tu tabla se llama <code>usuarios</code> y su contraseña está en <code>password_hash</code>. Laravel
+          espera una tabla <code>users</code> con una columna <code>password</code>. <b>No vamos a renombrar tu
+          tabla</b> (eso obligaría a tocar el esquema, el seeder y la clave foránea, y perderías la columna
+          <code>rol</code>): le vamos a <b>enseñar a Laravel dónde está</b> lo que ya tienes.</p>
+        <div class="code">
+          <div class="code-head"><span class="lbl r">powershell</span></div>
+          <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:model Usuario</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">app/Models/Usuario.php</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Foundation\Auth\User as Authenticatable;
+
+class Usuario extends Authenticatable
+{
+    protected $table = 'usuarios';          // ← tu tabla, no 'users'
+
+    protected $fillable = ['email', 'password_hash', 'rol'];
+
+    /**
+     * Laravel guarda la contraseña en la columna 'password'.
+     * La tuya se llama 'password_hash'. Con esta línea, le dices dónde está.
+     */
+    public function getAuthPasswordName(): string
+    {
+        return 'password_hash';
+    }
+
+    /**
+     * Y esta es la otra mitad: cuando Laravel rehashea la contraseña
+     * (porque su coste bcrypt es 12 y el tuyo era 10), llama a este método.
+     * Sin sobrescribirlo, intentaría escribir en una columna 'password'
+     * que no existe → error de SQL al iniciar sesión.
+     */
+    public function setAuthPassword($password): void
+    {
+        $this-&gt;password_hash = $password;
+    }
+}</code></pre>
+        </div>
+        <div class="exp"><b>Por qué los dos métodos y no uno:</b> <code>getAuthPasswordName()</code> le dice a
+          Laravel <b>de dónde leer</b> la contraseña (el <code>Hash::check()</code> del login) y
+          <code>setAuthPassword()</code> le dice <b>dónde escribirla</b> (el rehash que ocurre al iniciar
+          sesión, porque Laravel usa 12 rondas de bcrypt y tu <code>init.sql</code> usaba 10). Con el segundo,
+          el hash se reescribe en tu columna <code>password_hash</code> y la app sigue funcionando. Sin él, el
+          primer login correcto acabaría en un
+          <code>SQLSTATE[42S22]: Unknown column 'password'</code>.</div>
+      </div>
+
+      <div class="pane" id="pane-login-c" hidden>
+        <h3>El <code>config/auth.php</code></h3>
+        <p>Un solo cambio: la línea que dice <b>qué modelo</b> es «el usuario» de tu aplicación.</p>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">config/auth.php</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>'providers' =&gt; [
+    'users' =&gt; [
+        'driver' =&gt; 'eloquent',
+        'model' =&gt; App\Models\Usuario::class,      // ← antes: App\Models\User::class
+    ],
+],</code></pre>
+        </div>
+        <div class="tip"><b>Una confusión frecuente:</b> la clave del proveedor se sigue llamando
+          <code>'users'</code> — es el <b>nombre del proveedor</b>, no el de tu tabla. Y la entrada
+          <code>'table' =&gt; 'users'</code> que hay más abajo <b>no se usa</b>: con el proveedor
+          <code>eloquent</code> manda el <code>$table</code> de tu modelo, que ya dice
+          <code>'usuarios'</code>.</div>
+      </div>
+
+      <div class="pane" id="pane-login-m" hidden>
+        <h3>El middleware <code>rol:admin</code></h3>
+        <p>Tu <code>requireAdmin()</code> comprobaba el rol y, si no era admin, respondía con un 403. En Laravel
+          eso es un <b>middleware</b>: una capa que se ejecuta <b>antes</b> del controlador. Y aquí se escribe
+          <b>una vez</b> y protege todas las rutas que quieras.</p>
+        <div class="code">
+          <div class="code-head"><span class="lbl r">powershell</span></div>
+          <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:middleware RolAdmin</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">app/Http/Middleware/RolAdmin.php</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class RolAdmin
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        // Antes, en admin.php: requireAdmin();
+        if (! auth()-&gt;check() || auth()-&gt;user()-&gt;rol !== 'admin') {
+            abort(403, 'Acceso denegado: se requiere rol administrador.');
+        }
+
+        return $next($request);
+    }
+}</code></pre>
+        </div>
+        <div class="tip warn"><b>Un detalle de Laravel 11 y 12 que te va a confundir si no lo sabes:</b> ya
+          <b>no existe <code>app/Http/Kernel.php</code></b>. Los alias de middleware se declaran en
+          <code>bootstrap/app.php</code>, dentro del <code>withMiddleware()</code> que ya viene:</div>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">bootstrap/app.php</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>-&gt;withMiddleware(function (Middleware $middleware) {
+    $middleware-&gt;alias([
+        'rol' =&gt; \App\Http\Middleware\RolAdmin::class,
+    ]),
+})</code></pre>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-login-e" hidden>
+        <h3>El manejador global de excepciones</h3>
+        <p>En la 2.2 escribiste <code>app/Includes/exceptions.php</code> con
+          <code>set_exception_handler()</code>: una función que se ejecutaba cuando nadie capturaba una
+          excepción. En Laravel, el sitio equivalente es el <code>withExceptions()</code> de
+          <code>bootstrap/app.php</code>.</p>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">bootstrap/app.php</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>-&gt;withExceptions(function (Exceptions $exceptions) {
+    // Antes: app/Includes/exceptions.php con set_exception_handler()
+    $exceptions-&gt;render(function (App\Exceptions\MaterialNoEncontradoException $e, Request $request) {
+        return response('Material no encontrado: ' . $e-&gt;getMessage(), 404);
+    });
+
+    $exceptions-&gt;render(function (App\Exceptions\MaterialNoDisponibleException $e, Request $request) {
+        return response('No se pudo completar el préstamo: ' . $e-&gt;getMessage(), 400);
+    });
+})</code></pre>
+        </div>
+        <div class="exp"><b>Fíjate en lo que has ganado:</b> el framework <b>sabe qué excepción es la
+          tuya</b> porque la has declarado en PHP, y por eso puede <b>elegir la respuesta HTTP</b> por ti. Tu
+          manejador global tenía que adivinarlo con <code>instanceof</code>.</div>
+      </div>
+
+      <div class="pane" id="pane-login-l" hidden>
+        <h3>El login</h3>
+        <div class="card">
+          <p style="margin:0"><b>¿Por qué no usamos <code>laravel/ui</code> ni Breeze?</b> Los dos andamios
+            asumen una tabla <code>users</code> con columna <code>name</code> y generan sus propias vistas,
+            rutas y migraciones: <b>reharían tu esquema</b> y te obligarían a deshacer lo que acabas de
+            decidir. Como además <b>tú escribiste un login</b> en la 1.3, traducirlo a mano <b>es el
+            ejercicio</b>. (En un proyecto real, el andamiajo es lo correcto: aquí no.)</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="lbl r">powershell</span></div>
+          <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:controller AuthController</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">app/Http/Controllers/AuthController.php</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class AuthController extends Controller
+{
+    public function showLoginForm()
+    {
+        return view('auth.login');
+    }
+
+    public function login(Request $request)
+    {
+        $credentials = $request-&gt;validate([
+            'email'    =&gt; ['required', 'email'],
+            'password' =&gt; ['required', 'min:6'],       // ← tu regla de la 1.3: 6 caracteres mínimo
+        ]);
+
+        // Antes: login($email, $pass) → password_verify(...)
+        // Ahora: Auth::attempt() → Hash::check() contra tu columna password_hash
+        if (! Auth::attempt($credentials, $request-&gt;boolean('recordarme'))) {
+            return back()
+                -&gt;withErrors(['email' =&gt; 'Credenciales incorrectas.'])
+                -&gt;onlyInput('email');
+        }
+
+        $request-&gt;session()-&gt;regenerate();
+
+        return redirect()-&gt;intended(route('materiales.index'));
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request-&gt;session()-&gt;invalidate();
+        $request-&gt;session()-&gt;regenerateToken();
+
+        return redirect()-&gt;route('login');
+    }
+}</code></pre>
+        </div>
+        <div class="exp"><b>Tres cosas que acabas de cambiar sin darte cuenta:</b> <code>validate()</code>
+          (una línea) sustituye a tu <code>if</code> de la 1.3; <code>Auth::attempt()</code> sustituye a tu
+          <code>login()</code> <b>entera</b> (sesión, «recuérdame» y regeneración de token ya resueltos);
+          y <code>redirect()-&gt;route()</code> sustituye a tu <code>header('Location: login.php')</code> —
+          <b>con la diferencia</b> de que ya no escribes la URL: nombras la ruta.</div>
+        <div class="tip warn"><b>Errores típicos:</b> <code>Class "App\Models\User" not found</code> al hacer
+          login → el <code>config/auth.php</code> sigue apuntando al <code>User</code> por defecto.
+          <code>Unknown column 'name'</code> → estás usando el modelo <code>User</code> de Laravel contra tu
+          tabla <code>usuarios</code>. El login siempre falla aunque la contraseña sea correcta → estás
+          comparando contra <code>password</code> en vez de <code>password_hash</code>: revisa
+          <code>getAuthPasswordName()</code>.</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ RUTAS Y CONTROLADORES ═══════════════ -->
+    <section id="rutas">
+      <h2><span class="n">8</span> Rutas y controladores <span class="min">30 min</span></h2>
+
+      <p>Aquí tus seis páginas se convierten en seis rutas. Es el momento en que el framework empieza a
+        hacer su trabajo: <b>la URL deja de ser el nombre del fichero</b> y pasa a ser una fila de una
+        tabla.</p>
+
+      <h3>El recorrido de un clic, comparado</h3>
+      <p>Pulsa cualquier paso: se-iluminará su equivalente en la otra columna. Es el mismo clic, con el mismo
+        resultado, contado de otra manera.</p>
+      <div class="flow2" id="flow">
+        <div>
+          <div class="cap" style="font:700 11px JetBrains Mono;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Tu PHP de la 2.2</div>
+          <button class="step" data-pair="1"><span class="who">1</span> El navegador pide <b>/material.php?id=3</b></button>
+          <button class="step" data-pair="2"><span class="who">2</span> Apache busca el <b>fichero</b> material.php</button>
+          <button class="step" data-pair="3"><span class="who">3</span> <b>requireLogin()</b> mira <b>$_SESSION</b></button>
+          <button class="step" data-pair="4"><span class="who">4</span> <b>new MaterialRepo()</b> + <b>db()</b> (PDO)</button>
+          <button class="step" data-pair="5"><span class="who">5</span> <b>SELECT</b> y <b>hidratar()</b> a <b>Libro</b></button>
+          <button class="step" data-pair="6"><span class="who">6</span> <b>echo</b> del HTML con <b>header.php</b></button>
+        </div>
+        <div>
+          <div class="cap" style="font:700 11px JetBrains Mono;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">En Laravel</div>
+          <button class="step" data-pair="1"><span class="who">1</span> El navegador pide <b>/materiales/3</b></button>
+          <button class="step" data-pair="2"><span class="who">2</span> <b>public/index.php</b> (front controller)</button>
+          <button class="step" data-pair="3"><span class="who">3</span> El <b>middleware auth</b> comprueba la sesión</button>
+          <button class="step" data-pair="4"><span class="who">4</span> Laravel <b>inyecta</b> el <b>MaterialRepo</b></button>
+          <button class="step" data-pair="5"><span class="who">5</span> <b>Eloquent</b> trae la fila → <b>hidratar()</b></button>
+          <button class="step" data-pair="6"><span class="who">6</span> <b>return view(...)</b> → <b>Blade</b></button>
+        </div>
+      </div>
+
+      <h3>Las seis rutas</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">routes/web.php</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>&lt;?php
+
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\PrestamoController;
+use Illuminate\Support\Facades\Route;
+
+// ── Login y logout ──────────────────────────────────────────────
+Route::get('/login', [AuthController::class, 'showLoginForm'])-&gt;name('login');
+Route::post('/login', [AuthController::class, 'login'])-&gt;middleware('guest');
+Route::post('/logout', [AuthController::class, 'logout'])-&gt;name('logout')-&gt;middleware('auth');
+
+// ── La app, con sesión ──────────────────────────────────────────
+Route::middleware('auth')-&gt;group(function () {
+    Route::get('/materiales',    [MaterialController::class, 'index'])-&gt;name('materiales.index');
+    Route::get('/materiales/{id}', [MaterialController::class, 'show'])-&gt;name('materiales.show');
+    Route::post('/prestamos',     [PrestamoController::class, 'store'])-&gt;name('prestamos.store');
+    Route::get('/admin',          [AdminController::class, 'index'])-&gt;name('admin.index')
+        -&gt;middleware('rol:admin');
+});
+
+// La raíz va al catálogo (sustituye a la vista de bienvenida de Laravel)
+Route::redirect('/', '/materiales');</code></pre>
+      </div>
+
+      <div class="duo">
+        <div class="col a">
+          <div class="cap">Tu fichero de la 2.2</div>
+          <table>
+            <tbody>
+              <tr>
+                <td><code>public/login.php</code></td>
+                <td><code>GET /login</code> + <code>POST /login</code></td>
+              </tr>
+              <tr>
+                <td><code>public/logout.php</code></td>
+                <td><code>POST /logout</code></td>
+              </tr>
+              <tr>
+                <td><code>public/index.php</code></td>
+                <td><code>GET /materiales</code></td>
+              </tr>
+              <tr>
+                <td><code>public/material.php?id=3</code></td>
+                <td><code>GET /materiales/{id}</code></td>
+              </tr>
+              <tr>
+                <td><code>public/prestar.php</code></td>
+                <td><code>POST /prestamos</code></td>
+              </tr>
+              <tr>
+                <td><code>public/admin.php</code></td>
+                <td><code>GET /admin</code> + <code>rol:admin</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="col b">
+          <div class="cap">En Laravel</div>
+          <ul>
+            <li><code>?id=3</code> → <b>parámetro de ruta</b> <code>{id}</code>: llega al controlador ya
+              <b>tipado</b> como <code>int</code>, sin <code>$_GET</code>.</li>
+            <li><code>requireLogin()</code> → <code>-&gt;middleware('auth')</code>: se escribe <b>una vez</b>
+              y protege todas las rutas.</li>
+            <li><code>requireAdmin()</code> → <code>-&gt;middleware('rol:admin')</code>: igual, pero por rol.</li>
+            <li><code>header('Location: index.php')</code> → <code>redirect()-&gt;route('materiales.index')</code>:
+              <b>nunca más una URL escrita a mano</b>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Los controladores</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:controller MaterialController
+docker compose exec app php artisan make:controller PrestamoController
+docker compose exec app php artisan make:controller AdminController</code></pre>
+      </div>
+
+      <div class="tabs" id="tabsCtrl">
+        <button type="button" class="on" data-tab="m">MaterialController</button><button type="button"
+          data-tab="p">PrestamoController</button><button type="button" data-tab="a">AdminController</button>
+      </div>
+
+      <div class="pane active" id="pane-ctrl-m">
+        <div class="code">
+          <div class="code-head"><span class="lbl b">app/Http/Controllers/MaterialController.php</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace App\Http\Controllers;
+
+use App\Exceptions\MaterialNoEncontradoException;
+use App\Repos\MaterialRepo;
+
+class MaterialController extends Controller
+{
+    public function __construct(private MaterialRepo $repo) {}
+
+    public function index()
+    {
+        $materiales = $this-&gt;repo-&gt;findAll();
+
+        return view('materiales.index', compact('materiales'));
+    }
+
+    public function show(int $id)
+    {
+        try {
+            $material = $this-&gt;repo-&gt;findById($id);
+        } catch (MaterialNoEncontradoException $e) {
+            // Antes: http_response_code(404); exit('Material no encontrado');
+            abort(404, $e-&gt;getMessage());
+        }
+
+        return view('materiales.show', compact('material'));
+    }
+}</code></pre>
+        </div>
+        <div class="exp"><b>Tres cosas nuevas:</b> el <b>constructor</b> (Laravel te inyecta el
+          repositorio: no escribes <code>new MaterialRepo()</code>); el <code>int $id</code> <b>tipado</b> en
+          la firma (Laravel lo convierte solo, y si no fuera un número te daría un error antes de tocar la
+          BD); y <code>return view(...)</code> en vez de <code>echo</code>: el controlador <b>devuelve</b>, no
+          imprime.</div>
+      </div>
+
+      <div class="pane" id="pane-ctrl-p" hidden>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">app/Http/Controllers/PrestamoController.php</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace App\Http\Controllers;
+
+use App\Exceptions\MaterialNoDisponibleException;
+use App\Exceptions\MaterialNoEncontradoException;
+use App\Services\PrestamoService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class PrestamoController extends Controller
+{
+    public function __construct(private PrestamoService $service) {}
+
+    public function store(Request $request)
+    {
+        $id = (int) $request-&gt;input('material_id', 0);
+
+        try {
+            // Dos escrituras (marcar no disponible + registrar el préstamo).
+            // Si la segunda falla, la primera se deshace.
+            DB::transaction(function () use ($id) {
+                // Antes: currentUser()['id']  →  Ahora: auth()-&gt;id()
+                $this-&gt;service-&gt;prestar($id, auth()-&gt;id());
+            });
+        } catch (MaterialNoEncontradoException $e) {
+            return back()-&gt;with('error', $e-&gt;getMessage());
+        } catch (MaterialNoDisponibleException $e) {
+            return back()-&gt;with('error', $e-&gt;getMessage());
+        }
+
+        // Antes: header('Location: /material.php?id=' . $id); exit;
+        return redirect()
+            -&gt;route('materiales.show', $id)
+            -&gt;with('ok', 'Préstamo registrado.');
+    }
+}</code></pre>
+        </div>
+        <div class="exp"><b>Por qué la transacción va en el controlador y no en el servicio:</b> para que
+          <code>PrestamoService</code> se copie <b>sin tocar</b>. El servicio lanza; el controlador decide. Es la
+          misma frontera que ya tenías en la 2.2 («la captura es responsabilidad del controlador»), y ahora
+          además garantiza que las dos escrituras son <b>atómicas</b>: si el <code>INSERT</code> del
+          préstamo falla, el material vuelve a estar disponible.</div>
+      </div>
+
+      <div class="pane" id="pane-ctrl-a" hidden>
+        <div class="code">
+          <div class="code-head"><span class="lbl b">app/Http/Controllers/AdminController.php</span><span class="lbl">PHP</span></div>
+          <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace App\Http\Controllers;
+
+class AdminController extends Controller
+{
+    public function index()
+    {
+        // El rol ya lo ha comprobado el middleware 'rol:admin'.
+        return view('admin.index');
+    }
+}</code></pre>
+        </div>
+        <div class="tip"><b>¿Dónde quedó tu <code>requireAdmin()</code>?</b> <b>En la ruta</b>, no aquí
+          dentro. Eso es lo que gana el middleware: la comprobación del rol se escribe <b>una vez</b>, y a
+          partir de ahí cualquier ruta nueva con <code>-&gt;middleware('rol:admin')</code> queda protegida
+          sin que nadie tenga que acordarse de llamar a una función.</div>
+      </div>
+
+      <h3>Comprobar</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan route:list</code></pre>
+      </div>
+      <p>Ahora verás tus seis rutas con nombre. Y <b>sin loguearte</b>,
+        <code>http://localhost:8081/materiales</code> te debe redirigir al login.</p>
+      <div class="tip warn"><b>Errores típicos:</b> <code>Route [login] not defined</code> → el middleware
+        <code>auth</code> intenta redirigir a una ruta llamada <code>login</code> y no la has declarado:
+        <b>declara las rutas de login antes</b> de probar las demás.
+        <code>Missing required parameter</code> → has escrito <code>/materiales/{id}</code> y has pedido
+        <code>/materiales</code> (o al revés).</div>
+    </section>
+
+    <!-- ═══════════════ VISTAS BLADE ═══════════════ -->
+    <section id="vistas">
+      <h2><span class="n">9</span> Vistas Blade <span class="min">30 min</span></h2>
+
+      <p>Tu <code>header.php</code> y tu <code>footer.php</code> eran tu esqueleto HTML: cada página los
+        <code>require</code>-aba. En Laravel ese esqueleto se llama <b>layout</b>, y las páginas son
+        <b>plantillas</b> que rellenan sus huecos.</p>
+
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:view layouts/app
+docker compose exec app php artisan make:view materiales/index
+docker compose exec app php artisan make:view materiales/show
+docker compose exec app php artisan make:view admin/index
+docker compose exec app php artisan make:view auth/login</code></pre>
+      </div>
+
+      <h3>El layout</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">resources/views/layouts/app.blade.php</span><span class="lbl">Blade</span></div>
+        <pre class="src" data-lang="blade"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;title&gt;@yield('titulo', 'Biblioteca')&lt;/title&gt;
+    {{-- NO pongas @vite(...) si no has hecho npm install &amp;&amp; npm run build --}}
+&lt;/head&gt;
+&lt;body&gt;
+&lt;nav&gt;
+    @auth
+        &lt;a href="{{ route('materiales.index') }}"&gt;Catálogo&lt;/a&gt;
+        @if(auth()-&gt;user()-&gt;rol === 'admin')
+            | &lt;a href="{{ route('admin.index') }}"&gt;Panel admin&lt;/a&gt;
+        @endif
+        | &lt;span&gt;{{ auth()-&gt;user()-&gt;email }}&lt;/span&gt;
+        &lt;form method="POST" action="{{ route('logout') }}" style="display:inline"&gt;
+            @csrf
+            &lt;button type="submit"&gt;Salir&lt;/button&gt;
+        &lt;/form&gt;
+    @else
+        &lt;a href="{{ route('login') }}"&gt;Entrar&lt;/a&gt;
+    @endauth
+&lt;/nav&gt;
+
+&lt;main&gt;
+    @if(session('ok'))
+        &lt;p class="ok"&gt;{{ session('ok') }}&lt;/p&gt;
+    @endif
+    @if(session('error'))
+        &lt;p class="error"&gt;{{ session('error') }}&lt;/p&gt;
+    @endif
+
+    @yield('contenido')
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="exp"><b>Compara con tu <code>header.php</code>:</b> era lo mismo, pero con las condiciones
+        al revés. Tu <code>if (currentUser())</code> preguntaba «¿hay sesión?»; Blade tiene
+        <code>@auth</code> y <code>@else</code> para eso. Y tu <code>currentUser()['rol'] === 'admin'</code> es
+        <code>auth()-&gt;user()-&gt;rol === 'admin'</code>. <b>La idea es idéntica</b>; solo cambia la
+        sintaxis.</div>
+
+      <h3>El catálogo</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">resources/views/materiales/index.blade.php</span><span class="lbl">Blade</span></div>
+        <pre class="src" data-lang="blade"><code>@extends('layouts.app')
+
+@section('titulo', 'Catálogo de la biblioteca')
+
+@section('contenido')
+    &lt;h1&gt;Catálogo de la biblioteca&lt;/h1&gt;
+
+    &lt;ul&gt;
+    @foreach ($materiales as $m)
+        &lt;li&gt;
+            {{ $m-&gt;mostrarFicha() }}
+            — {{ $m-&gt;isDisponible() ? '✅ Disponible' : '❌ Prestado' }}
+            @if($m-&gt;isDisponible())
+                · &lt;a href="{{ route('materiales.show', $m-&gt;getId()) }}"&gt;Ver ficha&lt;/a&gt;
+            @endif
+        &lt;/li&gt;
+    @endforeach
+    &lt;/ul&gt;
+@endsection</code></pre>
+      </div>
+
+      <h3>La ficha</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">resources/views/materiales/show.blade.php</span><span class="lbl">Blade</span></div>
+        <pre class="src" data-lang="blade"><code>@extends('layouts.app')
+
+@section('titulo', $material-&gt;getTitulo())
+
+@section('contenido')
+    &lt;h1&gt;{{ $material-&gt;mostrarFicha() }}&lt;/h1&gt;
+
+    &lt;dl&gt;
+        &lt;dt&gt;Tipo&lt;/dt&gt;&lt;dd&gt;{{ $material-&gt;tipoMaterial() }}&lt;/dd&gt;
+        &lt;dt&gt;Autor&lt;/dt&gt;&lt;dd&gt;{{ $material-&gt;getAutor() }}&lt;/dd&gt;
+        &lt;dt&gt;Año&lt;/dt&gt;&lt;dd&gt;{{ $material-&gt;getAnio() ?? '—' }}&lt;/dd&gt;
+        &lt;dt&gt;Antigüedad&lt;/dt&gt;&lt;dd&gt;{{ $material-&gt;antiguedad() }} años&lt;/dd&gt;
+        &lt;dt&gt;Préstamo&lt;/dt&gt;&lt;dd&gt;{{ $material-&gt;diasPrestamo() }} días&lt;/dd&gt;
+        &lt;dt&gt;Estado&lt;/dt&gt;&lt;dd&gt;{{ $material-&gt;isDisponible() ? 'Disponible' : 'Prestado' }}&lt;/dd&gt;
+    &lt;/dl&gt;
+
+    @if($material-&gt;isDisponible())
+        &lt;form method="POST" action="{{ route('prestamos.store') }}"&gt;
+            @csrf
+            &lt;input type="hidden" name="material_id" value="{{ $material-&gt;getId() }}"&gt;
+            &lt;button type="submit"&gt;Prestar&lt;/button&gt;
+        &lt;/form&gt;
+    @endif
+@endsection</code></pre>
+      </div>
+
+      <h3>El login</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">resources/views/auth/login.blade.php</span><span class="lbl">Blade</span></div>
+        <pre class="src" data-lang="blade"><code>@extends('layouts.app')
+
+@section('titulo', 'Entrar')
+
+@section('contenido')
+    &lt;h1&gt;Entrar&lt;/h1&gt;
+
+    &lt;form method="POST" action="{{ route('login') }}"&gt;
+        @csrf
+
+        &lt;p&gt;
+            &lt;label&gt;Email&lt;br&gt;
+                &lt;input type="email" name="email" value="{{ old('email') }}" required&gt;
+            &lt;/label&gt;
+        &lt;/p&gt;
+        &lt;p&gt;
+            &lt;label&gt;Contraseña&lt;br&gt;
+                &lt;input type="password" name="password" required&gt;
+            &lt;/label&gt;
+        &lt;/p&gt;
+
+        @error('email') &lt;p class="error"&gt;{{ $message }}&lt;/p&gt; @enderror
+        @error('password') &lt;p class="error"&gt;{{ $message }}&lt;/p&gt; @enderror
+
+        &lt;p&gt;
+            &lt;label&gt;&lt;input type="checkbox" name="recordarme" value="1"&gt; Recordarme&lt;/label&gt;
+        &lt;/p&gt;
+
+        &lt;p&gt;&lt;button type="submit"&gt;Entrar&lt;/button&gt;&lt;/p&gt;
+    &lt;/form&gt;
+@endsection</code></pre>
+      </div>
+
+      <h3>Las cuatro equivalencias de Blade</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34%">En tu PHP de la 2.2</th>
+            <th style="width:34%">En Blade</th>
+            <th>Qué has ganado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>htmlspecialchars($x)</code></td>
+            <td><code>{{ $x }}</code></td>
+            <td>Blade <b>escapa por defecto</b>. Se te olvida un <code>htmlspecialchars()</code> y no hay
+              XSS.</td>
+          </tr>
+          <tr>
+            <td><code>require header.php</code><br><code>require footer.php</code></td>
+            <td><code>@extends('layouts.app')</code><br><code>@section</code> / <code>@yield</code></td>
+            <td>El esqueleto se declara <b>una vez</b> y cada página rellena sus huecos.</td>
+          </tr>
+          <tr>
+            <td><code>href="/material.php?id=3"</code></td>
+            <td><code>href="{{ route('materiales.show', $id) }}"</code></td>
+            <td><b>Nunca más una URL escrita a mano</b>: si cambias la ruta, la vista se actualiza sola.</td>
+          </tr>
+          <tr>
+            <td>(nada)</td>
+            <td><code>@csrf</code></td>
+            <td>El token de seguridad: en Laravel es <b>obligatorio</b> en todo formulario <code>POST</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tip warn"><b>Un aviso importante sobre <code>mostrarFicha()</code>:</b> devuelve un texto con
+        los datos del material concatenados. Con <code>{{ }}</code> sale bien (escapa, y aquí no hay etiquetas
+        HTML que se escapen). Si algún día le metes etiquetas dentro, <code>{{ }}</code> las mostraría como
+        texto; para eso está <code>{!! !!}</code>, que <b>no</b> escapa: úsalo solo con contenido que
+        controles tú. Es el punto donde un alumno se hace daño de verdad, y merece una línea en tu
+        <code>reflexion.md</code>.</div>
+
+      <div class="tip warn"><b>Errores típicos:</b> <code>419 Page Expired</code> al enviar un formulario →
+        falta <code>@csrf</code>. <code>View [materiales.index] not found</code> → el nombre de la vista no
+        coincide: <code>view('materiales.index')</code> encuentra
+        <code>resources/views/materiales/index.blade.php</code>; <code>view('materiales/index')</code> <b>no</b>.
+        <code>Vite manifest not found</code> → has puesto <code>@vite(...)</code> en el layout (o has pinchado
+        la vista de bienvenida de Laravel, que lo trae): sin <code>npm install &amp;&amp; npm run build</code> no
+        hay manifest, así que <b>quita el <code>@vite</code></b>.</div>
+    </section>
+
+    <!-- ═══════════════ LOS DATOS ═══════════════ -->
+    <section id="datos">
+      <h2><span class="n">10</span> Los datos: seeders <span class="min">15 min</span></h2>
+
+      <p>Las migraciones crean el <b>esquema</b>; pero tu biblioteca estaba llena de datos: 6 materiales y
+        2 usuarios. En tu <code>init.sql</code> esos datos eran <code>INSERT</code>. En Laravel, los datos
+        de ejemplo son <b>seeders</b>: ficheros PHP que los insertan.</p>
+
+      <div class="exp"><b>¿Por qué no un <code>dump</code> de la base de datos vieja?</b> Porque el volcado
+        lleva <code>CREATE TABLE</code> dentro, y entonces las migraciones dejan de ser la fuente del
+        esquema (que es justo lo que se quiere aprender). Y porque pasar datos entre dos contenedores con
+        usuarios y contraseñas distintas es frágil de explicar. El seeder, en cambio, <b>es el mismo
+        <code>init.sql</code> con sintaxis de PHP</b>: mira las dos columnas y verás que se corresponden
+        línea a línea.</div>
+
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:seeder MaterialSeeder
+docker compose exec app php artisan make:seeder UsuarioSeeder</code></pre>
+      </div>
+
+      <div class="code">
+        <div class="code-head"><span class="lbl b">database/seeders/UsuarioSeeder.php</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace Database\Seeders;
+
+use App\Models\Usuario;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class UsuarioSeeder extends Seeder
+{
+    public function run(): void
+    {
+        Usuario::create([
+            'email'         =&gt; 'admin@demo.com',
+            'password_hash' =&gt; Hash::make('admin123'),
+            'rol'           =&gt; 'admin',
+        ]);
+
+        Usuario::create([
+            'email'         =&gt; 'user@demo.com',
+            'password_hash' =&gt; Hash::make('user123'),
+            'rol'           =&gt; 'user',
+        ]);
+    }
+}</code></pre>
+      </div>
+
+      <div class="code">
+        <div class="code-head"><span class="lbl b">database/seeders/MaterialSeeder.php</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace Database\Seeders;
+
+use App\Models\Material;
+use Illuminate\Database\Seeder;
+
+class MaterialSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $materiales = [
+            ['tipo' =&gt; 'libro',   'titulo' =&gt; 'Cien años de soledad', 'autor' =&gt; 'García Márquez', 'anio' =&gt; 1967, 'isbn' =&gt; '978-0307474728', 'numero' =&gt; null, 'duracion_min' =&gt; null, 'disponible' =&gt; true],
+            ['tipo' =&gt; 'libro',   'titulo' =&gt; 'El Quijote',           'autor' =&gt; 'Cervantes',      'anio' =&gt; 1605, 'isbn' =&gt; '978-8420412146', 'numero' =&gt; null, 'duracion_min' =&gt; null, 'disponible' =&gt; true],
+            ['tipo' =&gt; 'revista', 'titulo' =&gt; 'National Geographic',  'autor' =&gt; 'NatGeo',         'anio' =&gt; 2024, 'isbn' =&gt; null, 'numero' =&gt; 245, 'duracion_min' =&gt; null, 'disponible' =&gt; true],
+            ['tipo' =&gt; 'revista', 'titulo' =&gt; 'Muy Interesante',      'autor' =&gt; 'Zinet',          'anio' =&gt; 2024, 'isbn' =&gt; null, 'numero' =&gt; 512, 'duracion_min' =&gt; null, 'disponible' =&gt; true],
+            ['tipo' =&gt; 'dvd',     'titulo' =&gt; 'El Padrino',           'autor' =&gt; 'Coppola',        'anio' =&gt; 1972, 'isbn' =&gt; null, 'numero' =&gt; null, 'duracion_min' =&gt; 175, 'disponible' =&gt; true],
+            ['tipo' =&gt; 'dvd',     'titulo' =&gt; 'Blade Runner',         'autor' =&gt; 'Scott',          'anio' =&gt; 1982, 'isbn' =&gt; null, 'numero' =&gt; null, 'duracion_min' =&gt; 117, 'disponible' =&gt; true],
+        ];
+
+        foreach ($materiales as $m) {
+            Material::create($m);
+        }
+    }
+}</code></pre>
+      </div>
+
+      <div class="code">
+        <div class="code-head"><span class="lbl b">database/seeders/DatabaseSeeder.php</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>public function run(): void
+{
+    $this-&gt;call([
+        UsuarioSeeder::class,
+        MaterialSeeder::class,
+    ]);
+}</code></pre>
+      </div>
+
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan db:seed</code></pre>
+      </div>
+
+      <div class="kicker">Comprobar</div>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec db mariadb -u laravel_user -plaravel_pass laravel -e "SELECT id, email, rol FROM usuarios; SELECT tipo, titulo FROM materiales;"</code></pre>
+      </div>
+      <p>2 usuarios y 6 materiales.</p>
+
+      <div class="exp"><b>Sobre tus hashes viejos:</b> los <code>$2y$10$…</code> de tu <code>init.sql</code>
+        <b>son</b> bcrypt, que es exactamente lo que produce <code>Hash::make()</code>. <code>Hash::check()</code>
+        los valida sin tocar nada. Podrías copiarlos literales al seeder en vez de usar
+        <code>Hash::make()</code>. Lo único que cambia es el <b>coste</b> (Laravel usa 12 rondas por defecto):
+        Laravel rehashea transparentemente al iniciar sesión. Da igual.</div>
+
+      <div class="tip warn"><b>Errores típicos:</b> <code>Integrity constraint violation</code> al sembrar dos
+        veces → ya había datos: usa <code>php artisan migrate:fresh --seed</code> (borra y vuelve a crear
+        todo) o siembra solo la primera vez. El login falla tras sembrar → <code>Hash::make()</code> produce
+        bcrypt (<code>$2y$</code>) y <code>Auth::attempt()</code> compara con <code>Hash::check()</code>: debe
+        funcionar; si no, revisa <code>getAuthPasswordName()</code>.</div>
+    </section>
+
+    <!-- ═══════════════ LA PRUEBA ═══════════════ -->
+    <section id="prueba">
+      <h2><span class="n">11</span> La prueba funcional completa <span class="min">20 min</span></h2>
+
+      <p>Recorre la app como lo harías en la 2.2, y comprueba que <b>todo lo que allí funcionaba sigue
+        funcionando</b>. Esta es la prueba de que la migración está hecha: no basta con que no dé error.</p>
+
+      <div class="plan" id="planLista">
+        <ol>
+          <li><label class="task"><input type="checkbox"><span>El <b>login</b>: entro con
+              <code>admin@demo.com</code> / <code>admin123</code> y entro; con una contraseña mala sale
+              «Credenciales incorrectas.» y <b>no</b> entro.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El <b>logout</b>: el botón «Salir» me devuelve al
+              login, y al pedir <code>/materiales</code> me redirige al login.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El <b>catálogo</b>: veo los <b>6</b> materiales,
+              con su ficha y su estado.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>La <b>ficha</b>: <code>/materiales/1</code> me
+              muestra «Cien años de soledad», autor, año, antigüedad y días de préstamo.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El <b>préstamo</b>: en un material disponible,
+              «Prestar» me devuelve a la ficha y ahora dice «Prestado»; y en el catálogo, ese material ya no
+              está disponible.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El <b>error de negocio</b>: presto un material
+              <b>ya prestado</b> y sale el mensaje «El material '…' no está disponible para préstamo»,
+              <b>no</b> una pantalla de error. <span class="n">← esta es la prueba clave</span></span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El <b>404</b>: <code>/materiales/9999</code> me
+              responde «No existe un material con id 9999».</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El <b>rol</b>: entro como
+              <code>user@demo.com</code> y pido <code>/admin</code> → <b>403</b> «Acceso denegado»; entro como
+              admin y el panel se ve.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>La <b>base de datos</b>: la fila de
+              <code>prestamos</code> existe y <code>materiales.disponible</code> está a 0.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>Las <b>rutas</b>:
+              <code>php artisan route:list</code> muestra mis 6 rutas con nombre.</span></label></li>
+        </ol>
+        <p style="margin:12px 0 0;font:600 13px JetBrains Mono;color:var(--teal)" id="planN">0 / 10 pasos</p>
+      </div>
+
+      <div class="exp"><b>El punto 6 es el que más enseña:</b> es la prueba visible de que <b>tu dominio ha
+        sobrevivido</b>. La excepción <code>MaterialNoDisponibleException</code> la sigues lanzando tú, desde
+        tu servicio, y el controlador la traduce a un mensaje. Esa es toda la idea de la actividad: Laravel
+        ha cambiado <b>la fontanería</b>, no <b>tu negocio</b>.</div>
+
+      <h3>Comandos de apoyo</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan route:list
+docker compose exec app php artisan migrate:status
+docker compose exec app tail -n 30 storage/logs/laravel.log</code></pre>
+      </div>
+
+      <h3>El plan completo de la migración</h3>
+      <p>Si te has perdido, aquí está el guion completo. Márcalo según lo vayas haciendo.</p>
+      <div class="plan" id="planMig">
+        <ol>
+          <li><label class="task"><input type="checkbox"><span>Decidir el <b>puerto</b> (8080 vs 8081) y
+              <b>volcar</b> la base de datos vieja.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span><b>Copiar</b> <code>Classes/</code>,
+              <code>Exceptions/</code>, <code>Services/</code> y <code>Repos/</code>; borrar el
+              <code>require_once</code> de <code>db.php</code>; <code>dump-autoload</code>.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>Las <b>tres migraciones</b> y
+              <code>php artisan migrate</code>.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>Los <b>modelos</b> <code>Material</code> y
+              <code>Prestamo</code>.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El <b>repositorio</b> reescrito (mismo
+              <code>hidratar()</code>).</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El modelo <b>Usuario</b> +
+              <code>config/auth.php</code>.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El middleware <b>RolAdmin</b> y el
+              <code>bootstrap/app.php</code>.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El <b>AuthController</b>.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>Las <b>rutas</b> y los <b>4
+              controladores</b>.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>El <b>layout</b> y las <b>5
+              vistas</b>.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>Los <b>seeders</b> y
+              <code>db:seed</code>.</span></label></li>
+          <li><label class="task"><input type="checkbox"><span>La <b>prueba funcional completa</b> (los 10
+              puntos de arriba).</span></label></li>
+        </ol>
+        <p style="margin:12px 0 0;font:600 13px JetBrains Mono;color:var(--teal)" id="planMigN">0 / 12 pasos</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">📝 Preguntas de reflexión</h3>
+        <p>Responde en tu <code>reflexion.md</code> (mínimo 3 líneas por pregunta). Cada una está asociada a un
+          criterio de evaluación:</p>
+        <ol>
+          <li>Tu <code>MaterialRepo</code> ha cambiado, pero su <code>hidratar()</code> no. <b>¿Por qué
+            no has reescrito también la hidratación?</b> ¿Qué ventaja tiene que el framework traiga la fila
+            y tú construyas el objeto?</li>
+          <li>Tu tabla se llamaba <code>usuarios</code> y la de Laravel se llama <code>users</code>. <b>¿Qué
+            has hecho para que funcione sin renombrarla?</b> ¿Qué habría pasado si hubieras creado una tabla
+            <code>users</code> nueva y copiado los datos?</li>
+          <li>Tu <code>requireLogin()</code> estaba en cada página; ahora es un middleware en la ruta.
+            <b>¿Qué problema resuelve eso que no tenías antes?</b></li>
+          <li>En la 2.2, <code>setDisponible()</code> y <code>registrarPrestamo()</code> eran dos
+            escrituras sueltas. <b>¿Qué pasa si la segunda falla?</b> ¿Qué es <code>DB::transaction()</code> y
+            por qué la has puesto en el controlador y no en el servicio?</li>
+          <li>Has visto que Blade escapa por defecto. <b>¿Qué pasaría con
+            <code>htmlspecialchars()</code> dentro de un <code>{{ }}</code>?</b> ¿Y si una vista necesitara
+            mostrar HTML a propósito?</li>
+          <li><b>¿Qué parte de tu aplicación has tenido que reescribir de verdad?</b> ¿Y qué parte ha
+            sobrevivido intacta? ¿Qué te ha costado más?</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ═══════════════ RETOS ═══════════════ -->
+    <section id="retos">
+      <h2><span class="n">★</span> Retos de comprensión <span class="min">repaso</span></h2>
+
+      <p>Nueve preguntas para comprobar que has entendido la migración. Sirven como repaso en el aula o como
+        autoevaluación antes de entregar.</p>
+
+      <div data-r="0"></div>
+      <div data-r="1"></div>
+      <div data-r="2"></div>
+      <div data-r="3"></div>
+      <div data-r="4"></div>
+      <div data-r="5"></div>
+      <div data-r="6"></div>
+      <div data-r="7"></div>
+      <div data-r="8"></div>
+    </section>
+
+    <!-- ═══════════════ GLOSARIO ═══════════════ -->
+    <section id="glo">
+      <h2><span class="n">Glosario</span>Los términos de la migración</h2>
+
+      <p>Busca un término y mira su equivalente en Laravel (o al revés).</p>
+      <div class="glo">
+        <label class="sr" for="gloQ">Buscar en el glosario</label>
+        <input type="search" id="gloQ" placeholder="Busca: migración, seeder, Eloquent, middleware, Blade…">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30%">En tu PHP de la 2.2</th>
+              <th style="width:30%">En Laravel</th>
+              <th>Qué es</th>
+            </tr>
+          </thead>
+          <tbody id="gloBody">
+            <tr>
+              <td><code>init.sql</code></td>
+              <td><code>database/migrations/</code></td>
+              <td>La <b>migración</b>: el <b>esquema</b> de la base de datos, escrito como código versionado.</td>
+            </tr>
+            <tr>
+              <td><code>INSERT</code> en el <code>init.sql</code></td>
+              <td><code>database/seeders/</code></td>
+              <td>Los <b>datos de ejemplo</b>, escritos como código.</td>
+            </tr>
+            <tr>
+              <td><code>db()-&gt;prepare(...)</code></td>
+              <td><code>Material::find()</code> (Eloquent)</td>
+              <td>El <b>ORM</b>: consultas escritas a partir del modelo.</td>
+            </tr>
+            <tr>
+              <td><code>db()-&gt;query(...)</code></td>
+              <td><code>Material::query()-&gt;get()</code></td>
+              <td>Lo mismo, pero devolviendo una colección.</td>
+            </tr>
+            <tr>
+              <td><code>materiales</code> (tabla)</td>
+              <td><code>App\Models\Material</code></td>
+              <td>La <b>fila</b>: una clase que sabe de SQL, no de tu dominio.</td>
+            </tr>
+            <tr>
+              <td><code>MaterialBiblioteca</code></td>
+              <td>igual (en <code>app/Classes/</code>)</td>
+              <td>Tu <b>objeto de dominio</b>: lo que sabe de la biblioteca.</td>
+            </tr>
+            <tr>
+              <td><code>public/material.php</code></td>
+              <td><code>routes/web.php</code> + <code>MaterialController@show</code></td>
+              <td>La <b>ruta</b>: qué URL ejecuta qué función.</td>
+            </tr>
+            <tr>
+              <td><code>requireLogin()</code></td>
+              <td>middleware <code>auth</code></td>
+              <td>Capa que se ejecuta <b>antes</b> del controlador. Es la «puerta» de la ruta.</td>
+            </tr>
+            <tr>
+              <td><code>requireAdmin()</code></td>
+              <td>middleware <code>rol:admin</code></td>
+              <td>Lo mismo, pero comprobando el rol del usuario.</td>
+            </tr>
+            <tr>
+              <td><code>$_POST['x']</code></td>
+              <td><code>$request-&gt;input('x')</code></td>
+              <td>El <b>Request</b>: los datos de la petición, ya tipados.</td>
+            </tr>
+            <tr>
+              <td>un <code>if</code> de validación</td>
+              <td><code>$request-&gt;validate()</code></td>
+              <td>Validación que devuelve <b>422</b> con los errores ya formateados.</td>
+            </tr>
+            <tr>
+              <td><code>login()</code> (tu función)</td>
+              <td><code>Auth::attempt()</code></td>
+              <td>El login completo: sesión, «recuérdame» y regeneración de token.</td>
+            </tr>
+            <tr>
+              <td><code>$_SESSION['user']</code></td>
+              <td><code>auth()-&gt;user()</code></td>
+              <td>El usuario de la sesión actual.</td>
+            </tr>
+            <tr>
+              <td><code>password_hash()</code> / <code>password_verify()</code></td>
+              <td><code>Hash::make()</code> / <code>Hash::check()</code></td>
+              <td>El mismo algoritmo (bcrypt), con el nombre de columna típico de Laravel.</td>
+            </tr>
+            <tr>
+              <td><code>header.php</code> + <code>footer.php</code></td>
+              <td><code>layouts/app.blade.php</code></td>
+              <td>El <b>layout</b>: el esqueleto con huecos que rellenan las páginas.</td>
+            </tr>
+            <tr>
+              <td><code>htmlspecialchars()</code></td>
+              <td><code>{{ }}</code></td>
+              <td>El escapado. Blade lo hace <b>por defecto</b>.</td>
+            </tr>
+            <tr>
+              <td><code>set_exception_handler()</code></td>
+              <td><code>withExceptions()</code> en <code>bootstrap/app.php</code></td>
+              <td>El manejador global de excepciones.</td>
+            </tr>
+            <tr>
+              <td><code>db()-&gt;beginTransaction()</code></td>
+              <td><code>DB::transaction(function () { … })</code></td>
+              <td>La <b>transacción</b>: si la segunda escritura falla, la primera se deshace.</td>
+            </tr>
+            <tr>
+              <td><code>require vendor/autoload.php</code></td>
+              <td><code>public/index.php</code> (lo hace el framework)</td>
+              <td>El punto de entrada: el único fichero que se puede pedir por URL.</td>
+            </tr>
+            <tr>
+              <td><code>namespace App\…</code> + PSR-4</td>
+              <td>igual</td>
+              <td><b>No cambia</b>: es lo que hace que tu copia funcione sin tocar nada.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══════════════ AMPLIACIONES ═══════════════ -->
+    <section id="amp">
+      <h2><span class="n">★</span> Retos de ampliación <span class="min">opcional · sin entrega</span></h2>
+
+      <p>Si has terminado la migración con tiempo de sobra, estos son cinco encargos que van <b>más allá</b> de
+        lo que hace la actividad. Son <b>opcionales</b>: no entran en la nota. Hazlos al final de la sesión o
+        sobre una <b>copia</b> de la carpeta <code>proyecto/</code>, nunca sobre la buena.</p>
+
+      <div class="amps" id="ampsHost">
+        <div class="amp" data-amp="A1">
+          <div class="amp-head"><span class="amp-n">A1</span><b>Devoluciones</b><span class="amp-lv">⭐⭐ Medio</span></div>
+          <p>Añade la devolución de un material: una ruta <code>POST /prestamos/{id}/devolver</code>, su
+            controlador, la vista y el método del repositorio. ¿En qué se diferencia del préstamo?</p>
+          <details class="amp-h">
+            <summary>Pista</summary>
+            <p>El <code>prestamos</code> ya tiene la columna <code>fecha_devolucion</code> a
+              <code>NULL</code>: solo hay que escribirle la fecha. Y el material vuelve a estar disponible:
+              <code>setDisponible()</code> en sentido contrario. No olvides la <b>transacción</b>.</p>
+          </details>
+          <button class="amp-done" type="button">Marcar como resuelta</button>
+        </div>
+
+        <div class="amp" data-amp="A2">
+          <div class="amp-head"><span class="amp-n">A2</span><b>Búsqueda en el catálogo</b><span class="amp-lv">⭐⭐ Medio</span></div>
+          <p>Añade un campo de búsqueda al catálogo: un formulario que filtra por título o autor. ¿Cómo lo
+            implementas: con <code>Material::where(...)</code> en el controlador, o con un <b>Form
+            Request</b>?</p>
+          <details class="amp-h">
+            <summary>Pista</summary>
+            <p>Eloquent encadena: <code>Material::where('titulo', 'like', '%' . $q . '%')-&gt;get()</code>. Y
+              recuerda el <code>@csrf</code> del formulario y el <code>old('q')</code> para repoblar el campo.</p>
+          </details>
+          <button class="amp-done" type="button">Marcar como resuelta</button>
+        </div>
+
+        <div class="amp" data-amp="A3">
+          <div class="amp-head"><span class="amp-n">A3</span><b>Paginación</b><span class="amp-lv">⭐⭐⭐ Avanzado</span></div>
+          <p>Con 6 materiales no se nota, pero con 600 sí. Añade paginación al catálogo usando
+            <code>paginate()</code> de Eloquent y <code>{{ $materiales-&gt;links() }}</code> en la vista.</p>
+          <details class="amp-h">
+            <summary>Pista</summary>
+            <p><code>Material::paginate(10)</code> en el repositorio (devuelve un
+              <code>LengthAwarePaginator</code>, no un array: cuidado con el <code>findAll()</code>) y
+              <code>{{ $materiales-&gt;links() }}</code> en la vista Blade.</p>
+          </details>
+          <button class="amp-done" type="button">Marcar como resuelta</button>
+        </div>
+
+        <div class="amp" data-amp="A4">
+          <div class="amp-head"><span class="amp-n">A4</span><b>Un modelo <code>Material</code> de verdad</b><span class="amp-lv">⭐⭐⭐ Avanzado</span></div>
+          <p>Tu jerarquía <code>Libro extends MaterialBiblioteca</code> la construye tu
+            <code>hidratar()</code>. ¿Y si la construyera Eloquent? Investiga
+            <code>newFromBuilder()</code> y haz que <code>Material::find(1)</code> devuelva directamente un
+            <code>Libro</code>.</p>
+          <details class="amp-h">
+            <summary>Pista</summary>
+            <p>Sobrescribe <code>newFromBuilder()</code> en el modelo para que mire la columna
+              <code>tipo</code> y devuelva la subclopea correcta. Cuidado: el método es
+              <code>protected</code> y su firma cambia entre versiones de Laravel.</p>
+          </details>
+          <button class="amp-done" type="button">Marcar como resuelta</button>
+        </div>
+
+        <div class="amp" data-amp="A5">
+          <div class="amp-head"><span class="amp-n">A5</span><b>Trae tus datos de verdad</b><span class="amp-lv">⭐⭐⭐⭐ Reto</span></div>
+          <p>En vez de los 6 materiales de ejemplo, <b>migra los que tienes en tu base de datos
+            vieja</b>. Tienes <code>biblioteca.sql</code> del apartado 2. ¿Cómo lo-meterías en la base de
+            Laravel <b>sin volver a ejecutar el <code>CREATE TABLE</code></b>?</p>
+          <details class="amp-h">
+            <summary>Pista</summary>
+            <p>Un <code>dump</code> incluye los <code>CREATE TABLE</code>, y eso rompería el
+              <code>migrate</code>. Opciones: un <b>seeder</b> que lea el fichero y vaya insertando, o un
+              <code>INSERT INTO … SELECT</code> de la base vieja a la nueva. Esta vez el reto no es el
+              framework: es el <b>SQL</b>.</p>
+          </details>
+          <button class="amp-done" type="button">Marcar como resuelta</button>
+        </div>
+      </div>
+      <p class="amp-count"><b id="ampN">0</b> / 5 ampliaciones resueltas</p>
+    </section>
+
+    <!-- ═══════════════ SOS ═══════════════ -->
+    <section id="sos">
+      <h2><span class="n">SOS</span>Cuando algo no sale</h2>
+
+      <p>Los errores de una migración son casi siempre los mismos. Busca por el síntoma o por la causa:</p>
+      <div class="fl">
+        <label class="sr" for="fq">Buscar en la tabla de errores</label>
+        <input type="search" id="fq" placeholder="Busca: class not found, 419, 8080, migrate…">
+      </div>
+      <div id="tl"></div>
+    </section>
+
+    <!-- ═══════════════ ENTREGA ═══════════════ -->
+    <section id="entrega">
+      <h2><span class="n">✓</span> Qué hay que entregar</h2>
+
+      <div class="card">
+        <ol>
+          <li><b>La carpeta <code>proyecto/</code></b> con tu aplicación migrada y funcionando. Sin
+            <code>vendor/</code> y sin los <code>.env</code> (los secretos no van al repositorio).</li>
+          <li><b>Un <code>reflexion.md</code></b> con las respuestas a los 9 retos y a las 6 preguntas de
+            reflexión del apartado 11.</li>
+          <li><b>Capturas de pantalla</b>: el catálogo, la ficha, un préstamo hecho, el error de «material no
+            disponible», el 403 del panel de admin para un usuario normal, y la salida de
+            <code>route:list</code>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Generar el README</h3>
+        <p>Pon tu nombre y pulsa el botón: se descarga un <code>README.md</code> con lo que you've marcado
+          arriba, las respuestas a los retos y la lista de capturas. Es el resumen de tu entrega.</p>
+        <p>
+          <label class="sr" for="nm">Tu nombre</label>
+          <input type="text" id="nm" placeholder="Nombre y apellidos">
+        </p>
+        <p>
+          <label class="sr" for="rf">Reflexión</label>
+          <textarea id="rf" rows="4" placeholder="Escribe aquí un resumen de tu migración (opcional)"></textarea>
+        </p>
+        <p><button class="b" type="button" id="dl">⬇ Descargar README.md</button></p>
+      </div>
+    </section>
+
+
+<!-- red-guias -->
+<nav class="red-guias" aria-labelledby="red-guias-t">
+  <h2 id="red-guias-t">Sigue tu ruta</h2>
+  <p class="red-guias-lead">La migración: tu propia biblioteca POO de la 2.2, escrita con las herramientas del framework.</p>
+  <ul class="red-guias-lista">
+    <li><span class="red-guias-tipo">Vuelve</span><a href="../ASETE/ASETE%20-%20ACT%203.1.html">Actividad 3.1 · Taller Laravel con Docker</a><span class="red-guias-motivo">El taller de la 3.1 es el Laravel donde vas a migrar tu aplicación.</span></li>
+    <li><span class="red-guias-tipo">Vuelve</span><a href="../ASETE/ASETE%20-%20ACT%203.1%20-%20PUENTE.html">Puente de la 3.1 · De la MiniApp a Laravel</a><span class="red-guias-motivo">El puente explica, clase por clase, cada equivalencia que aquí ejecutas.</span></li>
+    <li><span class="red-guias-tipo">Vuelve</span><a href="../ASETE/ASETE%20-%20ACT%202.2.html">Actividad 2.2 · Composer y autoloading</a><span class="red-guias-motivo">Tu proyecto con PSR-4: el esqueleto que copias tal cual a Laravel.</span></li>
+    <li><span class="red-guias-tipo">También te sirve</span><a href="../guia_php.html">PHP</a><span class="red-guias-motivo">La misma lógica en PHP sin framework, para poder comparar.</span></li>
+    <li><span class="red-guias-tipo">También te sirve</span><a href="../guia_sql.html">SQL</a><span class="red-guias-motivo">Lo que sigue saboteando tu migración: las claves foráneas de las migraciones.</span></li>
+    <li><span class="red-guias-tipo">También te sirve</span><a href="../guia_linux.html">Introducción a Linux</a><span class="red-guias-motivo">Los comandos de terminal que usas dentro del contenedor.</span></li>
+  </ul>
+  <p class="red-guias-indice"><a href="../index.html">← Volver al catálogo de guías</a></p>
+</nav>
+<!-- /red-guias -->
+  </main>
+
+  <footer>
+    <p><b>Actividad 3.2 · Migrar la MiniApp a Laravel</b> — módulo ASETE (2º DAM). Continúa la actividad 3.1
+      (taller de Laravel con Docker) y la actividad 2.2 (MiniApp de Biblioteca con Composer y POO). Archivo
+      único: funciona sin conexión y sin instalar nada.</p>
+    <p>El código de la columna «tu versión» es el que construiste en las actividades 2.1 y 2.2
+      (<code>app/Classes/</code>, <code>app/Repos/</code>, <code>app/Services/</code>,
+      <code>app/Exceptions/</code>).</p>
+  </footer>
+
+  <script>
+    /* ═════════════ UTILIDADES ═════════════ */
+    const $ = s => document.querySelector(s);
+    const $$ = s => [...document.querySelectorAll(s)];
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    /* ═════════════ COLOREADO DE CÓDIGO ═════════════ */
+    const PHP_KW = ["abstract", "and", "array", "as", "bool", "break", "callable", "case", "catch", "class", "const", "continue", "declare", "default", "do", "echo", "else", "elseif", "empty", "exit", "extends", "final", "finally", "float", "fn", "for", "foreach", "function", "global", "if", "implements", "insteadof", "instanceof", "int", "interface", "isset", "list", "match", "mixed", "new", "null", "or", "parent", "print", "private", "protected", "public", "readonly", "require", "require_once", "return", "self", "static", "string", "switch", "this", "throw", "trait", "true", "false", "try", "unset", "use", "var", "void", "while"];
+    const SQL_KW = ["select", "from", "where", "insert", "into", "values", "update", "set", "delete", "create", "table", "primary", "key", "foreign", "references", "not", "null", "default", "timestamp", "auto_increment", "int", "varchar", "enum", "boolean", "tinyint", "unique", "cascade", "constraint", "unsigned", "bigint", "string", "text", "exists"];
+    const YAML_KW = ["services", "app", "db", "build", "context", "dockerfile", "container_name", "restart", "unless-stopped", "ports", "volumes", "depends_on", "condition", "service_healthy", "environment", "networks", "healthcheck", "test", "interval", "timeout", "retries"];
+
+    function hlGeneric(code, kw, lineComment) {
+      let out = "", i = 0;
+      const n = code.length;
+      while (i < n) {
+        const c = code[i];
+        if (lineComment && code.startsWith(lineComment, i)) {
+          let j = code.indexOf("\n", i); if (j < 0) j = n;
+          out += '<span class="c">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+        }
+        if (c === "'" || c === '"') {
+          const q = c; let j = i + 1;
+          while (j < n && code[j] !== q) { if (code[j] === "\\") j++; j++; }
+          j = Math.min(j + 1, n);
+          out += '<span class="s">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+        }
+        if (/[A-Za-z_]/.test(c)) {
+          let j = i; while (j < n && /[A-Za-z0-9_]/.test(code[j])) j++;
+          const w = code.slice(i, j);
+          out += kw.indexOf(w.toLowerCase()) >= 0 ? '<span class="k">' + esc(w) + '</span>' : esc(w);
+          i = j; continue;
+        }
+        if (/[0-9]/.test(c)) {
+          let j = i; while (j < n && /[0-9.]/.test(code[j])) j++;
+          out += '<span class="n">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+        }
+        out += esc(c); i++;
+      }
+      return out;
+    }
+
+    /* Blade: las directivas @xxx y las expresiones {{ }} */
+    function hlBlade(code) {
+      let out = "", i = 0;
+      const n = code.length;
+      while (i < n) {
+        if (code.startsWith("{{", i)) {
+          const j = code.indexOf("}}", i);
+          const end = j < 0 ? n : j + 2;
+          out += '<span class="t">' + esc(code.slice(i, end)) + '</span>'; i = end; continue;
+        }
+        if (code[i] === "@" && /[A-Za-z]/.test(code[i + 1] || "")) {
+          let j = i + 1; while (j < n && /[A-Za-z]/.test(code[j])) j++;
+          out += '<span class="k">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+        }
+        if (code[i] === "'" || code[i] === '"') {
+          const q = code[i]; let j = i + 1;
+          while (j < n && code[j] !== q) { if (code[j] === "\\") j++; j++; }
+          j = Math.min(j + 1, n);
+          out += '<span class="s">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+        }
+        out += esc(code[i]); i++;
+      }
+      return out;
+    }
+
+    /* YAML: las claves son lo que interesa, y los comentarios */
+    function hlYaml(code) {
+      let out = "", i = 0;
+      const n = code.length;
+      while (i < n) {
+        if (code[i] === "#") {
+          let j = code.indexOf("\n", i); if (j < 0) j = n;
+          out += '<span class="c">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+        }
+        if (/[A-Za-z_]/.test(code[i])) {
+          let j = i; while (j < n && /[A-Za-z0-9_.-]/.test(code[j])) j++;
+          const w = code.slice(i, j);
+          const esClave = code[j] === ':';
+          out += esClave ? '<span class="k">' + esc(w) + '</span>' : esc(w);
+          i = j; continue;
+        }
+        if (code[i] === '"' || code[i] === "'") {
+          const q = code[i]; let j = i + 1;
+          while (j < n && code[j] !== q) { if (code[j] === "\\") j++; j++; }
+          j = Math.min(j + 1, n);
+          out += '<span class="s">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+        }
+        out += esc(code[i]); i++;
+      }
+      return out;
+    }
+
+    function hl(code, lang) {
+      if (lang === "blade") return hlBlade(code);
+      if (lang === "bash") return hlGeneric(code, [], "#");
+      if (lang === "yaml") return hlYaml(code);
+      if (lang === "sql") return hlGeneric(code, SQL_KW, "--");
+      if (lang === "ini") return hlGeneric(code, [], ";");
+      return hlGeneric(code, PHP_KW, ["//", "#"]);
+    }
+
+    $$('pre.src').forEach(p => {
+      const code = p.querySelector('code').textContent;
+      p.querySelector('code').innerHTML = hl(code, p.dataset.lang || 'php');
+    });
+
+    /* ═════════════ BOTONES DE COPIAR ═════════════ */
+    $$('.code').forEach(box => {
+      const head = box.querySelector('.code-head');
+      const pre = box.querySelector('pre');
+      if (!head || !pre) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Copiar';
+      b.addEventListener('click', () => {
+        const txt = pre.querySelector('code').textContent;
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) { }
+        ta.remove();
+        b.textContent = '¡Copiado!';
+        setTimeout(() => b.textContent = 'Copiar', 1300);
+      });
+      head.appendChild(b);
+    });
+
+    /* ═════════════ ÁRBOLES: 2.2 / LARAVEL / AMBOS ═════════════ */
+    const arboles = $('#arboles');
+    function setArbol(what) {
+      arboles.classList.toggle('hide-a', what === 'l');
+      arboles.classList.toggle('hide-b', what === 'a');
+      ['tBoth', 'tOnly22', 'tOnlyLaravel'].forEach(id => {
+        const on = id === 'tBoth' ? what === 'both' : id === 'tOnly22' ? what === 'a' : what === 'l';
+        $('#' + id).style.background = on ? 'var(--amber)' : '';
+        $('#' + id).style.borderColor = on ? 'var(--ink)' : '';
+      });
+    }
+    $('#tBoth').addEventListener('click', () => setArbol('both'));
+    $('#tOnly22').addEventListener('click', () => setArbol('a'));
+    $('#tOnlyLaravel').addEventListener('click', () => setArbol('l'));
+
+    /* ═════════════ PASOS DEL FLUJO ═════════════ */
+    $$('#flow .step').forEach(s => {
+      s.addEventListener('click', () => {
+        const p = s.dataset.pair;
+        $$('#flow .step').forEach(x => x.classList.remove('hit'));
+        $$('#flow .step[data-pair="' + p + '"]').forEach(x => x.classList.add('hit'));
+      });
+    });
+
+    /* ═════════════ PESTAÑAS ═════════════ */
+    function montaTabs(cont) {
+      const btns = $$('button[data-tab]', cont);
+      // El prefijo de los paneles es el del grupo: pane-<grupo>-<tecla>
+      const pre = 'pane-' + cont.id.replace('tabs', '').toLowerCase() + '-';
+      btns.forEach(b => {
+        b.addEventListener('click', () => {
+          btns.forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          const id = b.dataset.tab;
+          const pane = cont.parentElement.querySelector('#' + pre + id);
+          if (!pane) return;
+          $$('.pane', cont.parentElement).forEach(p => p.hidden = true);
+          pane.hidden = false;
+        });
+      });
+    }
+    ['#tabsMig', '#tabsLogin', '#tabsCtrl'].forEach(s => { const c = $(s); if (c) montaTabs(c); });
+
+    /* ═════════════ LABORATORIO DE LOS DOS STACKS ═════════════ */
+    function lab() {
+      const parado = $('#l1').checked, movido = $('#l2').checked, volcado = $('#l3').checked;
+      const e = $('#verd');
+      if (!parado && !movido) {
+        e.className = 'ko';
+        e.innerHTML = '❌ <code>Bind for 0.0.0.0:8080 failed: port is already allocated</code><br><small>Los dos stacks quieren el 8080. Para el 8080: para <code>lamp-docker</code> o mueve el Laravel al 8081.</small>';
+      } else if (parado && movido) {
+        e.className = 'me';
+        e.innerHTML = '⚠️ Los dos están parados <b>y</b> el puerto está movido: no vas a poder ver la app vieja';
+      } else if (movido) {
+        e.className = 'ok';
+        e.innerHTML = '✅ Los dos pueden convivir: app vieja en el <b>8080</b>, Laravel en el <b>8081</b>';
+      } else {
+        e.className = 'ok';
+        e.innerHTML = '✅ Solo levantas Laravel (el stack viejo está parado): no hay conflicto';
+      }
+      $('#stackVer').innerHTML = volcado
+        ? '<b>Y has volcado la base de datos.</b> Tienes una copia de seguridad: <code>biblioteca.sql</code>. Si algo sale mal, siempre puedes volver.'
+        : '<b>Y aún no has volcado la base de datos.</b> Hazlo antes de tocar nada: es tu red de seguridad.';
+    }
+    ['#l1', '#l2', '#l3'].forEach(s => $(s).onchange = lab); lab();
+
+    /* ═════════════ RETOS ═════════════ */
+    const R = [
+      ["Tu app de la 2.2 usaba la tabla <code>usuarios</code> con la contraseña en <code>password_hash</code>. Laravel espera <code>users</code> con <code>password</code>. <b>¿Por qué no has renombrado tu tabla?</b>", "Renombrarla obligaría a tocar tres cosas a la vez: el esquema (la migración), el seeder y la clave foránea de <code>prestamos.usuario_id</code> — y, sobre todo, <b>perderías la columna <code>rol</code></b>, que es justo el atributo que hace interesante el <code>requireAdmin()</code>. En vez de eso le has <b>enseñado a Laravel dónde está</b> lo que ya tenías: un modelo <code>Usuario</code> con <code>$table = 'usuarios'</code>, <code>getAuthPasswordName()</code> apuntando a <code>password_hash</code> y el <code>config/auth.php</code> con ese modelo. Un framework no te obliga a renombrar tu esquema: te da puntos de extensión."],
+      ["Tu <code>MaterialRepo</code> ha cambiado, pero su <code>hidratar()</code> sigue igual. <b>¿Por qué?</b>", "Porque <b>el framework solo trae la fila</b>: <code>Material::find($id)</code> te devuelve un <code>App\\Models\\Material</code>, que es una fila de la tabla. <b>El objeto de dominio lo sigues construyendo tú</b>, con tu <code>match</code> sobre la columna <code>tipo</code>. El puente de una línea es <code>$fila-&gt;toArray()</code>: tu <code>hidratar()</code> esperaba un <code>array</code> (lo que devolvía <code>$stmt-&gt;fetch()</code>) y se lo das con el mismo tipo. Por eso tu jerarquía (<code>Libro extends MaterialBiblioteca</code>) sobrevive intacta, y por eso puedes seguir lanzando tus propias excepciones."],
+      ["En la 2.2 cada página llamaba a <code>requireLogin()</code>. Ahora es un middleware en la ruta. <b>¿Qué problema resuelve eso que antes tenías?</b>", "Dos cosas. <b>Primero, la repetición:</b> en la 2.2 podías olvidarte de llamar a <code>requireLogin()</code> en una página nueva y dejarías una pantalla abierta sin login — un fallo de seguridad que solo se detecta probando. Con el middleware, la protección se escribe <b>una vez</b> en la ruta y <b>toda ruta nueva con <code>-&gt;middleware('auth')</code> queda protegida</b>. <b>Segundo, la respuesta:</b> el framework devuelve su propia página de login en lugar de tu <code>header('Location: login.php'); exit;</code>. Y lo mismo con el rol: <code>requireAdmin()</code> → <code>-&gt;middleware('rol:admin')</code>."],
+      ["Has escrito <code>DB::transaction()</code> en el <b>controlador</b>, no en el <code>PrestamoService</code>. <b>¿Por qué?</b>", "Por dos razones. <b>La primera, de diseño:</b> para poder copiar el servicio <b>sin tocar ni una línea</b>. La frontera de responsabilidades ya la tenías en la 2.2: «el servicio lanza, el controlador captura». Si la transacción estuviera dentro del servicio, tendrías que reescribirlo y la garantía se perdería. <b>La segunda, técnica:</b> la transacción agrupa las <b>dos escrituras</b> (marcar el material como no disponible e insertar el préstamo). Si la segunda falla, la primera se deshace: sin ella, te quedaría un material marcado como prestado que no existe en la tabla <code>prestamos</code>. El Atomicidad es lo que garantiza <code>DB::transaction()</code>."],
+      ["Tu <code>prestamos.usuario_id</code> apunta a <code>usuarios(id)</code>. En Laravel has creado la tabla <code>usuarios</code> con una migración. <b>¿Qué habría pasado si te hubieras olvidado de crearla, o si la hubiera creado con otro nombre?</b>", "Si te olvidaras de crearla, la migración de <code>prestamos</code> fallaría al crear la clave foránea: <code>Base table or view not found: usuarios</code>. Y si la crearas con otro nombre (por ejemplo <code>users</code>), la migración de <code>prestamos</code> se crearía bien pero <b>la base de datos te rechazaría los <code>INSERT</code></b> al prestar, porque la clave foránea apuntaría a una tabla que no existe: <code>SQLSTATE[HY000]: Cannot add foreign key constraint</code>. Es el error que máseca desorienta al principio, porque la migración de <code>prestamos</code> <b>parece</b> correcta. Por eso el orden de creación de las migraciones <b>importa</b>: su nombre lleva la marca de tiempo, así que se ejecutan en el orden en que las creaste."],
+      ["Tu tabla <code>materiales</code> tiene <code>tipo ENUM('libro','revista','dvd')</code> y tu dominio tiene una clase para cada tipo. <b>¿Qué impide a Eloquent devolverte un <code>Libro</code> cuando pides un DVD?</b>", "Nada lo impide: Eloquent <b>no lo intenta</b>. Si le pides la fila, te devuelve una <code>Material</code> genérica, porque el modelo no sabe nada de tu jerarquía. Quien decide es <b>tu <code>hidratar()</code></b>, que sigue haciendo su <code>match</code> sobre la columna <code>tipo</code>. La jerarquía la controlas tú. <b>Por eso has elegido el «camino B»</b> (el puente, apartado 4): con el «camino A» (Eloquent puro) tendrías que enseñarle a Eloquent a fabricar tus clases, con <code>newFromBuilder()</code> o una factoría, y habrías perdido tus clases de dominio."],
+      ["En tu PHP escribías <code>htmlspecialchars($m-&gt;mostrarFicha())</code>. En Blade has puesto <code>{{ $m-&gt;mostrarFicha() }}</code>. <b>¿Qué pasa si te olvidas el escapado… o si lo haces de más?</b>", "Blade <b>escapa por defecto</b>: <code>{{ }}</code> es equivalente a tu <code>htmlspecialchars()</code>, así que <b>no puedes olvidártelo</b> (esa es la ventaja: te ahorra un <code>XSS</code>). Si te pasas de escapado y usas <code>{!! !!}</code>, el HTML sale <b>sin escapar</b>: correcto si el contenido es tuyo, peligroso si incluye datos del usuario (un título con <code>&lt;script&gt;</code>). Y un caso real de tu app: <code>mostrarFicha()</code> <b>concatena</b> los datos del material, así que si mañana le metes etiquetas, con <code>{{ }}</code> se mostrarían como texto. <b>Escapar mucho es información; escapar poco es un agujero.</b>"],
+      ["Tu <code>init.sql</code> se ejecutaba <b>una sola vez</b>, al crear el volumen de MariaDB. <b>¿Qué gana un esquema que es código?</b>", "Tres cosas. <b>La primera, el.versionado:</b> el esquema queda en el repositorio, se ve en los diffs y se puede discutir en un <code>git log</code>. <b>La segunda, la sincronización:</b> el problema de «a mí me funciona y a ti no» desaparece, porque <code>php artisan migrate</code> aplica <b>exactamente</b> los mismos cambios en los seis ordenadores del aula. <b>La tercera, el histórico:</b> la tabla <code>migrations</code> guarda qué migraciones se han aplicado, así que Laravel sabe cuáles saltar y cuáles ejecutar, y <b>nunca se aplica dos veces</b>. Antes, si querías cambiar el esquema, editabas el <code>init.sql</code> y confiabas en acordarte de borrar el volumen (que borraba los datos)."],
+      ["Has visto que Laravel <b>inyecta</b> el <code>MaterialRepo</code> en el controlador y que tu <code>PrestamoService</code> no se ha tenido que tocar. <b>¿Qué tenías que haber escrito en la 2.2 para que eso funcionara?</b>", "Exactamente lo que escribiste: <code>public function __construct(private MaterialRepo $repo) {}</code>. La <b>inyección de dependencias por constructor</b> no es un invento de Laravel: es un patrón de diseño que ya usabas. Lo que hace Laravel es <b>resolverlo por ti</b>: el contenedor de dependencias ve que el controlador pide un <code>MaterialRepo</code>, ve que ese repositorio no necesita nada más, construye una instancia y te la pasa. Por eso en el controlador <b>no</b> hay ningún <code>new MaterialRepo()</code>: nadie instancia nada a mano. Y por eso <code>PrestamoService</code> se ha copiado <b>sin tocar</b>: su constructor ya era el que Laravel esperaba."]
+    ];
+    let rn = 0;
+    $$('[data-r]').forEach(e => {
+      const i = +e.dataset.r; const [q, a] = R[i];
+      e.className = 'reto'; e.innerHTML = `<div class="q"><span>Reto ${rn = i + 1}</span>${q}</div><button class="b" style="margin-top:8px">Ver solución</button><div class="a">${a}</div>`;
+      e.querySelector('button').onclick = function () { e.classList.toggle('open'); this.textContent = e.classList.contains('open') ? 'Ocultar solución' : 'Ver solución' }
+    });
+
+    /* ═════════════ PLANES DE TRABAJO ═════════════ */
+    function montaPlan(listaId, contadorId) {
+      const cs = $$(listaId + ' input[type=checkbox]');
+      function act() {
+        const n = cs.filter(c => c.checked).length;
+        $(contadorId).textContent = n + ' / ' + cs.length + ' pasos';
+        cs.forEach(c => c.closest('li').classList.toggle('done', c.checked));
+      }
+      cs.forEach(c => c.addEventListener('change', act));
+      act();
+    }
+    montaPlan('#planLista', '#planN');
+    montaPlan('#planMig', '#planMigN');
+
+    /* ═════════════ GLOSARIO ═════════════ */
+    const gloQ = $('#gloQ');
+    gloQ.addEventListener('input', () => {
+      const q = gloQ.value.toLowerCase().trim();
+      $$('#gloBody tr').forEach(r => {
+        r.style.display = !q || r.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+
+    /* ═════════════ SOS ═════════════ */
+    const X = [
+      ['Error de puerto al hacer <code>up</code>', 'puerto 8080 ocupado bind port allocated', 'Los dos stacks quieren el 8080.', 'Para el stack viejo (<code>docker compose down</code>, sin <code>-v</code>) o mueve el Laravel al 8081: <code>"8081:80"</code> en el compose y <code>APP_URL</code> en el <code>.env</code>.'],
+      ['<code>Class "App\\Classes\\Libro" not found</code>', 'class not found dump-autoload', 'El autoloader no conoce las clases copiadas.', '<code>docker compose exec app composer dump-autoload</code>. Si persiste, comprueba que el fichero está en <code>proyecto/app/Classes/</code> (las mayúsculas cuentan).'],
+      ['<code>Class "App\\Models\\Material" not found</code>', 'model not found make:model', 'El modelo no se ha creado o no está en <code>app/Models/</code>.', '<code>php artisan make:model Material</code> y luego <code>dump-autoload</code>.'],
+      ['<code>Base table or view not found: materiales</code>', 'migrate tabla table not found', 'Faltan las migraciones.', '<code>docker compose exec app php artisan migrate</code>. Si lo repites y dice que ya está aplicada, mira <code>php artisan migrate:status</code>.'],
+      ['<code>SQLSTATE[HY000]: Cannot add foreign key constraint</code>', 'foreign key constraint prestamos usuarios', 'La tabla a la que apunta la clave foránea no existe o se llama distinto.', 'Crea <code>usuarios</code> <b>antes</b> que <code>prestamos</code> (el orden de las migraciones), y comprueba que el nombre coincide: <code>constrained(&quot;usuarios&quot;)</code>.'],
+      ['<code>Unknown column &apos;name&apos;</code> al hacer login', 'unknown column name users login', 'El <code>config/auth.php</code> sigue apuntando al modelo <code>User</code> de Laravel.', 'Cambia <code>&apos;model&apos; =&gt; App\\Models\\Usuario::class</code> en <code>config/auth.php</code>.'],
+      ['<code>Unknown column &apos;password&apos;</code> <b>al iniciar sesión</b>', 'unknown column password setauthpassword rehash', 'El rehash de bcrypt de Laravel intenta escribir en la columna <code>password</code>, que no existe.', 'Sobrescribe <code>setAuthPassword()</code> en tu modelo <code>Usuario</code> para que escriba en <code>password_hash</code> (apartado 7).'],
+      ['El login siempre falla aunque la contraseña sea correcta', 'login falla hash check password_hash', 'Se está comparando contra <code>password</code> en vez de <code>password_hash</code>.', 'Revisa <code>getAuthPasswordName()</code> en el modelo <code>Usuario</code>: debe devolver <code>&apos;password_hash&apos;</code>.'],
+      ['<code>419 Page Expired</code>', '419 csrf token mismatch', 'Falta <code>@csrf</code> en el formulario <code>POST</code>.', 'Añade <code>@csrf</code> dentro del <code>&lt;form&gt;</code>.'],
+      ['<code>Route [login] not defined</code>', 'route login not defined middleware auth', 'El middleware <code>auth</code> redirige a una ruta llamada <code>login</code> que no has declarado.', 'Declara las rutas de login <b>antes</b> de probar las demás (apartado 8).'],
+      ['<code>View [materiales.index] not found</code>', 'view not found blade make:view', 'El nombre de la vista no coincide con la ruta.', '<code>view(\'materiales.index\')</code> busca <code>resources/views/materiales/index.blade.php</code>. Con <code>view(\'materiales/index\')</code> no la encuentra.'],
+      ['<code>Vite manifest not found</code>', 'vite manifest npm build assets', 'Hay un <code>@vite(...)</code> y no has compilado los assets.', 'Quita el <code>@vite</code> del layout (o haz <code>npm install &amp;&amp; npm run build</code>).'],
+      ['<code>Target [...] is not instantiable</code>', 'not instantiable container new en constructor', 'Has puesto <code>new Algo()</code> dentro de un constructor.', 'El contenedor solo resuelve <b>clases</b>, no expresiones. Quita el <code>new</code> y deja el tipo en la firma.'],
+      ['<code>Integrity constraint violation</code> al sembrar', 'integrity constraint violation seed', 'Ya había datos (o una clave foránea no cuadra).', '<code>php artisan migrate:fresh --seed</code> para empezar de cero.'],
+      ['La página sale sin estilos pero funciona', 'vite sin estilos manifest', 'Es el mismo caso del <code>@vite</code>: tu layout no usa Vite.', 'Es normal: no has compilado assets y tu layout es HTML plano.'],
+      ['<code>Failed to open stream … app/Config/db.php</code>', 'failed to open stream db.php require', 'Te has dejado el <code>require_once</code> de <code>db.php</code> en <code>MaterialRepo</code>.', 'Bórralo: en Laravel la conexión la hace Eloquent.'],
+      ['<code>SQLSTATE[42S22]: Column not found: 1054 Unknown column &apos;tipo&apos;</code>', 'column not found tipo table', 'El modelo no dice qué tabla usar.', 'Añade <code>protected $table = &apos;materiales&apos;;</code> en el modelo (si no, Eloquent buscaría <code>materials</code>).']
+    ];
+    function tl(q = '') {
+      $('#tl').innerHTML = X.filter(x => (x[0] + ' ' + x[1]).toLowerCase().includes(q.toLowerCase()))
+        .map(x => `<details><summary>${x[0]}</summary><p><b>Causa:</b> ${x[2]}</p><p><b>Solución:</b> ${x[3]}</p></details>`).join('') || '<p>Sin coincidencias.</p>';
+    }
+    $('#fq').oninput = e => tl(e.target.value); tl();
+
+    /* ═════════════ AMPLIACIONES ═════════════ */
+    const AMPS = $$('.amp');
+    AMPS.forEach(a => {
+      const b = a.querySelector('.amp-done');
+      b.onclick = () => {
+        const d = a.classList.toggle('done');
+        b.textContent = d ? '✓ Resuelta' : 'Marcar como resuelta';
+        $('#ampN').textContent = $$('.amp.done').length;
+      };
+    });
+    const AMPDONE = () => $$('.amp.done').map(a => '- [x] ' + a.dataset.amp + ' · ' + a.querySelector('b').textContent);
+
+    /* ═════════════ README ═════════════ */
+    $('#dl').onclick = () => {
+      const done = $$('#planMig input[type=checkbox]').filter(c => c.checked)
+        .map(c => '- [x] ' + c.nextElementSibling.textContent.trim());
+      const md = `# Actividad 3.2: Migrar la MiniApp a Laravel
+
+**Alumno/a:** ${$('#nm').value || '(nombre)'}
+
+## Pasos completados
+${done.join('\n') || '(ninguno marcado)'}
+
+## Prueba funcional
+${$$('#planLista input[type=checkbox]').filter(c => c.checked).map(c => '- [x] ' + c.nextElementSibling.textContent.trim()).join('\n') || '(ninguna marcada)'}
+
+## Respuestas a los retos
+${R.map((r, i) => '### Reto ' + (i + 1) + '\n(tu respuesta)\n').join('\n')}
+
+## Reflexión
+${$('#rf').value || '(escribe aquí tu reflexión)'}
+
+## Ampliaciones resueltas
+${AMPDONE().join('\n') || '(ninguna marcada)'}
+
+## Capturas
+- El catálogo (GET /materiales)
+- La ficha de un material (GET /materiales/1)
+- Un préstamo registrado
+- El error de «material no disponible» (tu excepción, en pantalla)
+- El 403 del panel de admin con un usuario normal
+- php artisan route:list
+`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+      a.download = 'README.md';
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+
+    /* ═════════════ REPARTO DE TIEMPOS ═════════════ */
+    [['0 Antes', 10, '#1d1b1a'], ['1 Migrar', 15, '#ff2d20'], ['2 Stack', 10, '#0f766e'], ['3 Copiar', 25, '#b45309'], ['4 Migraciones', 30, '#6d28d9'], ['5 Modelo', 30, '#0369a1'], ['6 Repo', 30, '#be185d'], ['7 Login', 25, '#4c1d95'], ['8 Rutas', 30, '#0891b2'], ['9 Vistas', 30, '#65a30d'], ['10 Datos', 15, '#ca8a04'], ['11 Prueba', 20, '#c2410c']]
+      .forEach(([n, m, c]) => {
+        const d = document.createElement('div');
+        d.style.cssText = `flex:${m};background:${c}`;
+        d.title = n + ' · ' + m + ' min';
+        d.textContent = m + "'";
+        $('#timebar').appendChild(d);
+      });
+
+    /* ═════════════ AVANCE DE LECTURA + NAV ═════════════ */
+    const secs = $$('section');
+    function avance() {
+      const alto = document.body.scrollHeight - window.innerHeight;
+      const p = alto > 0 ? (window.scrollY / alto) * 100 : 0;
+      $('#pb').style.width = Math.min(100, Math.max(0, p)) + '%';
+      let actual = secs[0];
+      secs.forEach(s => { if (s.getBoundingClientRect().top <= 120) actual = s; });
+      $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + actual.id));
+    }
+    window.addEventListener('scroll', avance, { passive: true });
+    window.addEventListener('resize', avance);
+    avance();
+  </script>
+
+</body>
+
+</html>
