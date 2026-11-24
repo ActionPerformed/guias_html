@@ -2394,6 +2394,54 @@ class AuthController extends Controller
         </div>
       </div>
 
+      <div class="card">
+        <div class="kicker">Las tres letras en tu app</div>
+        <p>Acabas de ver el recorrido de una petición paso a paso. Si te preguntas <b>«¿qué pieza del MVC
+          está actuando en cada paso?»</b>, la respuesta es esta:</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%">Pieza</th>
+              <th style="width:30%">Pregunta que responde</th>
+              <th>El fichero que acabas de crear</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Modelo</b></td>
+              <td>¿qué datos tengo?</td>
+              <td><code>app/Models/Material.php</code> (la fila) y tu <code>app/Repos/MaterialRepo.php</code>
+                (las reglas)</td>
+            </tr>
+            <tr>
+              <td><b>Controlador</b></td>
+              <td>¿qué hago con esos datos?</td>
+              <td><code>app/Http/Controllers/MaterialController.php</code></td>
+            </tr>
+            <tr>
+              <td><b>Vista</b></td>
+              <td>¿cómo se lo enseño al usuario?</td>
+              <td><code>resources/views/materiales/show.blade.php</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-bottom:0"><b>Y el middleware</b> (<code>RolAdmin</code>, el <code>auth</code>)
+          <b>no</b> es una letra del MVC: es una capa que <b>rodea a las tres</b> y se ejecuta antes de
+          que el controlador se entere de nada.</p>
+      </div>
+
+      <div class="exp"><b>Si quieres el porqué</b> —qué es el patrón y por qué Laravel separa las cosas
+        así— está todo en el
+        <a href="ASETE%20-%20ACT%203.1%20-%20PUENTE.html#mvc">Puente de la 3.1</a>, en su apartado
+        «El patrón que hay debajo: MVC».</div>
+
+      <div class="tip warn"><b>El error típico que te estás preparando:</b> has creado <b>dos</b> clases
+        parecidas, <code>Material</code> y <code>MaterialBiblioteca</code>. ¿Cuál de las dos es «el
+        modelo» del MVC? <b>Las dos, pero cada una para una cosa</b>: <code>Material</code> es la
+        <b>fila</b> de la tabla; <code>MaterialBiblioteca</code> es tu <b>objeto de dominio</b>, el que
+        sabe qué es un libro y cuántos días se presta. Laravel llama «modelo» a lo primero; en tu 2.2, tu
+        «modelo» era lo segundo. <b>Por eso hay dos clases, y no una.</b></div>
+
       <h3>Las seis rutas</h3>
       <div class="code">
         <div class="code-head"><span class="lbl b">routes/web.php</span><span class="lbl">PHP</span></div>
@@ -3049,6 +3097,7 @@ docker compose exec app tail -n 30 storage/logs/laravel.log</code></pre>
       <div data-r="6"></div>
       <div data-r="7"></div>
       <div data-r="8"></div>
+      <div data-r="9"></div>
     </section>
 
     <!-- ═══════════════ GLOSARIO ═══════════════ -->
@@ -3341,9 +3390,15 @@ docker compose exec app tail -n 30 storage/logs/laravel.log</code></pre>
       const n = code.length;
       while (i < n) {
         const c = code[i];
-        if (lineComment && code.startsWith(lineComment, i)) {
-          let j = code.indexOf("\n", i); if (j < 0) j = n;
-          out += '<span class="c">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+        // lineComment puede ser una cadena o una lista de ellas: hay que probarlas todas.
+        // (Con un array, startsWith() convertía el array a "//,#" y nunca casaba:
+        //  ningún comentario de ningún bloque salía coloreado.)
+        if (lineComment) {
+          const marcas = Array.isArray(lineComment) ? lineComment : [lineComment];
+          if (marcas.some(mc => code.startsWith(mc, i))) {
+            let j = code.indexOf("\n", i); if (j < 0) j = n;
+            out += '<span class="c">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+          }
         }
         if (c === "'" || c === '"') {
           const q = c; let j = i + 1;
@@ -3528,7 +3583,8 @@ docker compose exec app tail -n 30 storage/logs/laravel.log</code></pre>
       ["Tu tabla <code>materiales</code> tiene <code>tipo ENUM('libro','revista','dvd')</code> y tu dominio tiene una clase para cada tipo. <b>¿Qué impide a Eloquent devolverte un <code>Libro</code> cuando pides un DVD?</b>", "Nada lo impide: Eloquent <b>no lo intenta</b>. Si le pides la fila, te devuelve una <code>Material</code> genérica, porque el modelo no sabe nada de tu jerarquía. Quien decide es <b>tu <code>hidratar()</code></b>, que sigue haciendo su <code>match</code> sobre la columna <code>tipo</code>. La jerarquía la controlas tú. <b>Por eso has elegido el «camino B»</b> (el puente, apartado 4): con el «camino A» (Eloquent puro) tendrías que enseñarle a Eloquent a fabricar tus clases, con <code>newFromBuilder()</code> o una factoría, y habrías perdido tus clases de dominio."],
       ["En tu PHP escribías <code>htmlspecialchars($m-&gt;mostrarFicha())</code>. En Blade has puesto <code>{{ $m-&gt;mostrarFicha() }}</code>. <b>¿Qué pasa si te olvidas el escapado… o si lo haces de más?</b>", "Blade <b>escapa por defecto</b>: <code>{{ }}</code> es equivalente a tu <code>htmlspecialchars()</code>, así que <b>no puedes olvidártelo</b> (esa es la ventaja: te ahorra un <code>XSS</code>). Si te pasas de escapado y usas <code>{!! !!}</code>, el HTML sale <b>sin escapar</b>: correcto si el contenido es tuyo, peligroso si incluye datos del usuario (un título con <code>&lt;script&gt;</code>). Y un caso real de tu app: <code>mostrarFicha()</code> <b>concatena</b> los datos del material, así que si mañana le metes etiquetas, con <code>{{ }}</code> se mostrarían como texto. <b>Escapar mucho es información; escapar poco es un agujero.</b>"],
       ["Tu <code>init.sql</code> se ejecutaba <b>una sola vez</b>, al crear el volumen de MariaDB. <b>¿Qué gana un esquema que es código?</b>", "Tres cosas. <b>La primera, el.versionado:</b> el esquema queda en el repositorio, se ve en los diffs y se puede discutir en un <code>git log</code>. <b>La segunda, la sincronización:</b> el problema de «a mí me funciona y a ti no» desaparece, porque <code>php artisan migrate</code> aplica <b>exactamente</b> los mismos cambios en los seis ordenadores del aula. <b>La tercera, el histórico:</b> la tabla <code>migrations</code> guarda qué migraciones se han aplicado, así que Laravel sabe cuáles saltar y cuáles ejecutar, y <b>nunca se aplica dos veces</b>. Antes, si querías cambiar el esquema, editabas el <code>init.sql</code> y confiabas en acordarte de borrar el volumen (que borraba los datos)."],
-      ["Has visto que Laravel <b>inyecta</b> el <code>MaterialRepo</code> en el controlador y que tu <code>PrestamoService</code> no se ha tenido que tocar. <b>¿Qué tenías que haber escrito en la 2.2 para que eso funcionara?</b>", "Exactamente lo que escribiste: <code>public function __construct(private MaterialRepo $repo) {}</code>. La <b>inyección de dependencias por constructor</b> no es un invento de Laravel: es un patrón de diseño que ya usabas. Lo que hace Laravel es <b>resolverlo por ti</b>: el contenedor de dependencias ve que el controlador pide un <code>MaterialRepo</code>, ve que ese repositorio no necesita nada más, construye una instancia y te la pasa. Por eso en el controlador <b>no</b> hay ningún <code>new MaterialRepo()</code>: nadie instancia nada a mano. Y por eso <code>PrestamoService</code> se ha copiado <b>sin tocar</b>: su constructor ya era el que Laravel esperaba."]
+      ["Has visto que Laravel <b>inyecta</b> el <code>MaterialRepo</code> en el controlador y que tu <code>PrestamoService</code> no se ha tenido que tocar. <b>¿Qué tenías que haber escrito en la 2.2 para que eso funcionara?</b>", "Exactamente lo que escribiste: <code>public function __construct(private MaterialRepo $repo) {}</code>. La <b>inyección de dependencias por constructor</b> no es un invento de Laravel: es un patrón de diseño que ya usabas. Lo que hace Laravel es <b>resolverlo por ti</b>: el contenedor de dependencias ve que el controlador pide un <code>MaterialRepo</code>, ve que ese repositorio no necesita nada más, construye una instancia y te la pasa. Por eso en el controlador <b>no</b> hay ningún <code>new MaterialRepo()</code>: nadie instancia nada a mano. Y por eso <code>PrestamoService</code> se ha copiado <b>sin tocar</b>: su constructor ya era el que Laravel esperaba."],
+      ["Tu <code>MaterialController@show</code> hace tres cosas: pide el material al repositorio, decide qué pasarle a la vista y devuelve la respuesta. <b>¿A qué pieza del MVC corresponde cada una?</b> Y si mañana quieres que la ficha se vea de otra forma, ¿qué fichero tocas?", "Pedir los datos al repositorio es <b>el modelo</b> (la capa que sabe qué datos tienes). Decidir qué se le pasa a la vista es <b>el controlador</b> (la capa que decide). Y devolver la respuesta es <b>la respuesta</b>: el controlador solo dice «esta vista, con estos datos»; el HTML lo construye <b>la vista</b> (Blade). <b>Y la segunda parte: solo la vista.</b> Para cambiar el aspecto de la ficha tocas <code>resources/views/materiales/show.blade.php</code> y nada más: ni el modelo ni el controlador se enteran. <b>Esa es justo la propiedad que el patrón te da</b> (y la que el apartado «El patrón que hay debajo: MVC» del Puente de la 3.1 explica en detalle)."]
     ];
     let rn = 0;
     $$('[data-r]').forEach(e => {
