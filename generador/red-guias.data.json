@@ -317,6 +317,7 @@
       "enlaces": [
         { "tipo": "anterior", "destino": "ASETE/ASETE - ACT 2.2.html", "motivo": "La 2.2 deja el proyecto con Composer: la estructura que Laravel va a sustituir." },
         { "tipo": "continua", "destino": "ASETE/ASETE - ACT 3.1.html", "motivo": "El taller de la 3.1 aplica lo que acabas de leer, ya en Laravel y Docker." },
+        { "tipo": "tema", "destino": "ASETE/ASETE - ACT 3.2.html", "motivo": "La actividad que sí ejecuta la migración: llevas tu propia app de la 2.2 a Laravel." },
         { "tipo": "tema", "destino": "guia_php.html", "motivo": "La misma lógica en PHP sin framework, para poder comparar." },
         { "tipo": "tema", "destino": "guia_linux.html", "motivo": "Los comandos de terminal que usaremos en el despliegue." }
       ]
