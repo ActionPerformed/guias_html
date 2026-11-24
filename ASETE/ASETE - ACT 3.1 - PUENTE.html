@@ -69,7 +69,12 @@
       font-weight: 600;
       padding: 5px 11px;
       border-radius: 99px;
-      white-space: nowrap
+      white-space: nowrap;
+      flex: 0 0 auto
+    }
+
+    .navh {
+      display: none
     }
 
     nav a:hover,
@@ -82,6 +87,10 @@
       min-width: 160px;
       color: #f5f0e6;
       font: 12px JetBrains Mono
+    }
+
+    #bar .barlbl {
+      display: none
     }
 
     #bar i {
@@ -658,6 +667,62 @@
       font-size: 14px
     }
 
+    /* ── en pantallas anchas, el índice pasa a columna lateral fija ── */
+    @media (min-width:1200px) {
+      html {
+        scroll-padding-top: 24px
+      }
+
+      body {
+        padding-left: 238px
+      }
+
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 238px;
+        height: 100vh;
+        flex-direction: column;
+        align-items: stretch;
+        overflow-x: hidden;
+        overflow-y: auto;
+        border-right: 4px solid var(--ink);
+        padding: 16px 10px
+      }
+
+      nav a {
+        text-align: left;
+        padding: 8px 12px;
+        border-radius: 8px
+      }
+
+      .navh {
+        display: block;
+        font: 700 11px JetBrains Mono;
+        color: var(--amber);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        padding: 2px 12px 12px
+      }
+
+      #bar {
+        margin-left: 0;
+        margin-top: auto;
+        padding-top: 14px
+      }
+
+      #bar .barlbl {
+        display: block;
+        font: 700 11px JetBrains Mono;
+        color: var(--amber);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        padding-bottom: 6px
+      }
+    }
+
     .sr {
       position: absolute;
       width: 1px;
@@ -810,7 +875,7 @@
 
 <body>
 
-  <nav aria-label="Secciones">
+  <nav id="nav" aria-label="Secciones"><span class="navh">Índice</span>
     <a href="#intro">Antes de empezar</a>
     <a href="#mapa">Lo que ya tienes</a>
     <a href="#rutas">De páginas a rutas</a>
@@ -823,7 +888,7 @@
     <a href="#igual">Lo que no cambia</a>
     <a href="#retos">Retos</a>
     <a href="#glosario">Glosario</a>
-    <div id="bar">Avance de lectura<i><b id="barFill"></b></i></div>
+    <div id="bar"><span class="barlbl">Avance de lectura</span><i><b id="barFill"></b></i></div>
   </nav>
 
   <header>
@@ -2298,7 +2363,8 @@ class MaterialController extends Controller
       $('#barFill').style.width = Math.min(100, Math.max(0, p)) + '%';
       let actual = secs[0];
       secs.forEach(s => { if (s.getBoundingClientRect().top <= 120) actual = s; });
-      $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + actual.id));
+      // Solo el índice principal: el bloque "Sigue tu ruta" también es un <nav>.
+      $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + actual.id));
     }
     window.addEventListener('scroll', avance, { passive: true });
     window.addEventListener('resize', avance);
