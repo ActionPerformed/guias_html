@@ -29,6 +29,7 @@
     "ASETE/ASETE - ACT 2.2.html": "Actividad 2.2 · Composer y autoloading",
     "ASETE/ASETE - ACT 3.1 - PUENTE.html": "Puente de la 3.1 · De la MiniApp a Laravel",
     "ASETE/ASETE - ACT 3.1.html": "Actividad 3.1 · Taller Laravel con Docker",
+    "ASETE/ASETE - ACT 3.2.html": "Actividad 3.2 · Migrar la MiniApp a Laravel",
     "IAW/IAW - UT1.html": "UT1 · Implantación de aplicaciones web",
     "IAW/IAW - UT4.html": "UT4 · Ofimática web",
     "IAW/IAW - ACT 1.1.html": "Actividad 1.1 · Stack LEMP con Docker",
@@ -326,9 +327,23 @@
       "css": { "surface": "--card", "ink": "--ink", "muted": null, "line": "--line", "accent": "--teal", "radius": "10px", "dark": false, "mutedOpacidad": 0.72 },
       "enlaces": [
         { "tipo": "anterior", "destino": "ASETE/ASETE - ACT 3.1 - PUENTE.html", "motivo": "El puente de la 3.1 es la lectura previa que da sentido a este taller." },
+        { "tipo": "continua", "destino": "ASETE/ASETE - ACT 3.2.html", "motivo": "Con el taller montado, el paso siguiente es traerte tu propia aplicación de la 2.2." },
         { "tipo": "tema", "destino": "guia_linux.html", "motivo": "El taller se opera desde la terminal: comandos, volúmenes y permisos." },
         { "tipo": "tema", "destino": "guia_git.html", "motivo": "El proyecto de Laravel también se versiona: el taller se entrega en un repositorio." },
         { "tipo": "tema", "destino": "guia_php_vulnerabilidad.html", "motivo": "Mantener al día las imágenes del taller es exactamente el problema que se trata allí." }
+      ]
+    },
+    {
+      "fichero": "ASETE/ASETE - ACT 3.2.html",
+      "lead": "La migración: tu propia biblioteca POO de la 2.2, escrita con las herramientas del framework.",
+      "css": { "surface": "--card", "ink": "--ink", "muted": "--muted", "line": "--line", "accent": "--teal", "radius": "10px", "dark": false },
+      "enlaces": [
+        { "tipo": "anterior", "destino": "ASETE/ASETE - ACT 3.1.html", "motivo": "El taller de la 3.1 es el Laravel donde vas a migrar tu aplicación." },
+        { "tipo": "anterior", "destino": "ASETE/ASETE - ACT 3.1 - PUENTE.html", "motivo": "El puente explica, clase por clase, cada equivalencia que aquí ejecutas." },
+        { "tipo": "anterior", "destino": "ASETE/ASETE - ACT 2.2.html", "motivo": "Tu proyecto con PSR-4: el esqueleto que copias tal cual a Laravel." },
+        { "tipo": "tema", "destino": "guia_php.html", "motivo": "La misma lógica en PHP sin framework, para poder comparar." },
+        { "tipo": "tema", "destino": "guia_sql.html", "motivo": "Lo que sigue saboteando tu migración: las claves foráneas de las migraciones." },
+        { "tipo": "tema", "destino": "guia_linux.html", "motivo": "Los comandos de terminal que usas dentro del contenedor." }
       ]
     },
     {
