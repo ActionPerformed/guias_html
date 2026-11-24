@@ -817,6 +817,7 @@
     <a href="#clases">Tus clases</a>
     <a href="#caminos">Dos caminos</a>
     <a href="#pagina">Una página</a>
+    <a href="#mvc">El patrón MVC</a>
     <a href="#dentro">Por dentro</a>
     <a href="#plan">Plan de trabajo</a>
     <a href="#igual">Lo que no cambia</a>
@@ -863,11 +864,15 @@
           </tr>
           <tr>
             <td>Las <b>secciones 4 a 5</b> (los dos caminos y cómo se escribe una página) son el corazón: léelas antes de
-              la actividad en la que trasladas la biblioteca. La <b>sección 7</b> es el guion de esa actividad, paso a
+              la actividad en la que trasladas la biblioteca. La <b>sección 8</b> es el guion de esa actividad, paso a
               paso.</td>
           </tr>
           <tr>
-            <td>Las <b>secciones 6 y 7</b> son el resumen que cabe en una diapositiva.</td>
+            <td>La <b>sección 6</b> explica el <b>patrón MVC</b>: si nunca te han dicho qué es MVC (o te lo han dicho
+              sin que te cuadrara), es el sitio donde por fin se entiende. Léela antes de la actividad.</td>
+          </tr>
+          <tr>
+            <td>Las <b>secciones 7 y 8</b> son el resumen que cabe en una diapositiva.</td>
           </tr>
         </tbody>
       </table>
@@ -1284,7 +1289,7 @@ DB_PASSWORD=<span class="s">secreto</span></code></pre>
         <button type="button" data-tab="c">¿Cuál elijo?</button>
       </div>
 
-      <div class="pane" id="pane-a">
+      <div class="pane" id="pane-cam-a">
         <p><b>El repositorio desaparece.</b> Eloquent se encarga de todo y tú escribes modelos.</p>
 
         <div class="code">
@@ -1320,7 +1325,7 @@ $material = Material::findOrFail($id);   <span class="c">// el 404 ya lo pone el
         </table>
       </div>
 
-      <div class="pane" id="pane-b" hidden>
+      <div class="pane" id="pane-cam-b" hidden>
         <p><b>Tu aplicación no se toca; solo cambia de dónde salen los datos.</b> Las clases siguen siendo las tuyas y
           Eloquent trabaja <i>por debajo</i>.</p>
 
@@ -1373,7 +1378,7 @@ $material = Material::findOrFail($id);   <span class="c">// el 404 ya lo pone el
         </div>
       </div>
 
-      <div class="pane" id="pane-c" hidden>
+      <div class="pane" id="pane-cam-c" hidden>
         <p><b>Mi recomendación para esta actividad: el camino B.</b> Y no por comodidad, sino por lo que enseña:</p>
 
         <ul>
@@ -1408,7 +1413,7 @@ $material = Material::findOrFail($id);   <span class="c">// el 404 ya lo pone el
         <button type="button" data-tab="l">4 · La plantilla</button>
       </div>
 
-      <div class="pane" id="pane-r">
+      <div class="pane" id="pane-pag-r">
         <div class="code">
           <div class="code-head"><span class="lbl b">routes/web.php</span><span class="lbl">PHP</span></div>
           <pre class="src"><code><span class="k">use</span> App\Http\Controllers\MaterialController;
@@ -1426,7 +1431,7 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
         </ul>
       </div>
 
-      <div class="pane" id="pane-c" hidden>
+      <div class="pane" id="pane-pag-c" hidden>
         <div class="code">
           <div class="code-head"><span class="lbl b">app/Http/Controllers/MaterialController.php</span><span class="lbl">PHP</span></div>
           <pre class="src"><code><span class="k">class</span> MaterialController <span class="k">extends</span> Controller
@@ -1458,7 +1463,7 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
         </ul>
       </div>
 
-      <div class="pane" id="pane-v" hidden>
+      <div class="pane" id="pane-pag-v" hidden>
         <div class="code">
           <div class="code-head"><span class="lbl b">resources/views/materiales/show.blade.php</span><span class="lbl">blade</span></div>
           <pre class="src"><code>@extends(<span class="s">'layouts.app'</span>)
@@ -1487,7 +1492,7 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
         </ul>
       </div>
 
-      <div class="pane" id="pane-l" hidden>
+      <div class="pane" id="pane-pag-l" hidden>
         <div class="code">
           <div class="code-head"><span class="lbl b">resources/views/layouts/app.blade.php</span><span class="lbl">blade</span></div>
           <pre class="src"><code>&lt;!DOCTYPE html&gt;
@@ -1510,9 +1515,179 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
       </div>
     </section>
 
+    <!-- ═══════════════ MVC ═══════════════ -->
+    <section id="mvc">
+      <h2><span class="n">6</span> El patrón que hay debajo: MVC</h2>
+
+      <div class="card">
+        <div class="kicker">La idea en una frase</div>
+        <p style="font-size:19px;margin:0"><b>MVC no es una teoría que vienes a aprender: es el nombre de
+          un problema que ya conoces.</b></p>
+        <p style="margin-bottom:0">Abre tu <code>public/material.php</code> de la actividad 2.2 y míralo
+          despacio. En <b>un solo fichero</b> tienes las tres cosas que un framework te va a separar:
+          <b>consultas la base de datos</b> (qué datos tienes), <b>decides qué hacer</b> con ellos (qué
+          le enseño al visitante) y <b>escribes el HTML</b> (cómo se ve). Laravel <b>no te va a enseñar
+          MVC</b>: te va a <b>separar lo que ya tenías mezclado</b>.</p>
+      </div>
+
+      <p>El patrón se llama <b>MVC</b> por sus tres piezas, y cada una responde a una pregunta
+        distinta. Si las separas, cada una puede cambiar sin romper a las otras dos:</p>
+
+      <div class="ftree"><span class="dir">proyecto/</span>
+├── <span class="dir">routes/web.php</span>         <span class="same">¿qué URL hace qué?</span>
+│                                                 <span class="new">el despachador (no es MVC)</span>
+├── <span class="dir">app/Http/Controllers/</span> <span class="new">¿qué hago con estos datos?</span>
+│   └── MaterialController.php                    <span class="new">← el CONTROLADOR</span>
+├── <span class="dir">app/Models/</span>           <span class="new">¿qué datos tengo?</span>
+│   └── Material.php                             <span class="new">← el MODELO</span>
+├── <span class="dir">app/Repos/</span>           <span class="same">MaterialRepo — tu capa de datos</span>
+├── <span class="dir">resources/views/</span>     <span class="new">¿cómo se lo enseño al usuario?</span>
+│   └── materiales/show.blade.php                 <span class="new">← la VISTA</span>
+└── <span class="dir">app/Http/Middleware/</span> <span class="new">← la cuarta capa (ver más abajo)</span>
+    └── RolAdmin.php</div>
+
+      <p class="legend"><b class="same" style="background:#ece4d2">gris</b> = lo que ya tenías &nbsp;·&nbsp;
+        <b class="new" style="background:var(--ok-bg)">verde</b> = lo que aporta Laravel</p>
+
+      <h3>Las tres piezas, una a una</h3>
+
+      <p>Vamos a ver el mismo material —<b>la ficha de un material</b>— en las dos versiones. A la
+        izquierda, tu fichero de la 2.2, con las tres piezas mezcladas. A la derecha, <b>las mismas
+        líneas</b>, repartidas en tres ficheros.</p>
+
+      <div class="duo" id="cMVC">
+        <div class="col a">
+          <div class="cap">Tu public/material.php (2.2) — todo en un fichero</div>
+          <div class="code">
+            <div class="code-head"><span class="lbl r">public/material.php</span><span class="lbl">PHP</span></div>
+            <pre class="src" data-lang="php"><code>&lt;?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use App\Exceptions\MaterialNoEncontradoException;
+use App\Repos\MaterialRepo;
+
+requireLogin();                       <span class="c">// ← la puerta (middleware)</span>
+
+$id = (int)($_GET['id'] ?? 0);
+
+<span class="c">// ── MODELO: pedir los datos ──</span>
+try {
+    $repo = new MaterialRepo();
+    $material = $repo-&gt;findById($id);
+} catch (MaterialNoEncontradoException $e) {
+    http_response_code(404);
+    echo '&lt;h1&gt;Material no encontrado&lt;/h1&gt;';
+    exit;
+}
+
+<span class="c">// ── VISTA: el HTML, aquí mismo ──</span>
+require __DIR__ . '/../app/Includes/header.php';
+?&gt;
+&lt;h1&gt;&lt;?= htmlspecialchars($material-&gt;mostrarFicha()) ?&gt;&lt;/h1&gt;
+&lt;p&gt;&lt;?= htmlspecialchars($material-&gt;getAutor()) ?&gt;&lt;/p&gt;
+&lt;?php require __DIR__ . '/../app/Includes/footer.php'; ?&gt;</code></pre>
+          </div>
+        </div>
+        <div class="col b">
+          <div class="cap">En Laravel — las mismas líneas, en tres ficheros</div>
+          <div class="code">
+            <div class="code-head"><span class="lbl b">app/Http/Controllers/MaterialController.php</span><span class="lbl">PHP</span></div>
+            <pre class="src" data-lang="php"><code>&lt;?php
+
+namespace App\Http\Controllers;
+
+use App\Exceptions\MaterialNoEncontradoException;
+use App\Repos\MaterialRepo;
+
+class MaterialController extends Controller
+{
+    public function __construct(private MaterialRepo $repo) {}
+
+    public function show(int $id)
+    {
+        <span class="c">// ── MODELO: pedir los datos ──</span>
+        try {
+            $material = $this-&gt;repo-&gt;findById($id);
+        } catch (MaterialNoEncontradoException $e) {
+            abort(404, $e-&gt;getMessage());
+        }
+
+        <span class="c">// ── VISTA: le digo cuál, y con qué datos ──</span>
+        return view('materiales.show', ['material' =&gt; $material]);
+    }
+}</code></pre>
+          </div>
+          <div class="code">
+            <div class="code-head"><span class="lbl b">resources/views/materiales/show.blade.php</span><span class="lbl">Blade</span></div>
+            <pre class="src" data-lang="blade"><code>@extends('layouts.app')
+
+@section('contenido')
+    &lt;h1&gt;{{ $material-&gt;mostrarFicha() }}&lt;/h1&gt;
+    &lt;p&gt;{{ $material-&gt;getAutor() }}&lt;/p&gt;
+@endsection</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp">
+        <p style="margin:0"><b>No has escrito código nuevo: has movido el que ya tenías.</b> El
+          <code>findById()</code> sigue siendo tu <code>findById()</code>; el <code>htmlspecialchars()</code>
+          ha desaparecido porque Blade <b>escapa solo</b>; y el <code>header.php</code> se ha convertido en
+          <code>@extends('layouts.app')</code>. Eso es exactamente lo que es un <b>patrón</b>: no un
+          invento nuevo, sino <b>un mapa de dónde va cada cosa</b>.</p>
+      </div>
+
+      <h3>La cuarta capa: el middleware</h3>
+
+      <div class="tip warn">
+        <p style="margin:0"><b>El middleware no es una cuarta letra del MVC.</b> No forma parte del
+          patrón: es una capa <b>transversal</b> que <b>rodea a las tres</b>. Mira lo que hacía tu
+          <code>requireLogin()</code>: estaba <b>pegado al principio de cada página</b>
+          (<code>material.php</code>, <code>index.php</code>, <code>admin.php</code>…). Si añadías una
+          página nueva, tenías que acordarte de escribirlo — y si se te olvidaba, esa página quedaba
+          abierta. En Laravel, la comprobación se escribe <b>una vez</b> en la ruta
+          (<code>-&gt;middleware('auth')</code>) y <b>todas</b> quedan protegidas. Y además el
+          middleware hace más cosas:.session, cookies, protección CSRF… <b>antes</b> de que el
+          controlador se entere de nada.</p>
+      </div>
+
+      <p>En el recorrido de una petición (apartado 2) lo viste como un paso propio. Con el mapa de las
+        tres piezas, ese paso se entiende mejor:</p>
+
+      <div class="flow2" id="flowMVC">
+        <div>
+          <div class="cap" style="font:700 11px JetBrains Mono;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Lo que ocurre</div>
+          <button class="step" data-pair="1"><span class="who">1</span> La <b>ruta</b> de <code>routes/web.php</code> dice qué URL hace qué</button>
+          <button class="step" data-pair="2"><span class="who">2</span> El <b>middleware</b> comprueba la sesión y la CSRF</button>
+          <button class="step" data-pair="3"><span class="who">3</span> El <b>controlador</b> pide los datos al <b>modelo</b></button>
+          <button class="step" data-pair="4"><span class="who">4</span> El <b>controlador</b> decide qué vista y qué datos</button>
+          <button class="step" data-pair="5"><span class="who">5</span> La <b>vista</b> (Blade) construye el HTML</button>
+          <button class="step" data-pair="6"><span class="who">6</span> Laravel devuelve la respuesta</button>
+        </div>
+        <div>
+          <div class="cap" style="font:700 11px JetBrains Mono;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">A qué pieza corresponde</div>
+          <button class="step" data-pair="1"><span class="who">1</span> <b>Fuera del MVC</b>: el despachador</button>
+          <button class="step" data-pair="2"><span class="who">2</span> <b>Fuera del MVC</b>: capa transversal</button>
+          <button class="step" data-pair="3"><span class="who">3</span> <b>Modelo</b>: qué datos tengo</button>
+          <button class="step" data-pair="4"><span class="who">4</span> <b>Controlador</b>: qué hago con ellos</button>
+          <button class="step" data-pair="5"><span class="who">5</span> <b>Vista</b>: cómo se ve</button>
+          <button class="step" data-pair="6"><span class="who">6</span> El <b>framework</b> la devuelve al navegador</button>
+        </div>
+      </div>
+
+      <div class="tip">
+        <p style="margin:0"><b>La prueba de que el patrón sirve:</b> el día que quieras que la ficha se
+          vea de otra forma, cambias <b>una sola vista</b> y el modelo ni el controlador se enteran. En tu
+          versión de la 2.2, cambiar el HTML obligaba a tocar el fichero entero. <b>Eso es lo que
+          significa «separar las responsabilidades»</b>, y es la razón de ser del patrón.</p>
+      </div>
+    </section>
+
     <!-- ═══════════════ DENTRO ═══════════════ -->
     <section id="dentro">
-      <h2><span class="n">6</span> Lo que cambia por dentro</h2>
+      <h2><span class="n">7</span> Lo que cambia por dentro</h2>
 
       <p>El resumen que cabe en una diapositiva. Cada fila es un trozo de PHP que ya conoces y su equivalente.</p>
 
@@ -1580,13 +1755,18 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
             <td><code>DB::transaction(function () {…})</code></td>
             <td>Si la segunda falla, la primera se deshace. Atomicidad.</td>
           </tr>
+          <tr>
+            <td>un <code>material.php</code> con las tres piezas mezcladas</td>
+            <td><b>tres ficheros</b>: controlador, modelo y vista</td>
+            <td>Eso es <b>MVC</b>: no es código nuevo, es <b>el mismo código repartido</b>. Ver el apartado 6.</td>
+          </tr>
         </tbody>
       </table>
     </section>
 
     <!-- ═══════════════ PLAN ═══════════════ -->
     <section id="plan">
-      <h2><span class="n">7</span> Plan de trabajo</h2>
+      <h2><span class="n">8</span> Plan de trabajo</h2>
 
       <p>El guion de la actividad en la que trasladarás la biblioteca. <b>No hay que hacerlo ahora</b>: está aquí para que
         sepas exactamente a dónde vas. Puedes ir marcando los pasos según los vayas haciendo.</p>
@@ -1634,7 +1814,7 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
 
     <!-- ═══════════════ IGUAL ═══════════════ -->
     <section id="igual">
-      <h2><span class="n">8</span> Lo que no cambia</h2>
+      <h2><span class="n">9</span> Lo que no cambia</h2>
 
       <p>Para cerrar: la lista de lo que no cambia. Si alguien pregunta «¿y ahora tengo que saberme Laravel?», la respuesta es
         esta.</p>
@@ -1673,7 +1853,7 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
 
     <!-- ═══════════════ RETOS ═══════════════ -->
     <section id="retos">
-      <h2><span class="n">9</span> Retos de comprensión</h2>
+      <h2><span class="n">10</span> Retos de comprensión</h2>
 
       <p>Seis preguntas para comprobar que el puente está entendido. Sirven como repaso en el aula o como
         autoevaluación antes de la actividad.</p>
@@ -1737,11 +1917,26 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
           acordarte de ejecutarlo en los seis ordenadores del aula.</div>
         <button class="b" type="button">Ver solución</button>
       </div>
+
+      <div class="reto" data-reto>
+        <div class="q"><span>7</span>Laravel tiene un modelo <code>Material</code> y tú también tienes tu
+          <code>MaterialBiblioteca</code>. <b>¿Cuál de los dos es «el modelo» del MVC?</b> Y si mañana
+          quieres que la ficha se vea de otra forma, ¿tienes que tocar el modelo y el controlador?</div>
+        <div class="a"><b>Los dos, pero cada uno para una cosa</b>, y esa es la clave: <code>Material</code>
+          (el de Eloquent) es <b>la fila</b> de la tabla — datos y nada más. <code>MaterialBiblioteca</code> es
+          <b>tu objeto de dominio</b>: sabe qué es un libro, cuántos días se presta y cómo se muestra su
+          ficha. En el MVC de Laravel, «modelo» es lo primero; en tu 2.2, lo segundo. Por eso hay
+          <b>dos clases</b> y no una. <b>Y la segunda parte: no.</b> Para cambiar cómo se ve la ficha
+          tocas <b>una sola vista</b> (<code>materiales/show.blade.php</code>). El modelo y el controlador no se
+          enteran. Si tuvieras que tocarlos, habrías perdido justo lo que el patrón te da: <b>que cada
+          pieza pueda cambiar sin romper a las otras</b>.</div>
+        <button class="b" type="button">Ver solución</button>
+      </div>
     </section>
 
     <!-- ═══════════════ GLOSARIO ═══════════════ -->
     <section id="glosario">
-      <h2><span class="n">10</span> Glosario: de PHP a Laravel</h2>
+      <h2><span class="n">11</span> Glosario: de PHP a Laravel</h2>
 
       <p>Busca un término de PHP y mira su equivalente en Laravel (o al revés).</p>
 
@@ -1757,6 +1952,32 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
             </tr>
           </thead>
           <tbody id="gloBody">
+            <tr>
+              <td>mezclarlo todo en un fichero</td>
+              <td><b>MVC</b> (Modelo · Vista · Controlador)</td>
+              <td>El <b>patrón</b> que separa tu código en tres piezas: <b>modelo</b> (los datos), <b>controlador</b>
+                (las decisiones) y <b>vista</b> (el HTML). No es un lenguaje nuevo: es un mapa de dónde va cada cosa.</td>
+            </tr>
+            <tr>
+              <td>tu <code>MaterialRepo</code> + <code>MaterialBiblioteca</code></td>
+              <td><code>app/Models/</code> + <code>app/Repos/</code></td>
+              <td>El <b>modelo</b>: qué datos tienes y qué reglas obeyecen.</td>
+            </tr>
+            <tr>
+              <td>tu <code>public/material.php</code> entero</td>
+              <td><code>app/Http/Controllers/</code></td>
+              <td>El <b>controlador</b>: qué hago con esos datos. En la 2.2 estaba mezclado con la vista.</td>
+            </tr>
+            <tr>
+              <td>tu <code>header.php</code> + el <code>echo</code> del HTML</td>
+              <td><code>resources/views/</code> (Blade)</td>
+              <td>La <b>vista</b>: cómo se ve. Es lo único que cambia si quieres otro diseño.</td>
+            </tr>
+            <tr>
+              <td>tu <code>requireLogin()</code> al principio de cada página</td>
+              <td>middleware (<code>auth</code>, <code>rol:admin</code>)</td>
+              <td>Capa <b>transversal</b> que envuelve a las tres piezas. <b>No es una cuarta letra del MVC</b>.</td>
+            </tr>
             <tr>
               <td><code>public/index.php</code> (cada página)</td>
               <td><code>routes/web.php</code></td>
@@ -1859,6 +2080,7 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
   <p class="red-guias-lead">La lectura que va antes del taller: cómo se escribe la misma aplicación con rutas, controladores, Eloquent y Blade.</p>
   <ul class="red-guias-lista">
     <li><span class="red-guias-tipo">Continúa</span><a href="../ASETE/ASETE%20-%20ACT%203.1.html">Actividad 3.1 · Taller Laravel con Docker</a><span class="red-guias-motivo">El taller de la 3.1 aplica lo que acabas de leer, ya en Laravel y Docker.</span></li>
+    <li><span class="red-guias-tipo">También te sirve</span><a href="../ASETE/ASETE%20-%20ACT%203.2.html">Actividad 3.2 · Migrar la MiniApp a Laravel</a><span class="red-guias-motivo">La actividad que sí ejecuta la migración: llevas tu propia app de la 2.2 a Laravel.</span></li>
     <li><span class="red-guias-tipo">Vuelve</span><a href="../ASETE/ASETE%20-%20ACT%202.2.html">Actividad 2.2 · Composer y autoloading</a><span class="red-guias-motivo">La 2.2 deja el proyecto con Composer: la estructura que Laravel va a sustituir.</span></li>
     <li><span class="red-guias-tipo">También te sirve</span><a href="../guia_php.html">PHP</a><span class="red-guias-motivo">La misma lógica en PHP sin framework, para poder comparar.</span></li>
     <li><span class="red-guias-tipo">También te sirve</span><a href="../guia_linux.html">Introducción a Linux</a><span class="red-guias-motivo">Los comandos de terminal que usaremos en el despliegue.</span></li>
@@ -1890,9 +2112,15 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
       const n = code.length;
       while (i < n) {
         const c = code[i];
-        if (lineComment && code.startsWith(lineComment, i)) {
-          let j = code.indexOf("\n", i); if (j < 0) j = n;
-          out += '<span class="c">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+        // lineComment puede ser una cadena o una lista de ellas: hay que probarlas todas.
+        // (Con un array, startsWith() convertía el array a "//,#" y nunca casaba:
+        //  ningún comentario de ningún bloque salía coloreado.)
+        if (lineComment) {
+          const marcas = Array.isArray(lineComment) ? lineComment : [lineComment];
+          if (marcas.some(mc => code.startsWith(mc, i))) {
+            let j = code.indexOf("\n", i); if (j < 0) j = n;
+            out += '<span class="c">' + esc(code.slice(i, j)) + '</span>'; i = j; continue;
+          }
         }
         if (c === "'" || c === '"') {
           const q = c; let j = i + 1;
@@ -2003,23 +2231,27 @@ Route::get(<span class="s">'/materiales/{id}'</span>, [MaterialController::class
     $('#dOnlyB').addEventListener('click', () => setDuo('b'));
 
     /* ═════════════ PASOS DEL FLUJO ═════════════ */
-    $$('#flow .step').forEach(s => {
-      s.addEventListener('click', () => {
-        const p = s.dataset.pair;
-        $$('#flow .step').forEach(x => x.classList.remove('hit'));
-        $$('#flow .step[data-pair="' + p + '"]').forEach(x => x.classList.add('hit'));
+    ['#flow', '#flowMVC'].forEach(sel => {
+      $$(sel + ' .step').forEach(s => {
+        s.addEventListener('click', () => {
+          const p = s.dataset.pair;
+          $$(sel + ' .step').forEach(x => x.classList.remove('hit'));
+          $$(sel + ' .step[data-pair="' + p + '"]').forEach(x => x.classList.add('hit'));
+        });
       });
     });
 
     /* ═════════════ PESTAÑAS ═════════════ */
     function montaTabs(cont) {
       const btns = $$('button[data-tab]', cont);
+      // El prefijo de los paneles es el del grupo: pane-<grupo>-<tecla>
+      const pre = 'pane-' + cont.id.replace('tabs', '').toLowerCase() + '-';
       btns.forEach(b => {
         b.addEventListener('click', () => {
           btns.forEach(x => x.classList.remove('on'));
           b.classList.add('on');
           const id = b.dataset.tab;
-          const pane = cont.parentElement.querySelector('#pane-' + id);
+          const pane = cont.parentElement.querySelector('#' + pre + id);
           if (!pane) return;
           $$('.pane', cont.parentElement).forEach(p => p.hidden = true);
           pane.hidden = false;
