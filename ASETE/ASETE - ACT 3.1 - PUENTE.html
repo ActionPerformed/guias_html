@@ -2166,7 +2166,9 @@ class MaterialController extends Controller
   <script>
     /* ═════════════ UTILIDADES ═════════════ */
     const $ = s => document.querySelector(s);
-    const $$ = s => [...document.querySelectorAll(s)];
+    // El segundo argumento acota la búsqueda a un ámbito (un grupo de pestañas, una sección…).
+    // Sin él, $$('button[data-tab]') devolvía los botones de TODO el documento.
+    const $$ = (s, ambito) => [...(ambito || document).querySelectorAll(s)];
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
     /* ═════════════ COLOREADO DE CÓDIGO ═════════════ */

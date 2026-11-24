@@ -1521,7 +1521,7 @@ notepad biblioteca.sql</code></pre>
     <section id="copiar">
       <h2><span class="n">3</span> Copiar tu dominio <span class="min">25 min</span></h2>
 
-      <p>Copiamos <b>cuatro carpetas</b> y <b>no copiamos dos ficheros</b>. Es el momento clave de toda la
+      <p>Copiamos <b>cuatro carpetas</b> y <b>no copiamos todos los ficheros</b>. Es el momento clave de toda la
         actividad, y la buena noticia es que es casi mecánico: <b>PSR-4 es el mismo</b>. Tu
         <code>composer.json</code> de la 2.2 decía <code>"App\\": "app/"</code>, y el de Laravel 12
         dice exactamente lo mismo. Por eso tus namespaces siguen funcionando <b>sin tocar una línea</b>.</p>
@@ -1617,8 +1617,7 @@ Copy-Item -Recurse -Force "$origen\app\Repos"      "$destino\app\Repos"</code></
         (no lo has copiado). <b>Bórrala</b>: la conexión la hace Eloquent, no tu función.</div>
 
       <h3>Di a Composer que están las clases nuevas</h3>
-      <p>Copiar ficheros no basta: el autoloader tiene que saber que existen. Y la orden que se te olvida
-        <b>siempre</b> (ya te pasó en la 2.2, en el reto 1.3):</p>
+      <p>Copiar ficheros no basta: el autoloader tiene que saber que existen:</p>
       <div class="code">
         <div class="code-head"><span class="lbl r">powershell</span></div>
         <pre class="src" data-lang="bash"><code>cd $HOME\dam\laravel-docker
@@ -3377,7 +3376,9 @@ docker compose exec app tail -n 30 storage/logs/laravel.log</code></pre>
   <script>
     /* ═════════════ UTILIDADES ═════════════ */
     const $ = s => document.querySelector(s);
-    const $$ = s => [...document.querySelectorAll(s)];
+    // El segundo argumento acota la búsqueda a un ámbito (un grupo de pestañas, una sección…).
+    // Sin él, $$('button[data-tab]') devolvía los botones de TODO el documento.
+    const $$ = (s, ambito) => [...(ambito || document).querySelectorAll(s)];
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
     /* ═════════════ COLOREADO DE CÓDIGO ═════════════ */
