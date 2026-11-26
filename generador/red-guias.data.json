@@ -43,7 +43,8 @@
     "PMDM/PMDM - ACT 2.1.html": "Actividad 2.1 · Login con Jetpack Compose",
     "PMDM/PMDM - ACT 2.2.html": "Actividad 2.2 · NavHost, registro y diálogos",
     "PMDM/PMDM - ACT 3.1.html": "Actividad 3.1 · CRUD con Room y DataStore",
-    "PMDM/PMDM - ACT 4.1.html": "Actividad 4.1 · Red, Bluetooth y SMS"
+    "PMDM/PMDM - ACT 4.1.html": "Actividad 4.1 · Red, Bluetooth y SMS",
+    "PMDM/PMDM - ACT 4.2.html": "Actividad 4.2 · Mapas con MapLibre"
   },
 
   "guias": [
@@ -495,8 +496,21 @@
       "css": { "surface": "--surface", "ink": "--ink", "muted": "--muted", "line": "--border", "accent": "--primary", "radius": "16px", "dark": false },
       "enlaces": [
         { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 3.1.html", "motivo": "La 3.1 deja la app con datos, notificaciones y estructura MVVM." },
+        { "tipo": "continua", "destino": "PMDM/PMDM - ACT 4.2.html", "motivo": "La 4.2 lleva la app al mapa: ubicación y cámara." },
         { "tipo": "tema", "destino": "guia_redes_daw.html", "motivo": "TCP/IP y subredes: lo que pasa por el cable antes de llegar al móvil." },
         { "tipo": "tema", "destino": "guia_linux.html", "motivo": "El servidor contra el que habla el móvil también se administra en la terminal." }
+      ]
+    },
+    {
+      "fichero": "PMDM/PMDM - ACT 4.2.html",
+      "lead": "La actividad que cierra el módulo: tu propia app, con un mapa y tu posición.",
+      "css": { "surface": "--card", "ink": "--ink", "muted": "--mut", "line": "--line", "accent": "--g", "radius": "16px", "dark": false },
+      "enlaces": [
+        { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 4.1.html", "motivo": "La 4.1 deja la app con capas de red, Bluetooth y SMS." },
+        { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 3.1.html", "motivo": "La 3.1 aporta el ViewModel y el StateFlow que aquí se reutilizan." },
+        { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 2.2.html", "motivo": "La 2.2 aporta el NavHost con el que se navega a la pantalla del mapa." },
+        { "tipo": "tema", "destino": "guia_redes_daw.html", "motivo": "Por el cable llegan los mosaicos del mapa: el mismo TCP/IP del aula." },
+        { "tipo": "tema", "destino": "guia_linux.html", "motivo": "El emulador, el terminal y el servidor de mapas, todo desde la consola." }
       ]
     }
   ]
