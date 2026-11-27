@@ -322,6 +322,24 @@
             content: "💡 "
         }
 
+        /* La respuesta completa: se lee como una explicación, no como una pista */
+        details.sol {
+            border-left: 4px solid var(--g);
+            background: rgba(31, 122, 82, .06)
+        }
+
+        details.sol>summary {
+            color: var(--g)
+        }
+
+        details.sol>div {
+            background: var(--card)
+        }
+
+        details.sol pre {
+            background: var(--code)
+        }
+
         .tl {
             display: flex;
             height: 46px;
@@ -839,23 +857,62 @@ compose-material-icons-core = { group = "androidx.compose.material", name = "mat
             <p><b>Check:</b> <code>Sync Now</code> sin errores.</p>
             <p style="font-size:14px;color:var(--mut)"><b>¿No funciona?</b> → <a href="#err">chuleta de errores</a>, fila «Gradle no reconoce la dependencia».</p>
             <details class="q">
-                <summary>Pregunta 1 (criterio i) · Ventaja del <code>version.ref</code> compartido</summary>
+                <summary>Pregunta 1 (criterio i) · ¿Qué gana el <code>version.ref</code> compartido?</summary>
                 <div>
-                    <details class="hint">
-                        <summary>Pista</summary>
-                        <div>Piensa en la subida a una versión nueva y en el error «librería 0.20.0 + runtime 0.19.x».
+                    <p>Las tres dependencias de MapLibre usan <code>version.ref = "maplibre"</code>. ¿Qué gana
+                        esa forma de escribirlo frente a repetir <code>"0.20.0"</code> tres veces?</p>
+                    <details class="sol">
+                        <summary>Ver respuesta</summary>
+                        <div>
+                            <p><b>Gana que las tres piezas van siempre juntas.</b> Como las tres leen la <b>misma</b>
+                                variable <code>maplibreVersion</code>, es <b>imposible</b> que se desincronicen: o
+                                suben las tres, o ninguna.</p>
+                            <p>El error que evita es precisamente el que ves en la chuleta: tener la librería en
+                                <code>0.20.0</code> y el runtime en <code>0.19.x</code>. MapLibre <b>exige que
+                                la librería y el runtime coincidan exactamente</b> en versión, porque el runtime es
+                                el motor nativo que la librería llama por JNI: si las versiones no cuadran, la
+                                llamada falla al cargar la biblioteca nativa y el mapa <b>no se dibuja</b> (ni error
+                                claro, que es lo que más cuesta diagnosticar).</p>
+                            <p>Para actualizar, además, basta con <b>una línea</b>:</p>
+                            <pre data-l="x">[versions]
+maplibre = "0.21.0"     ← cambias aquí y las tres suben</pre>
+                            <p>Y el beneficio secundario es <b>documental</b>: el catálogo de versiones es la
+                                lista de «qué usa este proyecto y a qué versión», y con un solo punto de lectura se
+                                lee entero.</p>
                         </div>
                     </details>
                 </div>
             </details>
             <details class="q">
-                <summary>Pregunta 2 (criterio i) · ¿Por qué Gradle convierte guiones en puntos?</summary>
+                <summary>Pregunta 2 (criterio i) · ¿Por qué Gradle convierte los guiones en puntos?</summary>
                 <div>
-                    <details class="hint">
-                        <summary>Pista</summary>
-                        <div><code>maplibre-compose-runtime-opengl</code> →
-                            <code>libs.maplibre.compose.runtime.opengl</code>. Los alias se transforman en <i>accesores
-                                seguros</i> de Kotlin: ¿qué ventaja da frente a escribir cadenas?</div>
+                    <p>En el catálogo, la librería se llama <code>maplibre-compose-runtime-opengl</code>, pero en el
+                        código se usa <code>libs.maplibre.compose.runtime.opengl</code>. ¿Qué gana Gradle con esa
+                        transformación?</p>
+                    <details class="sol">
+                        <summary>Ver respuesta</summary>
+                        <div>
+                            <p><b>Convierte cada alias en un accesor de Kotlin tipado.</b> Gradle lee el catálogo y
+                                genera un objeto <code>libs</code> con una propiedad por alias. Los guiones del
+                                nombre se convierten en puntos para poder <b>encadenar</b>:</p>
+                            <pre data-l="x">maplibre-compose-runtime-opengl
+  ↓
+libs.maplibre.compose.runtime.opengl</pre>
+                            <p>Las ventajas son tres:</p>
+                            <ul>
+                                <li><b>El compilador lo comprueba.</b> Si escribes mal el nombre, el error sale
+                                    <b>al compilar</b> («unresolved reference»), no al ejecutar. Con una cadena
+                                    (<code>implementation("org.maplibre.compose:maplibre-compose-runtime-opengl:0.20.0")</code>),
+                                    el error sale <b>al ejecutar Gradle</b>, o peor: no sale nunca y la app peta
+                                    en el móvil.</li>
+                                <li><b>No hay cadenas sueltas por el proyecto.</b> La versión y el nombre de la
+                                    librería están <b>en un solo sitio</b>: el catálogo. Eso es lo que exige la
+                                    regla del bloque 1: en <code>build.gradle.kts</code> no debe aparecer
+                                    ninguna cadena <code>group:artifact:version</code>.</li>
+                                <li><b>El refactor es automático.</b> Si renombras el alias en el catálogo, IntelliJ
+                                    actualiza las doscientas referencias en un clic.</li>
+                            </ul>
+                        </div>
                     </details>
                 </div>
             </details>
@@ -877,11 +934,28 @@ compose-material-icons-core = { group = "androidx.compose.material", name = "mat
                 <div>
                     <p>El usuario puede elegir darle a tu app <b>solo la ubicación aproximada</b>. ¿Qué pierde tu
                         app, y qué sigue funcionando?</p>
-                    <details class="hint">
-                        <summary>Pista</summary>
-                        <div>Desde Android 12 el diálogo del sistema deja elegir precisa o aproximada. Piensa en
-                            degradar con elegancia: ¿sirve una ubicación aproximada para dibujar el punto? ¿Y para
-                            centrar la cámara?</div>
+                    <details class="sol">
+                        <summary>Ver respuesta</summary>
+                        <div>
+                            <p><b>La diferencia está en la precisión, no en el funcionamiento.</b> Con
+                                <code>ACCESS_COARSE_LOCATION</code> el sistema te da una posición aproximada
+                                (normalmente el punto de la torre de telefonía más cercana, con un radio de cientos de
+                                metros a un par de kilómetros); con <code>ACCESS_FINE_LOCATION</code> te da la
+                                posición exacta del dispositivo, con precisión de metros.</p>
+                            <p><b>Qué sigue funcionando en ambos casos:</b> tu app recibe una posición, dibuja el
+                                punto azul y centra la cámara. El <code>LocationIndicatorLayer</code> dibuja
+                                además el <b>círculo de precisión</b>, que es mayor cuanto más aproximada es la
+                                posición: el propio mapa te está diciendo «esto es una aproximación».</p>
+                            <p><b>Qué se pierde:</b> la exactitud. Si tu app dibujara una ruta de senderismo, o
+                                te sitúara en el edificio concreto en el que estás, la ubicación aproximada puede
+                                situarte en la calle de al lado. Por eso las apps que lo necesitan (navegación
+                                paso a paso) piden <code>FINE</code> y, si el usuario solo concede
+                                <code>COARSE</code>, avisan o limitan la funcionalidad.</p>
+                            <p><b>Y tu app no decide nada de esto:</b> el sistema muestra el diálogo y el
+                                usuario elige. Lo único que decides tú es <b>qué haces con cada respuesta</b>: por
+                                eso en esta actividad el mapa se dibuja igual en los dos casos, y la app no se
+                                rompe nunca.</p>
+                        </div>
                     </details>
                 </div>
             </details>
@@ -963,24 +1037,63 @@ class MainActivity : ComponentActivity() {
             <details class="q">
                 <summary>Pregunta 4 (criterio j) · Dos denegaciones y <code>canRequest == false</code></summary>
                 <div>
-                    <p>Si el usuario deniega dos veces, el sistema deja de mostrar el diálogo. ¿Cómo lo detecta
-                        MapLibre?</p>
-                    <details class="hint">
-                        <summary>Pista</summary>
-                        <div>La librería no lo calcula por su cuenta: refleja lo que informa el sistema. Contrasta con
-                            <code>shouldShowRationale</code> y con el motivo de que iOS no lo tenga.</div>
+                    <p>Si el usuario deniega dos veces, el sistema deja de mostrar su propio diálogo. ¿Cómo lo
+                        detecta MapLibre?</p>
+                    <details class="sol">
+                        <summary>Ver respuesta</summary>
+                        <div>
+                            <p><b>MapLibre no lo calcula: lo refleja.</b> La librería no mantiene su propio
+                                contador de denegaciones; pregunta al sistema Android y te traduce lo que este
+                                responde a dos propiedades:</p>
+                            <ul>
+                                <li><code>canRequest == false</code>: Android ya no va a mostrar su diálogo, porque
+                                    el usuario lo ha marcado como «no volver a preguntar». <b>Solo los ajustes del
+                                    sistema pueden cambiarlo.</b></li>
+                                <li><code>shouldShowRationale == true</code>: Android <b>sí</b> mostraría el
+                                    diálogo, pero recomienda <b>explicar antes</b> por qué la app lo necesita.
+                                </li>
+                            </ul>
+                            <p><b>El tercer estado</b> es cuando no has denegado nada todavía:
+                                <code>canRequest</code> vale <code>null</code> («el sistema aún no ha decidido»),
+                                y por eso el código compara <code>!= false</code> en vez de <code>== true</code>.</p>
+                            <p>Por eso tu <code>when</code> tiene <b>tres ramas</b>: granted → cerrar el diálogo;
+                            <code>canRequest == false</code> → abrir Ajustes; en cualquier otro caso → pedir el
+                            permiso. Y por eso <code>shouldShowRationale</code> es <b>solo de Android</b>: iOS
+                            no tiene el concepto de «explicar antes de pedir», así que la librería no lo expone
+                            allí.</p>
+                        </div>
                     </details>
                 </div>
             </details>
-            <details class="q">
+                        <details class="q">
                 <summary>Pregunta 5 · Permiso concedido desde Ajustes y vuelta a la app</summary>
                 <div>
-                    <p>¿Se actualiza <code>locationState.permission</code> automáticamente? ¿Qué mecanismo de Compose lo
-                        permite?</p>
-                    <details class="hint">
-                        <summary>Pista</summary>
-                        <div>Piensa en <code>onStop</code>/<code>onStart</code> y en que <code>permission</code> es
-                            estado observable: ¿qué provoca eso en la UI y en el <code>LaunchedEffect</code> de v2?
+                    <p>El usuario concede el permiso desde los Ajustes del sistema y vuelve a la app. ¿Se actualiza
+                        <code>locationState.permission</code> automáticamente? ¿Qué lo hace posible?</p>
+                    <details class="sol">
+                        <summary>Ver respuesta</summary>
+                        <div>
+                            <p><b>Sí, y sin que escribas una línea.</b> La propiedad <code>permission</code> de
+                                <code>LocationState</code> es <b>estado observable</b> de Compose
+                                (<code>mutableStateOf</code>), y MapLibre lo refresca al volver a primer plano.</p>
+                            <p>La cadena es esta:</p>
+                            <ol>
+                                <li>El usuario concede el permiso en Ajustes y vuelve a la app. La actividad
+                                    pasa por <code>onStop</code> → <code>onStart</code>.</li>
+                                <li>MapLibre vuelve a <b>consultar el estado real del permiso</b> al sistema y lo
+                                    escribe en <code>locationState.permission</code>.</li>
+                                <li>Como es estado observable, Compose detecta el cambio y <b>recompone</b> lo que
+                                    lo lee: tu <code>if (permission is LocationPermission.Granted)</code> y el
+                                    <code>LaunchedEffect(locationState.permission)</code> de la v2.</li>
+                            </ol>
+                            <p><b>Por qué importa:</b> ese <code>LaunchedEffect</code> tiene como <b>clave</b> el
+                                propio permiso, así que Compose lo <b>relanza</b> cuando cambia. Por eso, al
+                                volver de Ajustes con el permiso ya concedido, la app cierra el diálogo de
+                                «Ubicación necesaria» y empieza a pedir la posición, <b>sin que tú escribas
+                                nada</b>.</p>
+                            <p>Si usaras un <code>LaunchedEffect(Unit)</code> (que solo corre una vez), el
+                                efecto <b>no</b> se relanzaría al volver de Ajustes y la app se quedaría
+                                esperando. Por eso la clave del efecto es el estado y no <code>Unit</code>.</p>
                         </div>
                     </details>
                 </div>
@@ -1129,22 +1242,79 @@ fun MapScreen() {
                 <summary>Pregunta 6 · <code>LocationState</code> frente a <code>FusedLocationProviderClient</code>
                     manual</summary>
                 <div>
-                    <details class="hint">
-                        <summary>Pista</summary>
-                        <div>Control del intervalo, testabilidad, acoplamiento al ViewModel, ciclo de vida y
-                            portabilidad: ¿qué ganas y qué pierdes?</div>
+                    <p>Podrías pedir la ubicación a mano con
+                        <code>FusedLocationProviderClient</code> de Google Play Services. ¿Qué ganas y qué pierdes
+                        al dejar que lo gestione <code>LocationState</code>?</p>
+                    <details class="sol">
+                        <summary>Ver respuesta</summary>
+                        <div>
+                            <p><b>Ganas:</b></p>
+                            <ul>
+                                <li><b>Control del intervalo y de la precisión.</b> Lo pides con un
+                                    <code>LocationRequest</code> en un solo sitio, y no en cada consulta.</li>
+                                <li><b>Testabilidad.</b> Para probar tu UI puedes inyectar un proveedor falso;
+                                    con el cliente de Google tendrías que mocking del sistema.</li>
+                                <li><b>Menos acoplamiento.</b> Tu <code>ViewModel</code> no depende de la API de
+                                    Google: depende de <code>LocationState</code>, que es una abstracción
+                                    propia.</li>
+                                <li><b>Ciclo de vida gestionado.</b> <code>LocationState</code> se activa y se
+                                    desactiva <b>cuando la pantalla está visible</b>, y no cuando tú te acuerdes
+                                    de pararlo.</li>
+                                <li><b>Portabilidad.</b> Con <code>location-runtime-gms</code> MapLibre usa
+                                    <i>fused location</i> si está disponible y cae al proveedor nativo si no
+                                    (<b>sin tocar tu código</b>).</li>
+                            </ul>
+                            <p><b>Pierdes:</b></p>
+                            <ul>
+                                <li><b>Control fino.</b> Con la API de Google puedes pedir la precisión que
+                                    quieras; <code>LocationState</code> te da un <code>LocationRequest</code>
+                                    predefinido (o el que le pases) y poco más.</li>
+                                <li><b>Una capa más.</b> Tienes que conocer <code>LocationState</code> y su
+                                    <code>LocationPermission</code>, que no son conceptos de Android: son
+                                    conceptos de MapLibre.</li>
+                                <li><b>Dependencia de la librería.</b> Cambiar de framework de mapas te cambia
+                                    también la forma de obtener la ubicación.</li>
+                            </ul>
+                            <p><b>El criterio para elegir:</b> si necesitas la ubicación como <b>dato de la
+                                app</b> (un punto en un mapa, una posición que mostrar), <code>LocationState</code>
+                                es lo que quieres. Si necesitas la ubicación como <b>señal de negocio</b>
+                                (trazar un recorrido, geospatial, todo lo que sea de alta frecuencia), la API
+                                nativa te da más control.</p>
+                        </div>
                     </details>
                 </div>
             </details>
             <details class="q">
                 <summary>Pregunta 7 (criterio g) · Salir de la app y volver</summary>
                 <div>
-                    <p>¿Se conserva <code>cameraFollowing</code>? ¿Y <code>hasLocation</code>?</p>
-                    <details class="hint">
-                        <summary>Pista</summary>
-                        <div>Distingue lo que vive en el ViewModel de lo que vive en la composición
-                            (<code>remember</code>, <code>LocationState</code>). Pruébalo con <b>Rotar</b> y
-                            <b>Background</b> en el laboratorio.</div>
+                    <p>Giras el dispositivo o mandas la app a segundo plano y vuelves. ¿Se conservan
+                        <code>cameraFollowing</code> y <code>hasLocation</code>?</p>
+                    <details class="sol">
+                        <summary>Ver respuesta</summary>
+                        <div>
+                            <p><b>Los dos se conservan, pero por motivos distintos.</b></p>
+                            <p><b><code>cameraFollowing</code> se conserva porque vive en el
+                                <code>ViewModel</code>.</b> Un <code>ViewModel</code> sobrevive a los cambios de
+                                configuración (girar el dispositivo) y a que la app vaya a segundo plano, siempre
+                                que el proceso no muera. Como guarda su estado en un
+                                <code>MutableStateFlow</code> y no en un <code>remember</code>, el valor
+                                <code>true</code> inicial se mantiene.</p>
+                            <p><b><code>hasLocation</code> también se conserva, y además se
+                                <b>recalcula</b>.</b> Al volver, <code>LocationState</code> vuelve a tener la
+                                última posición conocida, así que tu <code>LaunchedEffect</code> la vuelve a
+                                detectar y <code>hasLocation</code> pasa a <code>true</code> otra vez. O sea: no
+                                solo no se pierde, que se <b>refuerza</b>.</p>
+                            <p><b>Y lo que sí se pierde es lo que vive en la composición.</b> Un
+                                <code>remember { mutableStateOf(false) }</code> (como el <code>dismissed</code> del
+                                diálogo) <b>vuelve a su valor inicial</b> al recrearse el composable. Eso es lo
+                                correcto: el diálogo de «Ubicación necesaria» no debe reaparecer solo porque
+                                el usuario ha girado el móvil.</p>
+                            <p><b>La regla que hay detrás:</b> lo que debe sobrevivir a una rotación va en el
+                                <code>ViewModel</code>; lo que es de «esta vez» se queda en el
+                                <code>remember</code>. Pruébalo en el laboratorio con <b>Rotar</b> y
+                                <b>Background</b>: desmarca «El estado de UI vive en el ViewModel» y verás que el
+                                estado <b>se reinicia</b> (porque has simulado un <code>remember</code>).</p>
+                        </div>
                     </details>
                 </div>
             </details>
