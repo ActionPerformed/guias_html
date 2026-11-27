@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Act. 4.2 · RutasDAM: geolocalización y mapas con MapLibre</title>
+    <title>Act. 4.2 · GeoDAM: geolocalización y mapas con MapLibre</title>
     <link
         href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
         rel="stylesheet">
@@ -63,6 +63,16 @@
         h3 {
             font-family: Sora, system-ui, sans-serif;
             line-height: 1.2
+        }
+
+        /* La etiqueta de operación: qué hacer con ese fichero */
+        .min2 {
+            font: 600 11px 'JetBrains Mono';
+            background: rgba(31, 122, 82, .14);
+            color: var(--g);
+            border-radius: 99px;
+            padding: 2px 9px;
+            white-space: nowrap
         }
 
         code {
@@ -526,118 +536,34 @@
             color: #fff
         }
 
-        /* ── árbol de ficheros filtrable por fase ── */
-        .filters {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin: 12px 0 4px
+        .dl {
+            display: block;
+            white-space: pre
         }
 
-        .filter-chip {
+        .dl.add {
+            background: rgba(67, 184, 131, .22)
+        }
+
+        .dl.del {
+            background: rgba(228, 87, 46, .28);
+            text-decoration: line-through;
+            opacity: .75
+        }
+
+        .vb {
+            border: 2px solid var(--g);
             background: var(--card);
-            border: 1.5px solid var(--g);
             color: var(--ink);
-            border-radius: 99px;
-            padding: 5px 13px;
-            font: 600 13px Inter;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font: 700 14px Sora;
             cursor: pointer
         }
 
-        .filter-chip.active {
+        .vb.on {
             background: var(--g);
             color: #fff
-        }
-
-        .tree {
-            font-family: 'JetBrains Mono';
-            font-size: .83rem;
-            background: #fbfbff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 16px;
-            margin-top: 10px
-        }
-
-        .tree ul {
-            list-style: none;
-            margin: 0;
-            padding-left: 20px;
-            border-left: 1px dashed #c6c9e6
-        }
-
-        .tree>ul {
-            padding-left: 0;
-            border-left: none
-        }
-
-        .tree li {
-            margin: 5px 0;
-            position: relative
-        }
-
-        .tree li.dim {
-            opacity: .3
-        }
-
-        .tree .fname {
-            cursor: pointer;
-            padding: 2px 6px;
-            border-radius: 5px
-        }
-
-        .tree .fname:hover {
-            background: var(--primary-light)
-        }
-
-        .tree .fdesc {
-            display: none;
-            color: var(--muted);
-            font-family: 'Inter';
-            font-size: .78rem;
-            margin-top: 3px;
-            padding-left: 6px
-        }
-
-        .tree .fname.open+.fdesc {
-            display: block
-        }
-
-        .tree .folder::before {
-            content: "📁 "
-        }
-
-        .tree .file::before {
-            content: "📄 "
-        }
-
-        .sbadge {
-            display: inline-block;
-            font: 700 10px 'JetBrains Mono';
-            padding: 1px 7px;
-            border-radius: 99px;
-            margin-left: 6px;
-            vertical-align: middle
-        }
-
-        .sbadge.b-f0 {
-            background: #ece4d2;
-            color: #4a4436
-        }
-
-        .sbadge.b-f1 {
-            background: #d8e6f7;
-            color: #1b4b7d
-        }
-
-        .sbadge.b-f2 {
-            background: #e6ddf5;
-            color: #4b2f7d
-        }
-
-        .sbadge.b-f3 {
-            background: #fbe0d6;
-            color: #8a3d1f
         }
 
         footer {
@@ -647,8 +573,6 @@
             font-size: 14px
         }
     </style>
-
-
 
 <style>
 /* red-guias:estilo */
@@ -774,43 +698,52 @@
 
 <body>
     <div id="bar"></div>
-    <nav><b>📍 Act. 4.2</b><a href="#ctx">Contexto</a><a href="#files">Proyecto</a><a href="#b1">B1 Mapa</a><a
-            href="#b2">B2 Permisos</a><a href="#b3">B3 Ubicación</a><a href="#b4">B4 Cámara</a><a href="#lab">🧪
-            Laboratorio</a><a href="#b5">B5 Pruebas</a><a href="#err">Errores</a></nav>
+    <nav><b>📍 Act. 4.2</b><a href="#ctx">Contexto</a><a href="#files">Ficheros</a><a href="#evo">MapScreen v1→v5</a><a
+            href="#b1">B1</a><a href="#b2">B2</a><a href="#b3">B3</a><a href="#b4">B4</a><a href="#lab">🧪 Lab</a><a
+            href="#b5">B5</a><a href="#err">Errores</a></nav>
     <header><span class="tag">PMDM · 2º DAM · 4 h</span>
-        <h1>RutasDAM: geolocalización y mapas con MapLibre</h1>
-        <p>Crea RutasDAM y haz que te muestre en un mapa: pide el permiso de ubicación con elegancia, dibuja tu
-            posición y controla la cámara, sin API key ni tarjeta. Sabrás qué hace cada capa y por qué.</p>
+        <h1>GeoDAM: geolocalización y mapas con MapLibre</h1>
+        <p>Crea desde cero una app de una sola pantalla que pide permiso de ubicación con elegancia, dibuja tu posición
+            sobre un mapa y controla la cámara, sin API key ni tarjeta. Cinco versiones de <code>MapScreen.kt</code>,
+            cada una funcional.</p>
         <div class="chips"><span class="min">b) mínimo</span><span>g)</span><span>i)</span><span class="min">j)
-                mínimo</span><span>RA2</span><span>MapLibre 0.20.0 · OpenGL</span><span>Producto: código +
-                informe</span></div>
-        <div class="tl"><a href="#files" style="flex:20;background:#3f4a3d">0 · 20’</a><a href="#b1"
-                style="flex:30;background:#1f7a52">B1 · 30’</a><a href="#b2"
+                mínimo</span><span>RA2</span><span>MapLibre 0.20.0 · OpenGL</span><span>Proyecto desde cero · 1
+                pantalla</span><span>Producto: código + informe</span></div>
+        <div class="tl"><a href="#b1" style="flex:35;background:#1f7a52">B1 · 35’</a><a href="#b2"
                 style="flex:40;background:#1d5b94">B2 · 40’</a><a href="#b3" style="flex:50;background:#7a4fb0">B3 ·
-                50’</a><a href="#b4" style="flex:55;background:#e4572e">B4 · 55’</a><a href="#b5"
+                50’</a><a href="#b4" style="flex:70;background:#e4572e">B4 · 70’</a><a href="#b5"
                 style="flex:45;background:#8a6d12">B5 · 45’</a></div>
     </header>
     <main>
         <section id="ctx">
-            <h2>0 · Contexto: la app «RutasDAM»<small>Qué construyes hoy y por qué MapLibre</small></h2>
+            <h2>0 · Contexto: la app «GeoDAM»<small>Proyecto desde cero · una sola pantalla</small></h2>
             <div class="card">
-                <p>Hoy <b>creas el proyecto</b> y construyes <b>RutasDAM</b>, una app de seguimiento de rutas para el
-                    alumnado del centro. Al terminar tendrá una pantalla <code>MapScreen</code> que pide el permiso de
-                    ubicación en runtime, obtiene la posición, la dibuja con un indicador y deja controlar la
+                <p>Vas a crear <b>GeoDAM</b>, una app Android <b>desde cero</b> que muestra tu posición actual sobre un
+                    mapa. No hay proyecto previo: todo se construye en esta sesión.</p>
+                <p><b>Decisión de diseño:</b> una única pantalla (<code>MapScreen</code>), sin <code>NavHost</code> ni
+                    <code>HomeScreen</code>. El criterio <b>b)</b> se cubre con el <code>AlertDialog</code> (alertas) y
+                    los <code>FloatingActionButton</code> (controles) de esa pantalla. Añadir navegación sería
+                    complejidad accidental que no se evalúa y que distrae de lo importante: permisos, ubicación, mapa y
                     cámara.</p>
-                <p>Es decir: vas a tener <b>tu primera app con mapa</b>. Y al hacerlo vas a ver de cerca
-                    <b>las tres capas</b> de las que habla este temario: la <b>UI</b> (Compose), el <b>estado</b>
-                    (ViewModel) y la <b>plataforma</b> (los permisos y el GPS, que en Android no son tuyos).</p>
             </div>
-            <div class="note warn"><b>Esta actividad es autónoma:</b> no necesitas ninguna actividad anterior. En el
-                <a href="#files">apartado 1</a> tienes el proyecto, el árbol de ficheros y <b>todo</b> el código
-                de partida. Si vienes de la 4.1 ya sabes leer un <code>build.gradle.kts</code>, escribir un
-                <code>AndroidManifest.xml</code> y usar un <code>ViewModel</code>: a partir de ahí, esto es
-                aplicar lo mismo a un mapa.</div>
             <div class="note"><b>Decisión técnica:</b> el centro <b>no dispone de licencia de Google Maps Platform</b>.
-                Eso descarta Google Maps Compose (exige API Key y método de pago) y hace de MapLibre la opción viable:
-                open source, sin clave ni tarjeta, y cubre los mismos contenidos (posicionamiento, mapas, capas,
-                cámara).</div>
+                MapLibre es open source, no requiere clave ni tarjeta y cubre los mismos contenidos curriculares.</div>
+            <div class="card">
+                <div class="kicker">La arquitectura que vas a construir</div>
+                <p style="margin-top:0">Tu app va a tener <b>tres capas</b>, y esta guía es, en el fondo, un
+                    recorrido por ellas:</p>
+                <ul>
+                    <li><b>Compose</b> (tu capa de interfaz): los botones, los diálogos y lo que se ve. Aquí
+                        escribes tú.</li>
+                    <li><b>LocationState y MapState</b> (la capa de estado): guardan el permiso, la última
+                        posición y la cámara. MapLibre los mantiene al día.</li>
+                    <li><b>MapLibre Native</b> (la capa nativa): la que sabe dibujar de verdad, en OpenGL.</li>
+                </ul>
+                <p style="margin-bottom:0">Cada bloque de la guía añade una cosa a esa pirámide: el <b>1</b> la
+                    pone en marcha, el <b>2</b> le pide permiso, el <b>3</b> le conecta con tu estado y el
+                    <b>4</b> le da órdenes. El <b>diagrama de capas</b> que te piden en el informe es
+                    <b>esta misma arquitectura, dibujada</b>.</p>
+            </div>
             <div class="tw">
                 <table>
                     <tr>
@@ -825,7 +758,7 @@
                     </tr>
                     <tr>
                         <td>Coste</td>
-                        <td>Cuota mensual gratuita; luego factura</td>
+                        <td>Cuota gratuita mensual; luego factura</td>
                         <td><b>Gratuito</b></td>
                     </tr>
                     <tr>
@@ -838,311 +771,234 @@
                         <td>Alta</td>
                         <td><b>En evolución</b> (cambios entre versiones menores)</td>
                     </tr>
-                    <tr>
-                        <td>Ecosistema</td>
-                        <td>Muy amplio</td>
-                        <td>Menor, pero suficiente</td>
-                    </tr>
                 </table>
             </div>
-            <p>Por eso fijamos <code>0.20.0</code> con runtime OpenGL y <b>no la actualizamos</b> durante el curso.</p>
+            <p>Fijamos <code>0.20.0</code> con runtime OpenGL y <b>no la actualizamos</b> durante el curso.</p>
         </section>
 
         <section id="files">
-            <h2>1 · Preparar el proyecto<small>20 min · crear el proyecto y saber qué ficheros vas a tocar</small></h2>
-
-            <h3>1.1 · Crear el proyecto</h3>
-            <ul class="stp" data-label="stp0_l">
-                <li>Abre Android Studio → <strong>New Project</strong>.</li>
-                <li>Elige la plantilla <strong>Empty Activity</strong> (la de Jetpack Compose).</li>
-                <li>Name: <code>RutasDAM</code> · Package name: <code>com.tucentro.rutasdam</code> · Language:
-                    <strong>Kotlin</strong>.</li>
-                <li>Minimum SDK: <strong>API 26 (Android 8.0)</strong> · Build configuration language:
-                    <strong>Kotlin DSL</strong>.</li>
-                <li>Pulsa <strong>Finish</strong> y espera a que Gradle termine de sincronizar.</li>
-            </ul>
-
-            <h3>1.2 · Estructura de archivos</h3>
-            <p>Estos son los seis ficheros que vas a tocar. Pulsa cada uno para ver <b>qué contiene</b> y
-                <b>en qué bloque</b> lo construyes:</p>
-            <div class="filters"><button class="filter-chip active" onclick="filterTree('all',this)">Todos</button><button
-                    class="filter-chip" onclick="filterTree('f0',this)">Base</button><button class="filter-chip"
-                    onclick="filterTree('f1',this)">B1-B2</button><button class="filter-chip"
-                    onclick="filterTree('f2',this)">B3-B4</button><button class="filter-chip"
-                    onclick="filterTree('f3',this)">B5</button></div>
-            <div class="tree">
-                <ul>
-                    <li data-st="x"><span class="fname folder">app/src/main/</span>
-                        <ul>
-                            <li data-st="f0"><span class="fname file" onclick="toggleTree(this)">AndroidManifest.xml</span> <span
-                                    class="sbadge b-f0">BASE</span>
-                                <div class="fdesc">Permisos <code>INTERNET</code> + ubicación (bloque 1).</div>
-                            </li>
-                            <li data-st="x"><span class="fname folder">java/com/tucentro/rutasdam/</span>
-                                <ul>
-                                    <li data-st="f0"><span class="fname file"
-                                            onclick="toggleTree(this)">MainActivity.kt</span> <span class="sbadge b-f0">BASE</span>
-                                        <div class="fdesc">Punto de entrada: <code>setContent { RutasDAMApp() }</code>
-                                            (bloque 5).</div>
-                                    </li>
-                                    <li data-st="f3"><span class="fname file"
-                                            onclick="toggleTree(this)">navigation/NavGraph.kt</span> <span class="sbadge b-f3">B5</span>
-                                        <div class="fdesc"><code>object Routes</code> + <code>NavHost</code> con la ruta
-                                            <code>"map"</code> (bloque 5).</div>
-                                    </li>
-                                    <li data-st="f1"><span class="fname file"
-                                            onclick="toggleTree(this)">ui/map/MapScreen.kt</span> <span class="sbadge b-f1">B1-B4</span>
-                                        <div class="fdesc">La pantalla del mapa, construida por pasos: primer mapa (B1) →
-                                            permisos (B2) → sincronización (B3) → indicador, cámara y FABs (B4).</div>
-                                    </li>
-                                    <li data-st="f2"><span class="fname file"
-                                            onclick="toggleTree(this)">ui/map/MapViewModel.kt</span> <span class="sbadge b-f2">B3</span>
-                                        <div class="fdesc"><code>MapUiState</code> y el estado de seguimiento de cámara.</div>
-                                    </li>
-                                </ul>
-                            </li>
-                            <li data-st="x"><span class="fname folder">ui/theme/ · ui/navigation/</span>
-                                <div class="fdesc">Los genera la plantilla. No se tocan.</div>
-                            </li>
-                        </ul>
-                    </li>
-                    <li data-st="x"><span class="fname folder">app/</span>
-                        <ul>
-                            <li data-st="f0"><span class="fname file" onclick="toggleTree(this)">build.gradle.kts</span> <span
-                                    class="sbadge b-f0">BASE</span>
-                                <div class="fdesc">Dependencias de MapLibre (bloque 1).</div>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
+            <h2>1 · Esquema de ficheros<small>Pulsa un fichero para ver qué haces con él</small></h2>
+            <div class="lab" style="grid-template-columns:minmax(260px,380px) 1fr">
+                <div class="layers" id="tree"></div>
+                <div class="card" id="treeInfo" style="margin:0"></div>
             </div>
-            <p style="color:var(--mut);font-size:14px"><b>N</b> = fichero nuevo · <b>M</b> = modificado. Paquete base:
-                <code>com.tucentro.rutasdam</code>.</p>
-
-            <div class="note"><b>El orden importa:</b> el bloque 1 deja el mapa visible (sin nada más), y cada
-                bloque posterior <b>añade una pieza</b> encima. Así, si algo falla, sabes <b>en qué
-                bloque</b> lo has roto: compila y se ve después de cada paso.</div>
-            <div class="note"><b>Lo que ya sabes y aquí se reutiliza:</b> el <code>ViewModel</code> con
-                <code>StateFlow</code> (actividad 4.1), el <code>NavHost</code> con
-                <code>object Routes</code> (actividad 2.2) y el <code>build.gradle.kts</code> con
-                <code>dependencies</code> (actividad 4.1). Lo <b>único</b> nuevo de esta guía es
-                MapLibre y el GPS.</div>
-        </section>
-
-        <section id="b1">
-            <h2>Bloque 1 · Configuración y primer mapa<small>30 min</small></h2>
+            <p style="color:var(--mut);font-size:14px"><b>N</b> = fichero nuevo. Paquete base:
+                <code>com.tucentro.geodam</code>. Solo <code>MapScreen.kt</code> evoluciona: se escribe en <b>5
+                    versiones sucesivas</b>, cada una compilable y funcional.</p>
+            <div class="note"><b>Regla de oro:</b> compila y ejecuta después de cada versión. Cada una indica qué
+                fichero se toca, qué operación se hace y qué debe verse en pantalla.</div>
             <h3>Mapa mental: las capas de la app</h3>
             <div class="lab" style="grid-template-columns:260px 1fr">
                 <div class="layers" id="layers"></div>
                 <div class="card" id="layerInfo" style="margin:0"></div>
             </div>
-            <h3>Dependencias (obligatorio)</h3>
-            <p>En <code>app/build.gradle.kts</code>. MapLibre exige declarar <b>qué motor de render</b> usará; sin él,
-                el mapa no se dibuja.</p>
-            <p>La plantilla <em>Empty Activity</em> ya te deja el proyecto con Kotlin y Compose
-                configurados. <b>Lo único que tienes que añadir son las tres dependencias de
-                MapLibre</b>, al final del bloque <code>dependencies { }</code>:</p>
+        </section>
+
+        <section id="evo">
+            <h2>2 · La evolución de <code>MapScreen.kt</code><small>v1 → v5 · en verde lo que añades, en rojo lo que
+                    sustituyes</small></h2>
+            <div class="tl" id="vbar" style="height:auto;flex-wrap:wrap;gap:6px;background:none"></div>
+            <div class="card" id="vinfo"></div>
+            <pre id="vcode" data-l="none"></pre>
+            <p style="color:var(--mut);font-size:14px">El botón <b>Copiar</b> pega el fichero completo de la versión
+                elegida. Úsalo para comprobar el tuyo, no para saltarte los pasos.</p>
+        </section>
+
+        <section id="b1">
+            <h2>Bloque 1 · Proyecto desde cero<small>35 min · mapa v1</small></h2>
+            <h3>Catálogo de versiones y dependencias</h3>
+            <p><b>Paso 1 · Crear <code>gradle/libs.versions.toml</code></b> (fichero completo):</p>
+            <pre data-l="x">[versions]
+kotlin = "2.4.20"
+maplibre = "0.20.0"
+lifecycle= "2.8.7"
+
+[libraries]
+maplibre-compose = { module = "org.maplibre.compose:maplibre-compose", version.ref = "maplibre" }
+maplibre-compose-runtime-opengl = { module = "org.maplibre.compose:maplibre-compose-runtime-opengl-android", version.ref = "maplibre" }
+maplibre-location-gms = { module = "org.maplibre.compose:location-runtime-gms", version.ref = "maplibre" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }</pre>
+            <div class="note"><b>Observa:</b> las tres dependencias comparten <code>version.ref = "maplibre"</code>. Si
+                hay que subir a <code>0.21.0</code>, cambias <b>una sola línea</b>.</div>
+            <p><b>Paso 2 · En <code>app/build.gradle.kts</code>, sustituir el bloque <code>dependencies { … }</code>
+                    completo</b> por:</p>
             <pre data-l="k">dependencies {
-    // ... lo que generates la plantilla ...
-
-    val maplibreVersion = "0.20.0"
-    implementation("org.maplibre.compose:maplibre-compose:$maplibreVersion")
-    runtimeOnly("org.maplibre.compose:maplibre-compose-runtime-opengl-android:$maplibreVersion")
-    implementation("org.maplibre.compose:location-runtime-gms:$maplibreVersion")
+    implementation(libs.maplibre.compose)
+    implementation(libs.maplibre.compose.runtime.opengl)
+    implementation(libs.maplibre.location.gms)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.compose.material.icons.core)
 }</pre>
-            <div class="note warn"><b>Aviso crítico:</b> librería y runtime deben coincidir <b>exactamente</b> en
-                versión. <code>location-runtime-gms</code> es opcional pero recomendable: activa <i>fused location</i>
-                de Google Play Services cuando está disponible y cae al proveedor nativo cuando no.</div>
-            <div class="note"><b>MapLibre no es un plugin de Gradle:</b> no hay que añadirlo a
-                <code>plugins { }</code>. Es una librería normal, y por eso va en
-                <code>dependencies</code> como las demás.</div>
-            <div class="note warn"><b>Comprueba los nombres de la API antes de escribir código.</b> MapLibre
-                Compose es una biblioteca <b>joven</b>: cambia entre versiones menores. Esta guía está escrita
-                contra la <b>0.20.0</b>, así que <b>fíjate en la documentación de esa versión</b> y contrasta
-                los nombres que uses: <code>rememberMapState</code>, <code>MaplibreMap</code>,
-                <code>rememberLocationState</code>, <code>LocationIndicatorLayer</code>,
-                <code>LocationTrackingEffect</code>, <code>CameraUpdate</code>. Si tu versión no coincide,
-                <b>adáptalo y documéntalo en el informe</b>: el ejercicio de esta actividad es
-                <b>entender las capas</b>, no memorizar una firma de función.</div>
-            <h3>Permisos en <code>AndroidManifest.xml</code></h3>
-            <p>El manifiesto que genera la plantilla trae ya el <code>&lt;application&gt;</code>. Añade
-                <b>tres permisos</b> <b>dentro</b> de <code>&lt;manifest&gt;</code>, antes del
-                <code>&lt;application&gt;</code>:</p>
-            <pre data-l="x">&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
-
-    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
-    &lt;uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /&gt;
-    &lt;uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /&gt;
-
-    &lt;application
-        android:label="RutasDAM"
-        android:theme="@style/Theme.RutasDAM"&gt;
-        ...
-    &lt;/application&gt;
-&lt;/manifest&gt;</pre>
-            <div class="note"><code>INTERNET</code> es imprescindible: el estilo y las teselas se descargan de la red.
-                Sin él, el lienzo queda vacío aunque todo lo demás esté bien. Los tres
-                <code>uses-permission</code> van <b>dentro</b> de <code>&lt;manifest&gt;</code>, no dentro de
-                <code>&lt;application&gt;</code>: si los pones mal, la app <b>no arranca</b> y el error no
-                señala los permisos.</div>
+            <div class="note warn"><b>Regla:</b> en <code>build.gradle.kts</code> no debe aparecer ninguna cadena
+                <code>group:artifact:version</code>; todo pasa por <code>libs.*</code>. Librería y runtime <b>deben
+                    coincidir</b> en versión (el <code>version.ref</code> compartido lo garantiza) y, sin runtime, el
+                mapa no se dibuja.</div>
+            <p><b>Check:</b> <code>Sync Now</code> sin errores.</p>
+            <p style="font-size:14px;color:var(--mut)"><b>¿No funciona?</b> → <a href="#err">chuleta de errores</a>, fila «Gradle no reconoce la dependencia».</p>
             <details class="q">
-                <summary>Pregunta 1 · ¿Por qué declarar COARSE y FINE aunque solo uses FINE?</summary>
+                <summary>Pregunta 1 (criterio i) · Ventaja del <code>version.ref</code> compartido</summary>
                 <div>
-                    <p>Relaciónalo con la degradación elegante: ¿qué pasa si el usuario solo concede
-                        <code>COARSE</code>?</p>
                     <details class="hint">
                         <summary>Pista</summary>
-                        <div>Desde Android 12 el diálogo del sistema permite elegir ubicación <i>precisa</i> o
-                            <i>aproximada</i>. Consulta la documentación de <code>LocationPermission</code> y del módulo
-                            de ubicación.</div>
+                        <div>Piensa en la subida a una versión nueva y en el error «librería 0.20.0 + runtime 0.19.x».
+                        </div>
                     </details>
                 </div>
             </details>
-            <h3>Paso guiado · Primer mapa visible</h3>
-            <p><b>Fichero:</b> <code>MapScreen.kt</code> (N).</p>
-            <pre data-l="k">package com.tucentro.rutasdam.ui.map
+            <details class="q">
+                <summary>Pregunta 2 (criterio i) · ¿Por qué Gradle convierte guiones en puntos?</summary>
+                <div>
+                    <details class="hint">
+                        <summary>Pista</summary>
+                        <div><code>maplibre-compose-runtime-opengl</code> →
+                            <code>libs.maplibre.compose.runtime.opengl</code>. Los alias se transforman en <i>accesores
+                                seguros</i> de Kotlin: ¿qué ventaja da frente a escribir cadenas?</div>
+                    </details>
+                </div>
+            </details>
+            <h3><code>AndroidManifest.xml</code> · permisos <span class="min2">añade 3 líneas</span></h3>
+            <p><b>Operación:</b> añadir estas líneas <b>justo antes de <code>&lt;application&gt;</code></b>, dentro de
+                <code>&lt;manifest&gt;</code>:</p>
+            <pre data-l="x">&lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /&gt;</pre>
+            <div class="note"><code>INTERNET</code> es imprescindible: el estilo y las teselas del mapa se descargan de
+                la red; sin él el lienzo queda vacío.</div>
+            <div class="note"><b>Tú declaras los permisos, pero no los pides.</b> Eso lo hace MapLibre por ti
+                (lo verás en el bloque 2): cuando llamas a <code>requestPermission()</code>, la librería pide
+                <b>los dos permisos de ubicación a la vez</b>, <code>FINE</code> y <code>COARSE</code>, porque en
+                Android 12+ el sistema solo permite elegir entre «precisa» y «aproximada». Por eso aquí basta
+                con <b>declarar</b> los tres <code>&lt;uses-permission&gt;</code> y no escribir nada más.</div>
+            <details class="q">
+                <summary>Pregunta 3 · <code>COARSE</code> frente a <code>FINE</code></summary>
+                <div>
+                    <p>El usuario puede elegir darle a tu app <b>solo la ubicación aproximada</b>. ¿Qué pierde tu
+                        app, y qué sigue funcionando?</p>
+                    <details class="hint">
+                        <summary>Pista</summary>
+                        <div>Desde Android 12 el diálogo del sistema deja elegir precisa o aproximada. Piensa en
+                            degradar con elegancia: ¿sirve una ubicación aproximada para dibujar el punto? ¿Y para
+                            centrar la cámara?</div>
+                    </details>
+                </div>
+            </details>
+            <h3><code>MainActivity.kt</code> · <span class="min2">sustituye el fichero entero</span></h3>
+            <pre data-l="k">package com.tucentro.geodam
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import org.maplibre.compose.map.MaplibreMap
-import org.maplibre.compose.map.rememberMapState
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import com.tucentro.geodam.ui.map.MapScreen
 
-@Composable
-fun MapScreen() {
-    val mapState = rememberMapState()
-    MaplibreMap(state = mapState, modifier = Modifier.fillMaxSize())
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MapScreen()
+        }
+    }
 }</pre>
-            <p>Sin <code>baseStyle</code>, MapLibre usa el estilo de demostración (mapa mundial con países): suficiente
-                para comprobar que el runtime funciona. <b>Check:</b> el mapa se dibuja. Si sale en blanco, revisa
-                <code>INTERNET</code> y el runtime.</p>
+            <p><code>setContent</code> conecta la Activity con el mundo Compose; <code>MapScreen</code> es la única
+                pantalla.</p>
+            <h3><code>MapScreen.kt</code> · v1 <span class="min2">crea el fichero</span></h3>
+            <p>Crea <code>ui/map/MapScreen.kt</code> con la <b>v1</b> del stepper: mapa vacío, sin permisos ni
+                ubicación. <b>Check:</b> la app compila, arranca y el mapa se dibuja a pantalla completa (estilo demo).
+                Si sale en blanco, revisa <code>INTERNET</code> y el runtime.</p>
+            <p style="font-size:14px;color:var(--mut)"><b>¿No funciona?</b> → <a href="#err">chuleta de errores</a>, fila «Mapa en blanco».</p>
+            <button class="btn" onclick="goV(1)">Ver MapScreen v1 →</button>
         </section>
 
         <section id="b2">
-            <h2>Bloque 2 · Permisos runtime + AlertDialog<small>40 min · criterios b) y j)</small></h2>
+            <h2>Bloque 2 · Permisos runtime + AlertDialog<small>40 min · mapa v2 · criterios j) y b)</small></h2>
             <div class="card">
-                <p>MapLibre <b>no usa</b> <code>rememberLauncherForActivityResult</code>: <code>LocationState</code>
-                    integra el ciclo de permisos y <b>nunca pide el permiso por sí solo</b>; decides tú cuándo.</p>
+                <p><b>¿Qué es un <code>LocationState</code>?</b> Piénsalo como el parte meteorológico que el
+                    sistema te va actualizando: tú solo lo lees. Es un objeto que MapLibre mantiene al día y que
+                    contiene tres cosas:</p>
                 <ul>
-                    <li><code>locationState.requestPermission()</code>: solicita el permiso (desde <code>onClick</code>
-                        o <code>LaunchedEffect</code>).</li>
-                    <li><code>locationState.permission</code>: <code>Granted</code> o <code>NotGranted</code>.</li>
+                    <li><code>permission</code>: qué ha decidido el usuario sobre tu app.</li>
+                    <li><code>lastLocation</code>: la última posición conocida (es <code>null</code> hasta que
+                        llega la primera).</li>
+                    <li><code>availability</code>: si el dispositivo puede dar ubicación <b>en este momento</b>
+                        (por ejemplo, si el GPS está apagado).</li>
+                </ul>
+                <p><b>Quién escribe y quién lee:</b> los escribe el <b>proveedor de ubicación</b> del sistema
+                    (Android, en segundo plano), los lee <b>tu interfaz</b>. Y como es estado observable de
+                    Compose, cuando cambia <b>tu pantalla se redibuja sola</b>: no hay que pedir los datos a mano
+                    ni avisar a nadie.</p>
+            </div>
+            <div class="card">
+                <p>Y sobre el permiso, tres cosas:</p>
+                <ul>
+                    <li><code>locationState.requestPermission()</code>: solicita el permiso (y MapLibre pide
+                        <code>FINE</code> y <code>COARSE</code> a la vez).</li>
+                    <li><code>locationState.permission</code>: <code>Granted</code>, <code>NotGranted</code> o
+                        <b>todavía sin decidir</b>.</li>
                     <li>En <code>NotGranted</code>: <code>shouldShowRationale</code> (solo Android) y
                         <code>canRequest</code> (si es <code>false</code>, solo los ajustes del sistema pueden
                         cambiarlo).</li>
                 </ul>
+                <p>La librería <b>no solicita el permiso automáticamente</b>: si no llamas a
+                    <code>requestPermission()</code>, no hay diálogo.</p>
             </div>
-            <div class="tw">
-                <table>
-                    <tr>
-                        <th>Estado</th>
-                        <th>Significa</th>
-                        <th>Qué hace tu app</th>
-                    </tr>
-                    <tr>
-                        <td><code>Granted</code></td>
-                        <td>Concedido</td>
-                        <td>Mostrar ubicación</td>
-                    </tr>
-                    <tr>
-                        <td><code>NotGranted</code> + <code>shouldShowRationale</code></td>
-                        <td>Denegado una vez</td>
-                        <td>Explicar y volver a pedir</td>
-                    </tr>
-                    <tr>
-                        <td><code>NotGranted</code> + <code>canRequest != false</code></td>
-                        <td>El sistema aún muestra su diálogo</td>
-                        <td><code>requestPermission()</code></td>
-                    </tr>
-                    <tr>
-                        <td><code>NotGranted</code> + <code>canRequest == false</code></td>
-                        <td>Denegado de forma permanente</td>
-                        <td>AlertDialog → Ajustes</td>
-                    </tr>
-                </table>
-            </div>
-            <p>Recorre los cuatro estados en el <a href="#lab">laboratorio</a> antes de escribir código.</p>
-            <h3>Paso guiado · Solicitud de permiso + AlertDialog</h3>
-            <p><b>Fichero:</b> <code>MapScreen.kt</code> (M). Añade este composable y llámalo desde
-                <code>MapScreen</code>.</p>
-            <pre data-l="k">@Composable
-fun LocationPermissionHandler(locationState: LocationState) {
-    val settings = rememberSystemSettingsLauncher()
-    val permission = locationState.permission
-    var dismissed by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        val p = locationState.permission
-        if (p is LocationPermission.NotGranted && !p.shouldShowRationale && p.canRequest != false) {
-            locationState.requestPermission()
-        }
-    }
-
-    if (permission is LocationPermission.Granted) dismissed = false
-    if (permission is LocationPermission.NotGranted && !dismissed) {
-        when {
-            permission.shouldShowRationale -> AlertDialog(
-                onDismissRequest = { dismissed = true },
-                title = { Text("¿Para qué la ubicación?") },
-                text = { Text("Te mostramos en el mapa y centramos la cámara en ti.") },
-                confirmButton = { TextButton(onClick = locationState::requestPermission) { Text("Continuar") } },
-                dismissButton = { TextButton(onClick = { dismissed = true }) { Text("Ahora no") } }
-            )
-            permission.canRequest == false && settings.canOpenApplicationSettings -> AlertDialog(
-                onDismissRequest = { dismissed = true },
-                title = { Text("Ubicación necesaria") },
-                text = { Text("Activa el permiso de ubicación en Ajustes para ver tu posición en el mapa.") },
-                confirmButton = { TextButton(onClick = {
-                    dismissed = true
-                    settings.openApplicationSettings()
-                }) { Text("Abrir Ajustes") } },
-                dismissButton = { TextButton(onClick = { dismissed = true }) { Text("Cancelar") } }
-            )
-        }
-    }
-}</pre>
-            <p><code>openApplicationSettings()</code> equivale a lanzar un <code>Intent</code> con
-                <code>Settings.ACTION_APPLICATION_DETAILS_SETTINGS</code> y
-                <code>Uri.fromParts("package", packageName, null)</code>. El <code>AlertDialog</code> cubre el criterio
-                <b>b</b> (alertas y controles); la gestión de permisos, el <b>j</b> (mínimo exigible).</p>
+            <div class="note"><b>Cómo funciona v2:</b> un <code>LaunchedEffect</code> con clave
+                <code>locationState.permission</code> se relanza cada vez que cambia el estado. Si es
+                <code>Granted</code>, cierra el diálogo; si es <code>NotGranted</code> con
+                <code>canRequest == false</code>, abre el <code>AlertDialog</code> hacia Ajustes; en otro caso, pide el
+                permiso al sistema.</div>
+            <p><b>Operación:</b> sustituir <b>todo</b> el contenido de <code>MapScreen.kt</code> por la <b>v2</b>
+                (mantiene el mapa de v1 y añade la solicitud y el diálogo de recuperación). Antes de escribir código,
+                recorre el flujo en el <a href="#lab">laboratorio</a>.</p>
+            <button class="btn" onclick="goV(2)">Ver MapScreen v2 →</button>
+            <p><b>Check:</b> al arrancar, la app pide permiso. Si concedes, ves el mapa. Si deniegas dos veces (o entras
+                desde Ajustes con el permiso denegado de forma permanente), aparece el <code>AlertDialog</code> con
+                «Abrir Ajustes» y «Cancelar».</p>
+            <p style="font-size:14px;color:var(--mut)"><b>¿No funciona?</b> → <a href="#err">chuleta de errores</a>, fila «El permiso no llega / «Abrir Ajustes» no hace nada».</p>
+            <p><b>Añade v2:</b> solicitud de permiso en runtime (criterio j) y <code>AlertDialog</code> de recuperación
+                (criterio b). <b>Aún no:</b> la ubicación no se lee todavía.</p>
             <details class="q">
-                <summary>Pregunta 2 (criterio j) · <code>shouldShowRationale</code> frente a
-                    <code>canRequest == false</code></summary>
+                <summary>Pregunta 4 (criterio j) · Dos denegaciones y <code>canRequest == false</code></summary>
                 <div>
-                    <p>¿Por qué el primero solo existe en Android? Documenta con referencia a
-                        <code>LocationPermission</code>.</p>
+                    <p>Si el usuario deniega dos veces, el sistema deja de mostrar el diálogo. ¿Cómo lo detecta
+                        MapLibre?</p>
                     <details class="hint">
                         <summary>Pista</summary>
-                        <div>Uno recomienda <i>explicar</i>; el otro indica que el sistema ya no mostrará su diálogo.
-                            ¿Quién decide cada cosa?</div>
+                        <div>La librería no lo calcula por su cuenta: refleja lo que informa el sistema. Contrasta con
+                            <code>shouldShowRationale</code> y con el motivo de que iOS no lo tenga.</div>
                     </details>
                 </div>
             </details>
             <details class="q">
-                <summary>Pregunta 3 · Permiso concedido desde Ajustes y vuelta a la app</summary>
+                <summary>Pregunta 5 · Permiso concedido desde Ajustes y vuelta a la app</summary>
                 <div>
                     <p>¿Se actualiza <code>locationState.permission</code> automáticamente? ¿Qué mecanismo de Compose lo
-                        permite? Relaciónalo con el criterio g).</p>
+                        permite?</p>
                     <details class="hint">
                         <summary>Pista</summary>
-                        <div>Piensa en <code>onStop</code>/<code>onStart</code> de la actividad y en que
-                            <code>permission</code> es estado observable: ¿qué provoca eso en la UI?</div>
+                        <div>Piensa en <code>onStop</code>/<code>onStart</code> y en que <code>permission</code> es
+                            estado observable: ¿qué provoca eso en la UI y en el <code>LaunchedEffect</code> de v2?
+                        </div>
                     </details>
                 </div>
             </details>
         </section>
 
         <section id="b3">
-            <h2>Bloque 3 · Ubicación y ViewModel<small>50 min · criterio g)</small></h2>
+            <h2>Bloque 3 · Ubicación y ViewModel<small>50 min · mapa v3 · criterio g)</small></h2>
             <div class="card">
                 <p><code>rememberLocationState(provider = …)</code> recoge actualizaciones <b>mientras la pantalla está
-                        visible</b> y expone la última en <code>lastLocation</code>, que es <code>null</code> hasta la
+                        visible</b> y expone la última en <code>lastLocation</code>. Por defecto pide alta precisión y,
+                    como máximo, una actualización por segundo. <code>lastLocation</code> es <code>null</code> hasta la
                     primera medición y después conserva el último valor aunque se detenga el tracking.
-                    <code>rememberDefaultLocationProvider()</code> usa fused location si añadiste
-                    <code>location-runtime-gms</code>, y el proveedor nativo si no.</p>
+                    <code>rememberDefaultLocationProvider()</code> usa <i>fused location</i> si añadiste
+                    <code>location-runtime-gms</code> y el proveedor nativo si no.</p>
             </div>
-            <h3><code>MapViewModel.kt</code> (N)</h3>
-            <pre data-l="k">package com.tucentro.rutasdam.ui.map
+            <h3><code>MapViewModel.kt</code> · <span class="min2">crea el fichero</span></h3>
+            <pre data-l="k">package com.tucentro.geodam.ui.map
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -1163,109 +1019,29 @@ class MapViewModel : ViewModel() {
     fun toggleFollowing() = _uiState.update { it.copy(cameraFollowing = !it.cameraFollowing) }
     fun setFollowing(enabled: Boolean) = _uiState.update { it.copy(cameraFollowing = enabled) }
 }</pre>
-            <div class="note"><b>Nota de diseño:</b> el ViewModel <b>no guarda la posición</b>. MapLibre la gestiona en
-                <code>LocationState</code>; el ViewModel solo guarda estado de UI (¿hay ubicación?, ¿seguimiento
-                activo?). Así no duplicas la fuente de verdad y el ViewModel no depende de MapLibre.</div>
-            <h3>Paso guiado · Sincronizar ubicación con ViewModel</h3>
-            <p><b>Fichero:</b> <code>MapScreen.kt</code> (M). Al inicio de <code>MapScreen</code>:</p>
-            <pre data-l="k">val viewModel: MapViewModel = viewModel()
-val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-val locationState = rememberLocationState(provider = rememberDefaultLocationProvider())
+            <div class="note"><b>Diseño:</b> el ViewModel <b>no guarda coordenadas</b>. MapLibre las gestiona en
+                <code>LocationState</code>; el ViewModel solo guarda estado de UI.</div>
+            <h3><code>MapScreen.kt</code> · v3 <span class="min2">añade a la v2</span></h3>
+            <p>Esta versión <b>no sustituye</b> el fichero: <b>añade</b> tres cosas a la v2. Aquí tienes el
+                resultado completo; el <b>stepper del apartado 2</b> te marca en verde lo nuevo y en rojo lo que
+                se va.</p>
+            <ol>
+                <li><b>Dos imports</b>: <code>collectAsStateWithLifecycle</code> y <code>viewModel</code>.</li>
+                <li><b>Dos líneas</b> al principio del cuerpo, <i>justo antes</i> de
+                    <code>val context = LocalContext.current</code>.</li>
+                <li><b>Un <code>LaunchedEffect</code></b> justo después del de permisos.</li>
+            </ol>
+            <p>Orden final del cuerpo: (1) <code>viewModel</code> y <code>uiState</code>, (2) <code>context</code>, (3)
+                <code>locationState</code>, (4) <code>showSettingsDialog</code>, (5) <code>LaunchedEffect</code> de
+                permisos, (6) <code>LaunchedEffect(lastLocation)</code>, (7) el <code>if (showSettingsDialog)</code>,
+                (8) <code>mapState</code> y el mapa.</p>
+            <div class="code">
+              <div class="code-head"><span class="lbl b">ui/map/MapScreen.kt</span><span class="lbl">Kotlin · v3
+                      completa</span></div>
+              <pre data-l="k">package com.tucentro.geodam.ui.map
 
-LaunchedEffect(locationState.lastLocation) {
-    if (locationState.lastLocation != null) viewModel.onLocationAvailable()
-}</pre>
-            <p><code>collectAsStateWithLifecycle</code> respeta el ciclo de vida del composable: es la práctica
-                recomendada por Android para recoger estado de UI.</p>
-            <details class="q">
-                <summary>Pregunta 4 · <code>LocationState</code> frente a <code>FusedLocationProviderClient</code>
-                    manual</summary>
-                <div>
-                    <details class="hint">
-                        <summary>Pista</summary>
-                        <div>Control sobre el intervalo de actualización, testabilidad, acoplamiento, ciclo de vida y
-                            portabilidad: ¿qué ganas y qué pierdes?</div>
-                    </details>
-                </div>
-            </details>
-            <details class="q">
-                <summary>Pregunta 5 (criterio g) · Salir de la app y volver</summary>
-                <div>
-                    <p>¿Se relanza el tracking? ¿Se conserva <code>cameraFollowing</code>? Justifícalo con el ciclo de
-                        vida y el comportamiento de <code>LocationState</code>.</p>
-                    <details class="hint">
-                        <summary>Pista</summary>
-                        <div>Distingue qué vive en la composición (<code>remember</code>) y qué vive en el ViewModel.
-                            Prueba también el botón <b>Rotar</b> del laboratorio.</div>
-                    </details>
-                </div>
-            </details>
-        </section>
-
-        <section id="b4">
-            <h2>Bloque 4 · Indicador, cámara y FABs<small>55 min</small></h2>
-            <h3>Paso guiado · Indicador de posición y seguimiento</h3>
-            <p><b>Fichero:</b> <code>MapScreen.kt</code> (M). El indicador es una <b>capa del estilo</b>: se declara
-                dentro del bloque de <code>rememberMapState</code>, por eso <code>locationState</code> debe crearse
-                antes.</p>
-            <pre data-l="k">val mapState = rememberMapState {
-    LocationIndicatorLayer(id = "user", locationState = locationState)
-}
-
-LocationTrackingEffect(
-    locationState = locationState,
-    enabled = uiState.cameraFollowing,
-    trackBearing = false              // no rotar el mapa con la brújula
-) {
-    locationState.lastLocation?.let { loc ->
-        mapState.animateCamera(CameraUpdate(center = loc.position, zoom = 16.0))
-    }
-}
-
-MaplibreMap(state = mapState, modifier = Modifier.fillMaxSize())</pre>
-            <p><code>LocationTrackingEffect</code> ejecuta su bloque cada vez que cambia la ubicación mientras
-                <code>enabled = true</code>. <code>LocationIndicatorLayer</code> dibuja un punto con círculo de
-                precisión y no dibuja nada hasta que <code>lastLocation</code> deja de ser <code>null</code>.</p>
-            <div class="note"><b>El <code>?.let</code> no es opcional:</b> <code>lastLocation</code> es
-                <code>null</code> hasta la primera medición, así que hay que preguntar antes de
-                usarlo. Es el mismo patrón que verás en el Reto 1.</div>
-            <div class="note warn"><b>Zoom 16 y mapa vacío:</b> el estilo de demostración solo dibuja países. Para ver
-                calles, pasa un estilo completo:
-                <code>baseStyle = BaseStyle.Uri("https://tiles.openfreemap.org/styles/liberty")</code> (sin API key).
-            </div>
-            <h3>Paso guiado · FABs de control</h3>
-            <p><b>Fichero:</b> <code>MapScreen.kt</code> (M). Envuelve el mapa en un <code>Box</code>.</p>
-            <pre data-l="k">Box(Modifier.fillMaxSize()) {
-    MaplibreMap(state = mapState, modifier = Modifier.fillMaxSize())
-
-    Column(
-        modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        FloatingActionButton(onClick = { viewModel.toggleFollowing() }) {
-            Icon(Icons.Default.MyLocation, contentDescription = "Seguir")
-        }
-        FloatingActionButton(onClick = {
-            viewModel.setFollowing(false)
-            locationState.lastLocation?.let { loc ->
-                // La animación de cámara es el Reto 1
-            }
-        }) { Icon(Icons.Default.Refresh, contentDescription = "Centrar") }
-    }
-}</pre>
-            <h3>El fichero que entregas</h3>
-            <p>Este es <b>el mismo código que has ido montando</b>, ya junto y con todos los
-                <code>import</code>. Úsalo para <b>revisar los imports</b> y para tener el entregable:</p>
-            <pre data-l="k">package com.tucentro.rutasdam.ui.map
-
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -1274,19 +1050,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.maplibre.compose.camera.CameraUpdate
-import org.maplibre.compose.location.LocationIndicatorLayer
 import org.maplibre.compose.location.LocationPermission
-import org.maplibre.compose.location.LocationState
-import org.maplibre.compose.location.LocationTrackingEffect
 import org.maplibre.compose.location.rememberDefaultLocationProvider
 import org.maplibre.compose.location.rememberLocationState
-import org.maplibre.compose.location.rememberSystemSettingsLauncher
+import android.content.Intent
+import android.provider.Settings
+import android.net.Uri
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
 
@@ -1294,113 +1067,156 @@ import org.maplibre.compose.map.rememberMapState
 fun MapScreen() {
     val viewModel: MapViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val locationState = rememberLocationState(provider = rememberDefaultLocationProvider())
+    var showSettingsDialog by remember { mutableStateOf(false) }
 
-    val locationState: LocationState =
-        rememberLocationState(provider = rememberDefaultLocationProvider())
-    val settings = rememberSystemSettingsLauncher()
+    // Se relanza cada vez que cambia el estado del permiso
+    LaunchedEffect(locationState.permission) {
+        when (val perm = locationState.permission) {
+            is LocationPermission.Granted -&gt; showSettingsDialog = false
+            is LocationPermission.NotGranted -&gt;
+                if (perm.canRequest == false) showSettingsDialog = true
+                else locationState.requestPermission()
+            else -&gt; {
+                // Estado Unknown / NotDetermined: aún no se ha determinado.
+                // No forzamos el diálogo de ajustes; se puede intentar solicitar.
+                locationState.requestPermission()
+            }
+        }
+    }
 
     LaunchedEffect(locationState.lastLocation) {
         if (locationState.lastLocation != null) viewModel.onLocationAvailable()
     }
 
-    // ── Permisos ──
-    val permission = locationState.permission
-    var dismissed by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        val p = locationState.permission
-        if (p is LocationPermission.NotGranted &amp;&amp; !p.shouldShowRationale &amp;&amp; p.canRequest != false) {
-            locationState.requestPermission()
-        }
-    }
-
-    if (permission is LocationPermission.Granted) dismissed = false
-
-    if (permission is LocationPermission.NotGranted &amp;&amp; !dismissed) {
-        when {
-            permission.shouldShowRationale -&gt; AlertDialog(
-                onDismissRequest = { dismissed = true },
-                title = { Text("¿Para qué la ubicación?") },
-                text = { Text("Te mostramos en el mapa y centramos la cámara en ti.") },
-                confirmButton = {
-                    TextButton(onClick = locationState::requestPermission) { Text("Continuar") }
-                },
-                dismissButton = { TextButton(onClick = { dismissed = true }) { Text("Ahora no") } }
-            )
-
-            permission.canRequest == false &amp;&amp; settings.canOpenApplicationSettings -&gt; AlertDialog(
-                onDismissRequest = { dismissed = true },
-                title = { Text("Ubicación necesaria") },
-                text = { Text("Activa el permiso de ubicación en Ajustes para ver tu posición en el mapa.") },
-                confirmButton = {
-                    TextButton(onClick = {
-                        dismissed = true
-                        settings.openApplicationSettings()
-                    }) { Text("Abrir Ajustes") }
-                },
-                dismissButton = { TextButton(onClick = { dismissed = true }) { Text("Cancelar") } }
-            )
-        }
-    }
-
-    // ── Mapa, indicador y seguimiento ──
-    val mapState = rememberMapState {
-        LocationIndicatorLayer(id = "user", locationState = locationState)
-    }
-
-    Box(Modifier.fillMaxSize()) {
-        MaplibreMap(state = mapState, modifier = Modifier.fillMaxSize())
-
-        LocationTrackingEffect(
-            locationState = locationState,
-            enabled = uiState.cameraFollowing,
-            trackBearing = false
-        ) {
-            mapState.animateCamera(CameraUpdate(center = loc.position, zoom = 16.0))
-        }
-
-        Column(
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FloatingActionButton(onClick = { viewModel.toggleFollowing() }) {
-                Icon(Icons.Default.MyLocation, contentDescription = "Seguir")
+    // Recuperación: permiso denegado de forma permanente
+    if (showSettingsDialog) {
+        AlertDialog(
+            onDismissRequest = { showSettingsDialog = false },
+            title = { Text("Ubicación necesaria") },
+            text = { Text("Activa el permiso de ubicación en Ajustes para ver tu posición en el mapa.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showSettingsDialog = false
+                    context.startActivity(Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", context.packageName, null)
+                    ))
+                }) { Text("Abrir Ajustes") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSettingsDialog = false }) { Text("Cancelar") }
             }
-            FloatingActionButton(onClick = {
-                viewModel.setFollowing(false)
-                locationState.lastLocation?.let { loc -&gt;
-                    // La animación de cámara es el Reto 1
-                }
-            }) { Icon(Icons.Default.Refresh, contentDescription = "Centrar") }
-        }
+        )
     }
+
+    val mapState = rememberMapState()
+    MaplibreMap(state = mapState, modifier = Modifier.fillMaxSize())
 }</pre>
-            <div class="note"><b>Dos cosas que se ven al juntarlo todo:</b> (1) los <code>import</code> de
-                MapLibre <b>no</b> son los de Google: <code>org.maplibre.compose.map</code>,
-                <code>org.maplibre.compose.location</code>, <code>org.maplibre.compose.camera</code>; (2)
-                dentro de <code>rememberMapState { }</code> se declara el indicador, y por eso
-                <code>locationState</code> tiene que existir <b>antes</b>.</div>
+            </div>
+            <button class="btn" onclick="goV(3)">Ver MapScreen v3 →</button>
+            <p><b>Check:</b> compila; no se ve diferencia visual (el indicador llega en v4), pero
+                <code>uiState.hasLocation</code> pasa a <code>true</code> con la primera ubicación.
+                <code>collectAsStateWithLifecycle</code> respeta el ciclo de vida del composable: es la práctica
+                recomendada por Android.</p>
+            <div class="note"><b>¿Y por qué no se ve nada todavía?</b> Porque <b>el dato ya está, lo que falta
+                es dibujarlo</b>. El <code>ViewModel</code> sabe que hay ubicación
+                (<code>hasLocation = true</code>), pero nadie la pinta en pantalla: el punto azul es una
+                <b>capa del mapa</b>, y las capas se declaran en el bloque 4. <b>Este bloque y el siguiente
+                forman una pareja:</b> aquí consigues el dato, allí lo enseñas.</div>
+            <details class="q">
+                <summary>Pregunta 6 · <code>LocationState</code> frente a <code>FusedLocationProviderClient</code>
+                    manual</summary>
+                <div>
+                    <details class="hint">
+                        <summary>Pista</summary>
+                        <div>Control del intervalo, testabilidad, acoplamiento al ViewModel, ciclo de vida y
+                            portabilidad: ¿qué ganas y qué pierdes?</div>
+                    </details>
+                </div>
+            </details>
+            <details class="q">
+                <summary>Pregunta 7 (criterio g) · Salir de la app y volver</summary>
+                <div>
+                    <p>¿Se conserva <code>cameraFollowing</code>? ¿Y <code>hasLocation</code>?</p>
+                    <details class="hint">
+                        <summary>Pista</summary>
+                        <div>Distingue lo que vive en el ViewModel de lo que vive en la composición
+                            (<code>remember</code>, <code>LocationState</code>). Pruébalo con <b>Rotar</b> y
+                            <b>Background</b> en el laboratorio.</div>
+                    </details>
+                </div>
+            </details>
+        </section>
+
+        <section id="b4">
+            <h2>Bloque 4 · Indicador, cámara y FABs<small>70 min · mapas v4 y v5 · Reto 1</small></h2>
+            <h3><code>MapScreen.kt</code> · v4 <span class="min2">sustituye dos líneas</span> · indicador y seguimiento</h3>
+            <div class="card">
+                <p><b>¿Qué es una «capa»?</b> Un mapa no es una foto: es un <b>montón de capas
+                    apiladas</b>. Abajo del todo está el fondo (el mar, los países); encima, las calles; encima
+                    los edificios; y encima del todo, <b>lo que dibuja tu app</b>. Por eso <b>añadir un punto en
+                    el mapa</b> no es «dibujar un círculo»: es <b>añadir una capa</b> por encima de las
+                    demás.</p>
+                <p><b>¿Y por qué la capa va dentro de <code>rememberMapState { … }</code>?</b> Porque ese bloque
+                    no es un bloque cualquiera: <b>dentro de él se declara qué se dibuja encima del mapa</b>, y
+                    solo desde ahí se puede registrar una capa. Por eso <code>LocationIndicatorLayer</code> va
+                    ahí y no en el cuerpo del composable.</p>
+            </div>
+            <p><b>Operación:</b> localizar <code>val mapState = rememberMapState()</code> y el
+                <code>MaplibreMap(...)</code> que le sigue, y <b>sustituir ambos</b> por el bloque de v4; añade además
+                los tres imports.</p>
+            <ul>
+                <li><code>LocationIndicatorLayer</code> dibuja un punto con círculo de precisión. Es una <b>capa del
+                        estilo</b>, por eso se declara <b>dentro</b> del bloque de <code>rememberMapState</code> y
+                    necesita un <code>id</code>. No dibuja nada hasta que <code>lastLocation</code> deja de ser
+                    <code>null</code>.</li>
+                <li><code>LocationTrackingEffect</code> ejecuta su bloque cuando cambia la ubicación mientras
+                    <code>enabled = uiState.cameraFollowing</code>; ahí decides cómo mover la cámara.</li>
+                <li><code>trackBearing = false</code> evita que la cámara rote hacia el rumbo del dispositivo.</li>
+            </ul>
+            <button class="btn" onclick="goV(4)">Ver MapScreen v4 →</button>
+            <p><b>Check:</b> fija una ubicación en el emulador (<b>Extended Controls → Location → Set Location</b>).
+                Debe aparecer un punto azul con círculo de precisión y la cámara debe centrarse en él.</p>
+            <p style="font-size:14px;color:var(--mut)"><b>¿No funciona?</b> → <a href="#err">chuleta de errores</a>, fila «Fijar ubicación en el emulador y verificar el permiso».</p>
+            <div class="note warn"><b>Zoom 16 y mapa vacío:</b> el estilo demo solo dibuja países. Para ver calles, pasa
+                un estilo completo a
+                <code>rememberMapState(baseStyle = BaseStyle.Uri("https://tiles.openfreemap.org/styles/liberty"))</code>
+                (sin API key).</div>
+            <h3><code>MapScreen.kt</code> · v5 <span class="min2">envuelve en un Box</span> · FABs de control</h3>
+            <p><b>Operación:</b> envolver el mapa en un <code>Box</code> y añadir dentro un <code>Column</code> con dos
+                <code>FloatingActionButton</code>, más sus imports (el <code>Column</code> va <i>después</i> del cierre
+                del mapa).</p>
+            <button class="btn" onclick="goV(5)">Ver MapScreen v5 →</button>
+            <p><b>Check:</b> aparecen dos FABs abajo a la derecha. «Seguir» alterna <code>cameraFollowing</code>: al
+                desactivarlo, mover la ubicación en el emulador ya no arrastra la cámara. «Centrar» aún no hace nada
+                visible: es el Reto 1.</p>
+            <p style="font-size:14px;color:var(--mut)"><b>¿No funciona?</b> → <a href="#err">chuleta de errores</a>, fila «La cámara no sigue».</p>
             <h3>🔹 Reto 1 · Centrar bajo demanda sin reactivar el seguimiento</h3>
-            <p><b>Problema:</b> el FAB «Centrar» debe animar la cámara a la ubicación actual <b>sin</b> volver a activar
-                el seguimiento automático. La API de animación de <code>MapState</code> no se ha mostrado: investígala.
-            </p>
+            <p><b>Problema:</b> el FAB «Centrar» debe animar la cámara a la ubicación actual <b>sin</b> reactivar el
+                seguimiento. Se implementa en el <code>onClick</code> del segundo FAB, donde está el comentario
+                <code>// La API de animación de cámara es el Reto 1</code>.</p>
             <details class="hint">
                 <summary>Pistas</summary>
                 <div>
                     <ul>
-                        <li>El paquete <code>org.maplibre.compose.camera</code> contiene <code>CameraPosition</code>,
-                            <code>CameraUpdate</code> y <code>CameraAnimation</code>.</li>
-                        <li>Busca <code>animateCamera</code> y <code>setCameraPosition</code> en <code>MapState</code>.
-                        </li>
-                        <li>Una función <code>suspend</code> necesita una corrutina:
-                            <code>rememberCoroutineScope()</code>.</li>
+                        <li><code>MapState.animateCamera(CameraUpdate(center = …))</code> es una función <b>suspend</b>:
+                            se llama desde una corrutina (<code>rememberCoroutineScope()</code>).</li>
+                        <li><code>CameraUpdate</code> acepta <code>center</code> (<code>Position</code>) y
+                            <code>zoom</code> (<code>Double</code>); las propiedades <code>null</code> se omiten.</li>
+                        <li><code>CameraAnimation.Ease.Standard</code> es la animación por defecto para movimientos
+                            cortos.</li>
+                        <li>Dentro de un <code>LocationTrackingEffect</code> existe un helper
+                            <code>updateCamera(...)</code> en <code>LocationChangeScope</code>, pero aquí estás fuera de
+                            él.</li>
                     </ul>
                 </div>
             </details>
             <details class="sol">
                 <summary>Ver solución</summary>
                 <div>
-                    <pre data-l="k">val scope = rememberCoroutineScope()
+                    <pre data-l="k">val scope = rememberCoroutineScope()   // junto a viewModel y uiState
 
 FloatingActionButton(onClick = {
     viewModel.setFollowing(false)
@@ -1409,20 +1225,20 @@ FloatingActionButton(onClick = {
             mapState.animateCamera(CameraUpdate(center = loc.position, zoom = 16.0))
         }
     }
-}) { Icon(Icons.Default.Refresh, contentDescription = "Centrar") }</pre>
-                    <p><code>CameraUpdate</code> mueve solo las propiedades que rellenes. <code>animateCamera</code> usa
-                        por defecto <code>CameraAnimation.Ease</code>; <code>CameraAnimation.Fly</code> encaja mejor en
-                        saltos largos. Si prefieres un salto instantáneo, <code>mapState.setCameraPosition(...)</code>.
-                        <b>Documenta en el informe qué método has usado y por qué.</b></p>
+}) {
+    Icon(Icons.Default.Refresh, contentDescription = "Centrar")
+}</pre>
+                    <p>Imports: <code>androidx.compose.runtime.rememberCoroutineScope</code> y
+                        <code>kotlinx.coroutines.launch</code>. <b>Documenta en el informe qué método has usado y por
+                            qué.</b></p>
                 </div>
             </details>
         </section>
 
         <section id="lab">
             <h2>🧪 Laboratorio · móvil simulado<small>Permisos + ubicación + cámara + rotación</small></h2>
-            <p>En tu app, <code>cameraFollowing</code> empieza en <code>true</code> (así lo deja el
-                <code>MapViewModel</code>). Prueba el recorrido: primer
-                arranque → denegar → denegar → Ajustes, y luego arrastra el mapa, centra y rota.</p>
+            <p>La app pide el permiso al arrancar, como v2. Deniega dos veces y mira cómo cambia
+                <code>canRequest</code>; luego concede desde «Abrir Ajustes», arrastra el mapa, centra y rota.</p>
             <div class="lab">
                 <div class="phone">
                     <div class="scr"><canvas id="cv" width="276" height="446"></canvas>
@@ -1451,65 +1267,7 @@ FloatingActionButton(onClick = {
         </section>
 
         <section id="b5">
-            <h2>Bloque 5 · Integración, pruebas y ampliación<small>45 min</small></h2>
-            <h3>Paso guiado · El grafo de navegación</h3>
-            <p><b>Fichero:</b> <code>navigation/NavGraph.kt</code> (N). Tu proyecto es nuevo, así que este
-                fichero lo creas tú con su <code>object Routes</code>, el mismo patrón que aprendiste en
-                la actividad 2.2: <code>rememberNavController()</code> + <code>NavHost</code> +
-                <code>composable(ruta) { Pantalla() }</code>.</p>
-            <pre data-l="k">package com.tucentro.rutasdam.navigation
-
-import androidx.compose.runtime.Composable
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-
-// Las rutas como constantes, para no escribir "map" a mano en varios sitios
-object Routes {
-    const val MAP = "map"
-}
-
-@Composable
-fun RutasDAMApp() {
-    val navController = rememberNavController()
-
-    NavHost(
-        navController = navController,
-        startDestination = Routes.MAP
-    ) {
-        composable(Routes.MAP) {
-            MapScreen()
-        }
-    }
-}</pre>
-            <div class="note"><b>Lo único nuevo aquí es la ruta.</b> El <code>NavHost</code> es el mismo que
-                usaste en la 2.2: si vienes de allí, ya lo sabes. Como la app solo tiene una pantalla, el
-                <code>startDestination</code> es directamente <code>Routes.MAP</code>: no hay login que
-                MOSTRAR antes.</div>
-            <h3>Paso guiado · El punto de entrada</h3>
-            <p><b>Fichero:</b> <code>MainActivity.kt</code> (N). Sustituye el contenido que generó la
-                plantilla por este:</p>
-            <pre data-l="k">package com.tucentro.rutasdam
-
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            RutasDAMApp()
-        }
-    }
-}</pre>
-            <div class="note"><b>Comprueba que has borrado lo de la plantilla:</b> si el
-                <code>MainActivity</code> sigue llamando a su propio <code>App()</code> o al
-                <code>Theme.RutasDAM</code> de la plantilla, <b>no verás el mapa</b>: la pantalla que se
-                dibuja es la de la plantilla, no la tuya.</div>
-            <p><b>Criterio b:</b> la pantalla debe ser navegable y usable. Con una sola ruta, «navegable»
-                significa que <b>el mapa se abre al arrancar</b> y que los FABs y el diálogo son operables.
-            </p>
+            <h2>Bloque 5 · Pruebas, ampliación y cierre<small>45 min</small></h2>
             <div class="card">
                 <h3>Pruebas mínimas (criterio g) · marca las que superes</h3>
                 <label class="ck"><input type="checkbox" class="pg"><span><b>P1</b> · Arranque con runtime correcto →
@@ -1524,21 +1282,16 @@ class MainActivity : ComponentActivity() {
                         → el indicador se actualiza</span></label>
                 <label class="ck"><input type="checkbox" class="pg"><span><b>P6</b> · FAB seguir / centrar → el
                         seguimiento se activa y desactiva correctamente</span></label>
-                <label class="ck"><input type="checkbox" class="pg"><span><b>P7</b> · Background → foreground → sin
-                        crash y el tracking se reanuda</span></label>
-                <p id="pgt" style="color:var(--mut)">0 / 7 pruebas · documenta cada una con captura en el informe</p>
-                <p style="font-size:14px">Emulador: <b>Extended controls → Location → Set location</b>. Con
-                    <code>location-runtime-gms</code>, usa una imagen con Google APIs / Play Store.</p>
+                <p id="pgt" style="color:var(--mut)">0 / 6 pruebas · documenta cada una con captura</p>
             </div>
             <h3>🔹 Reto 2 (ampliación) · Punto fijo en el mapa</h3>
-            <p>MapLibre no tiene <code>Marker</code> nativo. Si quisieras mostrar <b>un punto fijo</b> (la sede del
-                centro) además de la ubicación del usuario, ¿cómo lo harías? Elige una opción y documéntala:</p>
+            <p>MapLibre no tiene <code>Marker</code> nativo. Si quisieras mostrar <b>un punto fijo</b> (la ubicación del
+                centro) además de la del usuario, ¿cómo lo harías? Elige una opción y documéntala:</p>
             <ol>
                 <li><b><code>GeoJsonSource</code> + capa:</b> una fuente con un <code>Point</code> y una
                     <code>SymbolLayer</code> (con icono) o <code>CircleLayer</code>.</li>
-                <li><b>Composable superpuesto:</b> convertir coordenadas a pantalla
-                    (<code>screenLocationFromPosition</code>) y dibujar un <code>Icon</code> con <code>offset</code>.
-                </li>
+                <li><b>Composable superpuesto:</b> calcular la posición de pantalla desde las coordenadas y dibujar un
+                    <code>Icon</code> con <code>offset</code>.</li>
                 <li><b><code>BaseStyle.Json</code>:</b> incluir el punto en el JSON del estilo.</li>
             </ol>
             <details class="sol">
@@ -1547,116 +1300,78 @@ class MainActivity : ComponentActivity() {
                     <pre data-l="k">val mapState = rememberMapState {
     LocationIndicatorLayer(id = "user", locationState = locationState)
 
-    val sede = rememberGeoJsonSource(
+    val centro = rememberGeoJsonSource(
         GeoJsonData.JsonString("""{"type":"Point","coordinates":[-5.66,43.54]}""")
     )
-    CircleLayer(
-        id = "sede",
-        source = sede,
-        color = const(Color.Red),
-        radius = const(8.dp)
-    )
+    CircleLayer(id = "centro", source = centro, color = const(Color.Red), radius = const(8.dp))
 }</pre>
-                    <p>Verifica en la referencia de <code>org.maplibre.compose.sources</code> las variantes exactas de
-                        <code>GeoJsonData</code> en tu versión. <b>Entregable:</b> implementación, captura y
-                        justificación frente a las otras dos opciones.</p>
+                    <p>Comprueba en la referencia de <code>org.maplibre.compose.sources</code> las variantes de
+                        <code>GeoJsonData</code> de tu versión. <b>Entregable:</b> implementación, captura y por qué la
+                        elegiste frente a las otras dos.</p>
                 </div>
             </details>
-            <h3>Ampliaciones adicionales</h3>
+            <h3>Ampliaciones opcionales</h3>
             <ol>
-                <li><b>Actualizaciones personalizadas:</b> configura un <code>LocationRequest</code> con intervalo
-                    propio. <i>Android 14+:</i> crear un foreground service de tipo <code>location</code> desde
-                    background lanza <code>SecurityException</code> si la app no está visible.</li>
-                <li><b>Ubicación de sesión única (Android 16+):</b> investiga el botón de ubicación de un solo uso y
-                    cuándo lo exige Google Play.</li>
+                <li><b><code>LocationRequest</code>:</b> configura menor frecuencia o precisión para ahorrar batería.
+                    <i>Android 14+:</i> crear un foreground service de tipo <code>location</code> desde background lanza
+                    <code>SecurityException</code> si la app no está visible.</li>
                 <li><b>Geocodificación inversa</b> con el <code>Geocoder</code> de Android (no requiere MapLibre).</li>
             </ol>
             <h3>Entrega y rúbrica</h3>
-            <div class="card">
-                <h3 style="margin-top:0">Los cuatro criterios que se comprueban</h3>
-                <p>Cada criterio se comprueba con una <b>evidencia concreta</b> de tu entrega. Si un
-                    criterio no tiene evidencia, no se puede decir que esté superado:</p>
-                <table>
-                    <tr>
-                        <th style="width:16%">Criterio</th>
-                        <th style="width:44%">Qué demuestra</th>
-                        <th>Evidencia que entregas</th>
-                    </tr>
-                    <tr>
-                        <td><b>b)</b> <i>(mínimo)</i></td>
-                        <td>La pantalla es navegable y usable: hay mapa, hay controles y hay diálogo.</td>
-                        <td><b>P1</b> (mapa visible) y <b>P6</b> (FABs). La ruta <code>"map"</code> del
-                            <code>NavHost</code>.</td>
-                    </tr>
-                    <tr>
-                        <td><b>g)</b> <i>(mínimo)</i></td>
-                        <td>El estado de la pantalla sobrevive a la rotación porque vive en un
-                            <code>ViewModel</code>.</td>
-                        <td><b>P4</b> (rotación) y <b>P7</b> (background → foreground). El
-                            <code>MapViewModel.kt</code> con su <code>StateFlow</code>.</td>
-                    </tr>
-                    <tr>
-                        <td><b>i)</b></td>
-                        <td>Sabes explicar <b>por qué</b> has hecho cada cosa, no solo qué has hecho.</td>
-                        <td>El informe: las 5 preguntas, el diagrama de capas y la justificación de la API
-                            del Reto 1.</td>
-                    </tr>
-                    <tr>
-                        <td><b>j)</b> <i>(mínimo)</i></td>
-                        <td>Pides el permiso de ubicación <b>en runtime</b> y gestionas los cuatro
-                            estados, incluido el denegado permanente.</td>
-                        <td><b>P2</b> (concedido) y <b>P3</b> (denegado → diálogo «Abrir Ajustes»). El
-                            <code>LocationPermissionHandler</code> con sus dos <code>AlertDialog</code>.</td>
-                    </tr>
-                </table>
-            </div>
             <div class="tw">
                 <table>
                     <tr>
                         <th>Ítem</th>
                         <th>Peso</th>
                         <th>Mínimo</th>
+                        <th>Se respalda con</th>
                     </tr>
                     <tr>
                         <td>Permisos runtime + AlertDialog (j, b)</td>
                         <td>30 %</td>
                         <td><b>Sí</b></td>
+                        <td><b>P3</b> · preguntas <b>4</b> y <b>5</b></td>
                     </tr>
                     <tr>
                         <td>Mapa visible con runtime correcto</td>
                         <td>15 %</td>
                         <td><b>Sí (b)</b></td>
+                        <td><b>P1</b></td>
                     </tr>
                     <tr>
                         <td><code>LocationState</code> + <code>LocationIndicatorLayer</code></td>
                         <td>20 %</td>
                         <td>No</td>
+                        <td><b>P2</b> y <b>P5</b> · preguntas <b>3</b> y <b>6</b></td>
                     </tr>
                     <tr>
                         <td>Reto 1 (centrar bajo demanda)</td>
                         <td>10 %</td>
                         <td>No</td>
+                        <td>Solución razonada del Reto 1</td>
                     </tr>
                     <tr>
-                        <td>Pruebas P1–P7 documentadas (g)</td>
+                        <td>Pruebas P1–P6 documentadas (g)</td>
                         <td>15 %</td>
                         <td>No</td>
+                        <td><b>P4</b> y <b>P6</b> · pregunta <b>7</b></td>
                     </tr>
                     <tr>
                         <td>Informe con justificaciones (i)</td>
                         <td>10 %</td>
                         <td>No</td>
+                        <td>Preguntas <b>1</b> y <b>2</b> · diagrama de capas</td>
                     </tr>
                 </table>
             </div>
-            <div class="note"><b>Informe adecuado (i):</b> respuestas a las 5 preguntas · diagrama de capas (Compose →
-                LocationState/MapState → MapLibre Native) · capturas P1–P7 · solución del Reto 1 con justificación de la
+            <div class="note"><b>Informe adecuado (i):</b> respuestas a las 7 preguntas · diagrama de capas (Compose →
+                LocationState/MapState → MapLibre Native) · capturas P1–P6 · solución del Reto 1 con justificación de la
                 API usada · y, si lo haces, el Reto 2 con comparación de opciones.</div>
         </section>
 
         <section id="err">
             <h2>Chuleta de errores<small>Filtra por síntoma</small></h2>
-            <input id="flt" placeholder="🔎 Escribe: blanco, crash, cámara…"
+            <input id="flt" placeholder="🔎 Escribe: blanco, gradle, cámara…"
                 style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter;margin-bottom:10px">
             <div class="tw">
                 <table id="et">
@@ -1667,14 +1382,14 @@ class MainActivity : ComponentActivity() {
                     </tr>
                     <tr>
                         <td>Mapa en blanco</td>
-                        <td>Falta <code>INTERNET</code>, falta el runtime o versiones desalineadas</td>
+                        <td>Falta <code>INTERNET</code>, falta el runtime o la versión está desalineada</td>
                         <td>Declarar el permiso y añadir <code>maplibre-compose-runtime-opengl-android</code> con la
                             <b>misma</b> versión</td>
                     </tr>
                     <tr>
-                        <td>Zoom 16 y no se ve nada</td>
-                        <td>Estilo de demostración (solo países)</td>
-                        <td>Usar un estilo completo, como el de OpenFreeMap</td>
+                        <td>Gradle no reconoce <code>libs.*</code></td>
+                        <td>Catálogo mal ubicado</td>
+                        <td>El archivo debe estar en <code>gradle/libs.versions.toml</code></td>
                     </tr>
                     <tr>
                         <td><code>LocationIndicatorLayer</code> no dibuja</td>
@@ -1683,9 +1398,9 @@ class MainActivity : ComponentActivity() {
                     </tr>
                     <tr>
                         <td><code>requestPermission()</code> no muestra diálogo</td>
-                        <td><code>canRequest == false</code> o llamada fuera de la UI</td>
-                        <td>Mostrar tu AlertDialog de Ajustes; invocar desde <code>LaunchedEffect</code> o
-                            <code>onClick</code></td>
+                        <td>Llamado desde contexto no-UI, o <code>canRequest == false</code></td>
+                        <td>Invocar desde <code>LaunchedEffect</code> o <code>onClick</code>; si es permanente,
+                            AlertDialog a Ajustes</td>
                     </tr>
                     <tr>
                         <td>La cámara no sigue</td>
@@ -1693,25 +1408,18 @@ class MainActivity : ComponentActivity() {
                         <td>Pulsar el FAB «Seguir»</td>
                     </tr>
                     <tr>
+                        <td>Zoom 16 y no se ve nada</td>
+                        <td>Estilo demo (solo países)</td>
+                        <td>Usar un estilo completo, como el de OpenFreeMap</td>
+                    </tr>
+                    <tr>
                         <td>El mapa aparece en el océano</td>
                         <td>Latitud y longitud intercambiadas</td>
                         <td><code>Position(longitude = …, latitude = …)</code>: longitud primero</td>
                     </tr>
-                    <tr>
-                        <td><code>SecurityException</code> con foreground service de location</td>
-                        <td>App en background en Android 14+</td>
-                        <td>Iniciar el servicio con la actividad visible</td>
-                    </tr>
-                    <tr>
-                        <td>Error de API tras actualizar</td>
-                        <td>La API evoluciona entre versiones</td>
-                        <td>No cambiar <code>maplibreVersion</code> durante el curso</td>
-                    </tr>
                 </table>
             </div>
         </section>
-
-
 
 <!-- red-guias -->
 <nav class="red-guias" aria-labelledby="red-guias-t">
@@ -1728,14 +1436,138 @@ class MainActivity : ComponentActivity() {
 </nav>
 <!-- /red-guias -->
     </main>
+    <script type="text/plain" id="src">1||package com.tucentro.geodam.ui.map
+1||
+5||import androidx.compose.foundation.layout.Arrangement
+5||import androidx.compose.foundation.layout.Box
+5||import androidx.compose.foundation.layout.Column
+1||import androidx.compose.foundation.layout.fillMaxSize
+5||import androidx.compose.foundation.layout.padding
+5||import androidx.compose.material.icons.Icons
+5||import androidx.compose.material.icons.filled.Place
+5||import androidx.compose.material.icons.filled.Refresh
+2||import androidx.compose.material3.AlertDialog
+5||import androidx.compose.material3.FloatingActionButton
+5||import androidx.compose.material3.Icon
+2||import androidx.compose.material3.Text
+2||import androidx.compose.material3.TextButton
+1||import androidx.compose.runtime.Composable
+2||import androidx.compose.runtime.LaunchedEffect
+2||import androidx.compose.runtime.getValue
+2||import androidx.compose.runtime.mutableStateOf
+2||import androidx.compose.runtime.remember
+2||import androidx.compose.runtime.setValue
+5||import androidx.compose.ui.Alignment
+1||import androidx.compose.ui.Modifier
+2||import androidx.compose.ui.platform.LocalContext
+5||import androidx.compose.ui.unit.dp
+3||import androidx.lifecycle.compose.collectAsStateWithLifecycle
+3||import androidx.lifecycle.viewmodel.compose.viewModel
+4||import org.maplibre.compose.camera.CameraUpdate
+4||import org.maplibre.compose.layers.LocationIndicatorLayer
+2||import org.maplibre.compose.location.LocationPermission
+4||import org.maplibre.compose.location.LocationTrackingEffect
+2||import org.maplibre.compose.location.rememberDefaultLocationProvider
+2||import org.maplibre.compose.location.rememberLocationState
+2||import android.content.Intent
+2||import android.provider.Settings
+2||import android.net.Uri
+1||import org.maplibre.compose.map.MaplibreMap
+1||import org.maplibre.compose.map.rememberMapState
+1||
+1||@Composable
+1||fun MapScreen() {
+3||    val viewModel: MapViewModel = viewModel()
+3||    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+2||    val context = LocalContext.current
+2||    val locationState = rememberLocationState(provider = rememberDefaultLocationProvider())
+2||    var showSettingsDialog by remember { mutableStateOf(false) }
+2||
+2||    // Se relanza cada vez que cambia el estado del permiso
+2||    LaunchedEffect(locationState.permission) {
+2||        when (val perm = locationState.permission) {
+2||            is LocationPermission.Granted -> showSettingsDialog = false
+2||            is LocationPermission.NotGranted ->
+2||                if (perm.canRequest == false) showSettingsDialog = true
+2||                else locationState.requestPermission()
+2||            else -> {
+2||                // Estado Unknown / NotDetermined: aún no se ha determinado.
+2||                // No forzamos el diálogo de ajustes; se puede intentar solicitar.
+2||                locationState.requestPermission()
+2||            }
+2||        }
+2||    }
+3||
+3||    LaunchedEffect(locationState.lastLocation) {
+3||        if (locationState.lastLocation != null) viewModel.onLocationAvailable()
+3||    }
+2||
+2||    // Recuperación: permiso denegado de forma permanente
+2||    if (showSettingsDialog) {
+2||        AlertDialog(
+2||            onDismissRequest = { showSettingsDialog = false },
+2||            title = { Text("Ubicación necesaria") },
+2||            text = { Text("Activa el permiso de ubicación en Ajustes para ver tu posición en el mapa.") },
+2||            confirmButton = {
+2||                TextButton(onClick = {
+2||                    showSettingsDialog = false
+2||                    context.startActivity(Intent(
+2||                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+2||                        Uri.fromParts("package", context.packageName, null)
+2||                    ))
+2||                }) { Text("Abrir Ajustes") }
+2||            },
+2||            dismissButton = {
+2||                TextButton(onClick = { showSettingsDialog = false }) { Text("Cancelar") }
+2||            }
+2||        )
+2||    }
+2||
+1|4|    val mapState = rememberMapState()
+1|4|    MaplibreMap(state = mapState, modifier = Modifier.fillMaxSize())
+4||    val mapState = rememberMapState {
+4||        LocationIndicatorLayer(id = "user", locationState = locationState)
+4||    }
+4||
+4||    LocationTrackingEffect(
+4||        locationState = locationState,
+4||        enabled = uiState.cameraFollowing,
+4||        trackBearing = false
+4||    ) {
+4||        mapState.animateCamera(CameraUpdate(center = currentLocation.position, zoom = 16.0))
+4||    }
+4||
+4|5|    MaplibreMap(state = mapState, modifier = Modifier.fillMaxSize())
+5||    Box(Modifier.fillMaxSize()) {
+5||        MaplibreMap(state = mapState, modifier = Modifier.fillMaxSize())
+5||
+5||        Column(
+5||            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+5||            verticalArrangement = Arrangement.spacedBy(8.dp)
+5||        ) {
+5||            FloatingActionButton(onClick = { viewModel.toggleFollowing() }) {
+5||                Icon(Icons.Default.Place, contentDescription = "Seguir")
+5||            }
+5||            FloatingActionButton(onClick = {
+5||                viewModel.setFollowing(false)
+5||                locationState.lastLocation?.let { loc ->
+5||                    // La API de animación de cámara es el Reto 1
+5||                }
+5||            }) {
+5||                Icon(Icons.Default.Refresh, contentDescription = "Centrar")
+5||            }
+5||        }
+5||    }
+1||}</script>
 
-    <footer>PMDM · 2º DAM · Act. 4.2 — MapLibre Compose 0.20.0</footer>
+
+    <footer>PMDM · 2º DAM · Act. 4.2 — GeoDAM · MapLibre Compose 0.20.0</footer>
 
     <script>
         const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
         // resaltado + copiar
         $$('pre').forEach(p => {
-            let t = p.textContent; if (p.dataset.l === 'k') { let h = t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); h = h.replace(/(\/\/.*$)|("[^"\n]*")|\b(val|var|fun|class|data|is|if|else|when|return|import|object|override|private|true|false|null|by)\b|\b([A-Z]\w+)\b/gm, (m, c, s, k, n) => c ? `<span class=c>${c}</span>` : s ? `<span class=s>${s}</span>` : k ? `<span class=k>${k}</span>` : `<span class=n>${n}</span>`); p.innerHTML = h }
+            if (p.dataset.l === 'none') return; let t = p.textContent; if (p.dataset.l === 'k') { let h = t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); h = h.replace(/(\/\/.*$)|("[^"\n]*")|\b(val|var|fun|class|data|is|if|else|when|return|import|object|override|private|true|false|null|by)\b|\b([A-Z]\w+)\b/gm, (m, c, s, k, n) => c ? `<span class=c>${c}</span>` : s ? `<span class=s>${s}</span>` : k ? `<span class=k>${k}</span>` : `<span class=n>${n}</span>`); p.innerHTML = h }
             const b = document.createElement('button'); b.className = 'cp'; b.textContent = 'Copiar'; b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(t); b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = 'Copiar', 1200) }; p.appendChild(b)
         });
         // progreso de lectura
@@ -1744,11 +1576,23 @@ class MainActivity : ComponentActivity() {
         const L = [['Tu código Compose', 'MapScreen, ViewModel y diálogos. Decides cuándo pedir permisos, qué enseñar y cuándo seguir al usuario.'], ['LocationState + MapState', 'Estado de Compose: permiso, última ubicación, cámara. Se recomponen solos cuando cambian.'], ['MapLibre Native', 'Motor que descarga teselas y dibuja con OpenGL o Vulkan: de ahí el runtime obligatorio.'], ['Proveedor de ubicación', 'Fused location (Play Services) si añadiste <code>location-runtime-gms</code>; si no, <code>LocationManager</code> de Android.']];
         L.forEach((l, i) => { const b = document.createElement('button'); b.textContent = (i + 1) + '. ' + l[0]; b.onclick = () => { $$('#layers button').forEach(x => x.classList.remove('on')); b.classList.add('on'); $('#layerInfo').innerHTML = '<h3>' + l[0] + '</h3><p>' + l[1] + '</p>' }; $('#layers').appendChild(b); if (!i) b.click() });
 
-        // árbol de ficheros: desplegar la descripción y filtrar por fase
-        function toggleTree(el) { const d = el.parentElement.querySelector(':scope > .fdesc'); d.style.display = d.style.display === 'block' ? 'none' : 'block'; }
-        function filterTree(st, btn) { btn.parentElement.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.tree li').forEach(li => { const s = li.dataset.st; li.classList.toggle('dim', st !== 'all' && s !== st && s !== 'x'); }); }
+        const T = [['gradle/libs.versions.toml', 'N', 'gradle/', 'Catálogo de versiones (una sola versión «maplibre»)', 'Crear fichero completo · B1', 'Las tres coordenadas comparten <code>version.ref</code>: subir de versión es cambiar una línea.'], ['build.gradle.kts', 'N', 'app/', 'Dependencias vía <code>libs.*</code>', 'Sustituir el bloque <code>dependencies { … }</code> · B1', 'Sin cadenas <code>group:artifact:version</code>.'], ['AndroidManifest.xml', 'N', 'app/src/main/', 'Permisos INTERNET y de ubicación', 'Añadir líneas antes de <code>&lt;application&gt;</code> · B1', 'Tres <code>uses-permission</code> dentro de <code>&lt;manifest&gt;</code>.'], ['MainActivity.kt', 'N', '…/geodam/', '<code>setContent { MapScreen() }</code>', 'Sustituir fichero completo · B1', 'Sin NavHost: la app tiene una sola pantalla.'], ['MapScreen.kt', 'N', '…/geodam/ui/map/', 'Única pantalla, en 5 versiones', 'v1 crear · v2 sustituir · v3 añadir imports y bloques · v4 sustituir mapa · v5 envolver en Box', 'Usa el stepper de la sección 2.'], ['MapViewModel.kt', 'N', '…/geodam/ui/map/', 'Estado de UI y cámara', 'Crear fichero completo · B3', '<code>MapUiState</code>, <code>toggleFollowing</code>, <code>setFollowing</code>.']];
+        T.forEach((t, i) => { const b = document.createElement('button'); b.innerHTML = (t[1] !== '—' ? '<span style="color:' + (t[1] === 'N' ? '#e4572e' : '#1d5b94') + '">(' + t[1] + ')</span> ' : '') + t[0]; b.onclick = () => { [...$('#tree').children].forEach(x => x.classList.remove('on')); b.classList.add('on'); $('#treeInfo').innerHTML = '<h3>' + t[0] + '</h3><p><code>' + t[2] + '</code></p><p><b>Qué contiene:</b> ' + t[3] + '<br><b>Sección:</b> ' + t[4] + '</p><p>' + t[5] + '</p>' }; $('#tree').appendChild(b); if (!i) b.click() });
+
+        const SRC = document.getElementById('src').textContent.split('\n').map(l => { const a = l.split('|'); return { f: +a[0], t: a[1] ? +a[1] : 99, x: a.slice(2).join('|') } });
+        const V = [['v1 · Mapa visible', 'B1', 'Crear fichero completo', 'Mapa a pantalla completa con el estilo demo.', 'Permisos, ubicación, indicador y cámara.'], ['v2 · Permiso + AlertDialog', 'B2', 'Sustituir fichero completo', 'Pide permiso al arrancar y gestiona la denegación permanente (criterios j y b).', 'La ubicación aún no se lee.'], ['v3 · ViewModel + lastLocation', 'B3', 'Añadir 2 imports y 2 bloques a v2', '<code>uiState.hasLocation</code> pasa a true con la primera ubicación (criterio g).', 'Todavía no se ve el punto.'], ['v4 · Indicador + seguimiento', 'B4', 'Sustituir <code>mapState</code> y el mapa; añadir 3 imports', 'Punto azul con círculo de precisión y cámara que te sigue.', 'Controles en pantalla.'], ['v5 · FABs', 'B4', 'Envolver en <code>Box</code> y añadir <code>Column</code> con FABs', '«Seguir» alterna <code>cameraFollowing</code>.', '«Centrar» no hace nada visible hasta el Reto 1.']];
+        function hl(t) { let s = t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); return s.replace(/(\/\/.*$)|("[^"\n]*")|\b(val|var|fun|class|is|if|else|when|return|import|package|by|true|false|null)\b|\b([A-Z]\w+)\b/gm, (m, c, q, k, n) => c ? `<span class=c>${c}</span>` : q ? `<span class=s>${q}</span>` : k ? `<span class=k>${k}</span>` : `<span class=n>${n}</span>`) }
+        let cur = 1;
+        function goV(n, scroll = true) {
+            cur = n; $$('.vb').forEach((b, i) => b.classList.toggle('on', i === n - 1)); const v = V[n - 1];
+            $('#vinfo').innerHTML = `<h3>MapScreen.kt · ${v[0]}</h3><p><b>Bloque:</b> ${v[1]} · <b>Operación:</b> ${v[2]}</p><p>✅ <b>Ya funciona:</b> ${v[3]}<br>⏳ <b>Aún no:</b> ${v[4]}</p>`;
+            const p = $('#vcode'); p.innerHTML = SRC.filter(l => l.f <= n && l.t >= n).map(l => { const c = l.f === n ? 'add' : l.t === n ? 'del' : ''; return `<span class="dl ${c}">${hl(l.x) || ' '}</span>` }).join('');
+            const full = SRC.filter(l => l.f <= n && l.t > n).map(l => l.x).join('\n'); const b = document.createElement('button'); b.className = 'cp'; b.textContent = 'Copiar'; b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(full); b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = 'Copiar', 1200) }; p.appendChild(b);
+            if (scroll) document.getElementById('evo').scrollIntoView()
+        }
+        V.forEach((v, i) => { const b = document.createElement('button'); b.className = 'vb'; b.textContent = v[0].split(' ·')[0]; b.onclick = () => goV(i + 1, false); $('#vbar').appendChild(b) }); goV(1, false);
         // pruebas
-        const pg = $$('.pg'); pg.forEach(c => c.onchange = () => $('#pgt').textContent = pg.filter(x => x.checked).length + ' / 7 pruebas · documenta cada una con captura');
+        const pg = $$('.pg'); pg.forEach(c => c.onchange = () => $('#pgt').textContent = pg.filter(x => x.checked).length + ' / 6 pruebas · documenta cada una con captura');
         // filtro de errores
         $('#flt').oninput = e => $$('#et tr').slice(1).forEach(r => r.style.display = r.textContent.toLowerCase().includes(e.target.value.toLowerCase()) ? '' : 'none');
         // ===== laboratorio =====
@@ -1775,7 +1619,7 @@ class MainActivity : ComponentActivity() {
             if (p === 'perma') { dlg('Ubicación necesaria', 'Activa el permiso de ubicación en Ajustes para ver tu posición en el mapa.', [['Cancelar', null, 1], ['Abrir Ajustes', () => { log('openApplicationSettings() · el usuario concede y vuelve (onStart)'); S.perm = 'ok'; grant() }]]); log('canRequest == false → AlertDialog hacia Ajustes'); return false }
             log('requestPermission()'); sys(); return false
         }
-        function sys() { dlg('📍 ¿Permitir que la app acceda a la ubicación del dispositivo?', 'Diálogo del sistema (no es tuyo).', [['No permitir', () => { S.asked++; S.perm = S.asked >= 2 ? 'perma' : 'den1'; log('Denegado → ' + (S.perm === 'perma' ? 'canRequest = false' : 'shouldShowRationale = true')); draw() }, 1], ['Mientras la app está en uso', () => { S.perm = 'ok'; grant() }]]) }
+        function sys() { dlg('📍 ¿Permitir que la app acceda a la ubicación del dispositivo?', 'Diálogo del sistema (no es tuyo).', [['No permitir', () => { S.asked++; if (S.asked >= 2) { S.perm = 'perma'; log('Denegado dos veces → canRequest = false → LaunchedEffect abre el AlertDialog'); draw(); ask() } else { log('Denegado → cambia permission → LaunchedEffect vuelve a pedir'); draw(); sys() } }, 1], ['Mientras la app está en uso', () => { S.perm = 'ok'; grant() }]]) }
         function grant() { S.granted = true; log('Granted → LocationIndicatorLayer ya puede dibujar'); setTimeout(() => { S.fp = true; log('primera medición: lastLocation != null'); if (S.follow) { log('LocationTrackingEffect → animateCamera'); anim(S.loc.x, S.loc.y); S.cam.z = 1.4 } draw() }, 500); draw() }
         $('#fFollow').onclick = () => { if (ask()) { S.follow = !S.follow; log('viewModel.toggleFollowing() → ' + S.follow); if (S.follow) S.cam = { ...S.cam, x: S.loc.x, y: S.loc.y, z: 1.4 } } draw() };
         $('#fCenter').onclick = () => { if (ask() && S.fp) { S.follow = false; log('viewModel.setFollowing(false)'); log('animateCamera(center = lastLocation)'); anim(S.loc.x, S.loc.y) } draw() };
@@ -1787,8 +1631,8 @@ class MainActivity : ComponentActivity() {
         $('#bMove').onclick = () => { S.loc.x += (Math.random() - .3) * 90; S.loc.y += (Math.random() - .5) * 70; log('emulador: nueva ubicación'); if (S.granted && S.fp && S.follow) { log('LocationTrackingEffect → animateCamera'); anim(S.loc.x, S.loc.y) } draw() };
         $('#bRot').onclick = () => { log('⟳ rotación: la Activity se recrea'); if (!$('#vm').checked) { S.follow = true; log('remember recrea el estado inicial → cameraFollowing = true (se pierde lo que cambió el usuario) ✗') } else log('ViewModel conserva cameraFollowing = ' + S.follow + ' ✓'); draw() };
         $('#bBg').onclick = () => { log('onStop: LocationState deja de recoger ubicación'); setTimeout(() => { log('onStart: tracking se reanuda' + (S.follow ? ' y la cámara vuelve a seguirte' : '')); draw() }, 700) };
-        $('#bReset').onclick = () => { fresh(); $('#log').innerHTML = ''; log('app recién instalada'); draw() };
-        log('app recién instalada'); draw();
+        $('#bReset').onclick = () => { fresh(); $('#log').innerHTML = ''; log('app recién instalada'); draw(); ask() };
+        log('app recién instalada'); draw(); ask();
     </script>
 </body>
 
