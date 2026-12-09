@@ -1,0 +1,2528 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MultimediaApp: audio, vídeo, dibujo y filtros en Compose</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --paper: #eceef5;
+      --panel: #fff;
+      --ink: #1b1d2a;
+      --mute: #5d6178;
+      --line: #d9dce8;
+      --mag: #d4256f;
+      --blue: #1769d1;
+      --sun: #e8a800;
+      --green: #168a4a;
+      --code: #181a26;
+      --rail: 268px;
+      --fh: 'Familjen Grotesk', 'Segoe UI', system-ui, sans-serif;
+      --fb: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      --fm: 'DM Mono', 'Cascadia Code', Consolas, monospace
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 70px
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      background-image: radial-gradient(#cfd3e3 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font: 16px/1.6 var(--fb)
+    }
+
+    a {
+      color: var(--blue)
+    }
+
+    code {
+      font-family: var(--fm);
+      font-size: .86em;
+      background: #e4e7f3;
+      padding: .1em .38em;
+      border-radius: 5px
+    }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 54px;
+      padding: 0 18px;
+      background: #fff;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .top b {
+      font: 700 1.05rem var(--fh)
+    }
+
+    .top .bar {
+      flex: 1;
+      height: 8px;
+      border-radius: 8px;
+      background: #e4e7f3;
+      overflow: hidden
+    }
+
+    .top .bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--mag), var(--blue), var(--sun));
+      transition: width .4s
+    }
+
+    .top .pct {
+      font: 500 .85rem var(--fm);
+      min-width: 3.2em;
+      text-align: right
+    }
+
+    .menu {
+      display: none;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 1rem
+    }
+
+    .rail {
+      position: fixed;
+      top: 54px;
+      left: 0;
+      bottom: 0;
+      width: var(--rail);
+      overflow: auto;
+      padding: 16px 12px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      z-index: 20
+    }
+
+    .rail a {
+      display: grid;
+      grid-template-columns: 1fr 14px;
+      gap: 2px 10px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: .92rem;
+      line-height: 1.25
+    }
+
+    .rail a:hover {
+      background: #f1f2f9
+    }
+
+    .rail a.on {
+      background: #fbe6ef;
+      box-shadow: inset 3px 0 var(--mag)
+    }
+
+    .rail a small {
+      grid-column: 1;
+      color: var(--mute);
+      font-size: .76rem
+    }
+
+    .rail a .vu {
+      grid-row: 1/3;
+      grid-column: 2;
+      width: 8px;
+      height: 30px;
+      border-radius: 4px;
+      background: #e4e7f3;
+      position: relative;
+      overflow: hidden;
+      justify-self: end
+    }
+
+    .rail a .vu i {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0;
+      background: linear-gradient(0deg, var(--green), var(--sun) 80%, var(--mag));
+      transition: height .4s
+    }
+
+    main {
+      margin-left: var(--rail);
+      padding: 28px 36px 90px;
+      max-width: calc(var(--rail) + 1000px)
+    }
+
+    .hero {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 34px 36px;
+      margin-bottom: 34px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .hero h1 {
+      font: 700 clamp(2rem, 4.4vw, 3.3rem)/1.05 var(--fh);
+      margin: 0 0 10px;
+      letter-spacing: -.02em;
+      max-width: 19ch
+    }
+
+    .hero p {
+      max-width: 60ch;
+      color: var(--mute);
+      margin: 0 0 18px
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .chip {
+      font-size: .8rem;
+      padding: 3px 11px;
+      border-radius: 99px;
+      background: #eef0f9;
+      border: 1px solid var(--line);
+      font-weight: 600
+    }
+
+    .eq {
+      position: absolute;
+      right: 30px;
+      top: 26px;
+      display: flex;
+      gap: 5px;
+      align-items: flex-end;
+      height: 90px
+    }
+
+    .eq i {
+      width: 9px;
+      border-radius: 5px;
+      background: var(--mag);
+      animation: eq 1.6s ease-in-out infinite alternate
+    }
+
+    .eq i:nth-child(2n) {
+      background: var(--blue)
+    }
+
+    .eq i:nth-child(3n) {
+      background: var(--sun)
+    }
+
+    @keyframes eq {
+      from {
+        height: 12px
+      }
+
+      to {
+        height: 88px
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .eq i {
+        animation: none;
+        height: 40px
+      }
+
+      html {
+        scroll-behavior: auto
+      }
+    }
+
+    section.blk {
+      margin: 0 0 46px
+    }
+
+    h2 {
+      font: 700 clamp(1.5rem, 2.6vw, 2rem)/1.15 var(--fh);
+      margin: 0 0 16px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      letter-spacing: -.01em
+    }
+
+    h2 .tag {
+      font: 600 .95rem var(--fm);
+      color: #fff;
+      background: var(--k, var(--ink));
+      border-radius: 10px;
+      padding: 5px 12px
+    }
+
+    h2 .meta {
+      font: 500 .85rem var(--fb);
+      color: var(--mute);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 3px 12px
+    }
+
+    .blk[data-k=audio] {
+      --k: var(--mag)
+    }
+
+    .blk[data-k=canvas] {
+      --k: var(--blue)
+    }
+
+    .blk[data-k=img] {
+      --k: #b07d00
+    }
+
+    h3 {
+      font: 650 1.12rem/1.3 var(--fh);
+      margin: 30px 0 10px;
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      flex-wrap: wrap
+    }
+
+    h3 .n {
+      font: 500 .8rem var(--fm);
+      color: var(--mute)
+    }
+
+    .bd {
+      display: inline-block;
+      font: 600 .78rem var(--fb);
+      padding: 2px 10px;
+      border-radius: 99px;
+      color: #fff;
+      vertical-align: 1px
+    }
+
+    .bd.c {
+      background: var(--green)
+    }
+
+    .bd.m {
+      background: #c78500
+    }
+
+    p {
+      margin: .55em 0;
+      max-width: 80ch
+    }
+
+    ul,
+    ol {
+      max-width: 80ch;
+      padding-left: 1.3em
+    }
+
+    li {
+      margin: .25em 0
+    }
+
+    .code {
+      margin: 12px 0;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--code);
+      box-shadow: 0 1px 0 #0003
+    }
+
+    .code .hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px 6px 14px;
+      background: #232637;
+      color: #a9aec8;
+      font: 500 .78rem var(--fm)
+    }
+
+    .code button {
+      font: 600 .76rem var(--fb);
+      background: #31354d;
+      color: #e8eaf6;
+      border: 0;
+      border-radius: 8px;
+      padding: 4px 11px;
+      cursor: pointer
+    }
+
+    .code button:hover {
+      background: var(--mag)
+    }
+
+    .code pre {
+      margin: 0;
+      padding: 12px 0;
+      overflow: auto;
+      max-height: 560px;
+      color: #e3e6f5;
+      font: .84rem/1.55 var(--fm);
+      tab-size: 4
+    }
+
+    .code .l {
+      display: block;
+      padding: 0 16px;
+      white-space: pre;
+      min-height: 1.55em
+    }
+
+    .code .l.chg {
+      background: #e8a80024;
+      box-shadow: inset 3px 0 var(--sun)
+    }
+
+    .k {
+      color: #ff8ab4
+    }
+
+    .s {
+      color: #9fe3a8
+    }
+
+    .cm {
+      color: #7a809f;
+      font-style: italic
+    }
+
+    .a {
+      color: #f5c26b
+    }
+
+    .t {
+      color: #7cc4ff
+    }
+
+    .f {
+      color: #d7b8ff
+    }
+
+    .nu {
+      color: #f9a870
+    }
+
+    .h {
+      color: #ffd37a;
+      font-weight: 600
+    }
+
+    .tw {
+      overflow-x: auto;
+      margin: 12px 0;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .9rem
+    }
+
+    th,
+    td {
+      padding: 9px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top
+    }
+
+    th {
+      background: #f3f4fb;
+      font-weight: 650;
+      position: sticky;
+      top: 0
+    }
+
+    tr:last-child td {
+      border-bottom: 0
+    }
+
+    tbody tr:hover {
+      background: #faf5f8
+    }
+
+    .pw {
+      display: inline-block;
+      vertical-align: middle;
+      width: 56px;
+      height: 7px;
+      border-radius: 5px;
+      background: #e4e7f3;
+      margin-right: 7px;
+      overflow: hidden
+    }
+
+    .pw i {
+      display: block;
+      height: 100%;
+      background: var(--mag)
+    }
+
+    .lv {
+      font-weight: 650;
+      padding: 1px 9px;
+      border-radius: 99px;
+      font-size: .8rem
+    }
+
+    .lv.f {
+      background: #d8f3e3;
+      color: #0d6b37
+    }
+
+    .lv.mm {
+      background: #fff1c9;
+      color: #8a5f00
+    }
+
+    .lv.a2 {
+      background: #fbd9e7;
+      color: #9c1450
+    }
+
+    .find {
+      width: 100%;
+      max-width: 420px;
+      margin: 6px 0;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      font: inherit;
+      background: #fff
+    }
+
+    .find:focus,
+    button:focus-visible,
+    summary:focus-visible,
+    textarea:focus,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #1769d155;
+      outline-offset: 2px
+    }
+
+    .co {
+      margin: 14px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      max-width: 84ch
+    }
+
+    .co p {
+      margin: .3em 0
+    }
+
+    .co.w {
+      border-left-color: var(--sun);
+      background: #fffaf0
+    }
+
+    .co.e {
+      border-left-color: var(--mag);
+      background: #fff5f9
+    }
+
+    .ver {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin: 14px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #eaf3ff;
+      border: 1px solid #b9d5fb;
+      max-width: 84ch;
+      cursor: pointer
+    }
+
+    .ver input {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      accent-color: var(--green);
+      flex: none
+    }
+
+    .ver.done {
+      background: #e6f6ec;
+      border-color: #a8dcbc
+    }
+
+    .ver b {
+      color: var(--blue)
+    }
+
+    .ver.done b {
+      color: var(--green)
+    }
+
+    details.q {
+      margin: 12px 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      max-width: 84ch
+    }
+
+    details.q summary {
+      cursor: pointer;
+      padding: 11px 16px;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      gap: 10px
+    }
+
+    details.q summary::before {
+      content: '+';
+      font: 700 1rem var(--fm);
+      color: var(--mag);
+      width: 1em
+    }
+
+    details.q[open] summary::before {
+      content: '–'
+    }
+
+    details.q .ans {
+      padding: 2px 18px 14px 36px;
+      color: #2c2f45
+    }
+
+    .amps {
+      display: grid;
+      gap: 12px;
+      margin: 14px 0
+    }
+
+    .amp {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      padding: 14px 16px;
+      max-width: 84ch
+    }
+
+    .amp .ah {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-weight: 650
+    }
+
+    .amp .id {
+      font: 600 .85rem var(--fm);
+      background: var(--ink);
+      color: #fff;
+      border-radius: 8px;
+      padding: 2px 9px
+    }
+
+    .mini {
+      font: 600 .82rem var(--fb);
+      border: 1px solid var(--line);
+      background: #f3f4fb;
+      border-radius: 99px;
+      padding: 5px 14px;
+      cursor: pointer;
+      margin-top: 8px
+    }
+
+    .mini:hover {
+      background: #e8eaf6
+    }
+
+    .hint {
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: #f8f9fd;
+      border-radius: 10px
+    }
+
+    .bar12 {
+      display: flex;
+      height: 46px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 14px 0;
+      border: 1px solid var(--line);
+      background: #fff
+    }
+
+    .bar12 div {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: .76rem;
+      line-height: 1.2;
+      color: #fff;
+      font-weight: 600;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap
+    }
+
+    .lab {
+      margin: 20px 0 32px;
+      border-radius: 20px;
+      background: #fff;
+      border: 2px solid var(--k, var(--ink));
+      overflow: hidden
+    }
+
+    .lab>.lh {
+      padding: 12px 20px;
+      background: var(--k, var(--ink));
+      color: #fff;
+      font: 700 1.05rem var(--fh)
+    }
+
+    .lab>.lh span {
+      font: 400 .86rem var(--fb);
+      opacity: .9;
+      margin-left: 8px
+    }
+
+    .lab .lb {
+      padding: 16px 20px
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 8px 0
+    }
+
+    .btn {
+      font: 600 .85rem var(--fb);
+      border: 1px solid var(--line);
+      background: #f3f4fb;
+      border-radius: 10px;
+      padding: 7px 13px;
+      cursor: pointer
+    }
+
+    .btn:hover {
+      background: #e8eaf6
+    }
+
+    .btn.p {
+      background: var(--k, var(--ink));
+      color: #fff;
+      border-color: transparent
+    }
+
+    .btn.on {
+      background: var(--ink);
+      color: #fff
+    }
+
+    .sm {
+      border-collapse: separate;
+      border-spacing: 3px;
+      width: 100%;
+      font-size: .78rem
+    }
+
+    .sm th {
+      position: static;
+      background: none;
+      border: 0;
+      padding: 3px;
+      font: 600 .74rem var(--fm);
+      text-align: center
+    }
+
+    .sm td {
+      border: 0;
+      padding: 0;
+      text-align: center
+    }
+
+    .sm td.rn {
+      text-align: left;
+      font: 600 .78rem var(--fm);
+      padding: 5px 8px;
+      border-radius: 8px;
+      white-space: nowrap
+    }
+
+    .sm .c {
+      display: block;
+      border-radius: 7px;
+      padding: 5px 0;
+      background: #f1f2f9;
+      color: #b0b4cc;
+      border: 0;
+      width: 100%;
+      font: inherit;
+      cursor: pointer
+    }
+
+    .sm .ok {
+      background: #dcf3e5;
+      color: #0d6b37
+    }
+
+    .sm .no {
+      background: #fbe3ea;
+      color: #a8173f
+    }
+
+    .sm tr.cur .rn {
+      background: var(--mag);
+      color: #fff
+    }
+
+    .sm tr.cur .c {
+      outline: 2px solid var(--mag);
+      outline-offset: -2px
+    }
+
+    .state {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 6px 0 12px
+    }
+
+    .state .big {
+      font: 700 1.5rem var(--fh);
+      padding: 6px 18px;
+      border-radius: 12px;
+      background: var(--mag);
+      color: #fff
+    }
+
+    .state .app {
+      font: 500 .9rem var(--fm)
+    }
+
+    .log {
+      height: 150px;
+      overflow: auto;
+      background: var(--code);
+      color: #cfd3ea;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font: .78rem/1.5 var(--fm)
+    }
+
+    .log .e {
+      color: #ff8ab4
+    }
+
+    .log .g {
+      color: #9fe3a8
+    }
+
+    .log .y {
+      color: #f5c26b
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px
+    }
+
+    canvas {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      touch-action: none
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 1px var(--line);
+      cursor: pointer
+    }
+
+    .swatch.on {
+      box-shadow: 0 0 0 3px var(--ink)
+    }
+
+    .mx {
+      display: grid;
+      grid-template-columns: repeat(5, 64px);
+      gap: 4px
+    }
+
+    .mx input {
+      width: 64px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font: .8rem var(--fm)
+    }
+
+    .fm {
+      display: grid;
+      grid-template-columns: 70px 1fr 74px;
+      gap: 8px;
+      align-items: center;
+      font: .82rem var(--fm);
+      margin: 5px 0
+    }
+
+    .fm i {
+      display: block;
+      height: 14px;
+      border-radius: 7px;
+      background: var(--k);
+      min-width: 2px;
+      transition: width .3s
+    }
+
+    .arch {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0
+    }
+
+    .arow {
+      display: grid;
+      grid-template-columns: 150px 20px 190px 20px 1fr;
+      gap: 6px;
+      align-items: center
+    }
+
+    .node {
+      font: 600 .82rem var(--fm);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 2px solid var(--k);
+      background: #fff;
+      cursor: pointer;
+      text-align: center
+    }
+
+    .node:hover,
+    .node.on {
+      background: var(--k);
+      color: #fff
+    }
+
+    .arr {
+      text-align: center;
+      color: var(--mute)
+    }
+
+    .nodes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .info {
+      min-height: 3.2em;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f3f4fb
+    }
+
+    .qc {
+      margin: 10px 0;
+      padding: 12px 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      max-width: 84ch
+    }
+
+    .qc label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px
+    }
+
+    .qc a {
+      font-size: .82rem;
+      font-weight: 500
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 74px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font: .9rem var(--fb);
+      resize: vertical
+    }
+
+    .gen input[type=text] {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font: inherit;
+      min-width: 260px
+    }
+
+    .gen pre {
+      max-height: 360px;
+      overflow: auto;
+      background: var(--code);
+      color: #e3e6f5;
+      border-radius: 12px;
+      padding: 14px;
+      font: .8rem/1.5 var(--fm);
+      white-space: pre-wrap
+    }
+
+    @media(max-width:900px) {
+      .rail {
+        transform: translateX(-102%);
+        transition: transform .25s
+      }
+
+      .rail.open {
+        transform: none;
+        box-shadow: 0 0 40px #0004
+      }
+
+      .menu {
+        display: block
+      }
+
+      main {
+        margin-left: 0;
+        padding: 18px 14px 70px
+      }
+
+      .cols {
+        grid-template-columns: 1fr
+      }
+
+      .arow {
+        grid-template-columns: 1fr
+      }
+
+      .arr {
+        display: none
+      }
+
+      .eq {
+        display: none
+      }
+
+      .hero {
+        padding: 24px 20px
+      }
+    }
+  </style>
+
+<style>
+/* red-guias:estilo */
+/* Bloque "Sigue tu ruta": enlaces cruzados entre guías. */
+.red-guias{
+  /* Reset: hay guías que estilan el <nav> genérico (sticky, fijo, oculto). */
+  position:static;
+  top:auto;
+  right:auto;
+  bottom:auto;
+  left:auto;
+  z-index:auto;
+  float:none;
+  transform:none;
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:none;
+  min-height:0;
+  max-height:none;
+  overflow:visible;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:normal;
+  backdrop-filter:none;
+  border-right:none;
+  border-bottom:none;
+  border-top:none;
+  border-left:none;
+  margin:2.5rem 0 0;
+  padding:1.25rem 1.4rem;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--panel);
+  color:var(--ink);
+}
+.red-guias h2{
+  display:block;
+  margin:0 0 .35rem;
+  font-size:1.05rem;
+  line-height:1.3;
+  letter-spacing:.02em;
+  color:var(--ink);
+}
+.red-guias p.red-guias-lead{
+  margin:0 0 .9rem;
+  font-size:.95rem;
+  line-height:1.55;
+  color:var(--mute);
+}
+.red-guias ul.red-guias-lista{
+  margin:0;
+  padding:0;
+  list-style:none;
+  display:grid;
+  gap:.55rem;
+}
+.red-guias li{
+  display:grid;
+  gap:.15rem;
+  max-width:none;
+  padding:.65rem .8rem;
+  border-left:3px solid var(--mag);
+}
+.red-guias li > span.red-guias-tipo{
+  font-size:.68rem;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--mag);
+  font-weight:700;
+}
+.red-guias a{
+  font-weight:600;
+  color:var(--mag);
+  text-decoration:none;
+  padding:0;
+  border-radius:0;
+  background:none;
+  border-bottom:1px solid transparent;
+}
+.red-guias a::before{
+  content:none;
+}
+.red-guias a:hover,
+.red-guias a:focus-visible{
+  border-bottom-color:var(--mag);
+  background:none;
+  color:var(--mag);
+}
+.red-guias li > span.red-guias-motivo{
+  font-size:.85rem;
+  line-height:1.5;
+  color:var(--mute);
+}
+.red-guias p.red-guias-indice{
+  margin:1rem 0 0;
+  font-size:.9rem;
+}
+.red-guias p.red-guias-indice a{
+  color:var(--mute);
+  font-weight:500;
+  border-bottom:1px dotted var(--line);
+}
+@media print{
+  .red-guias{
+    display:block !important;
+    position:static !important;
+    background:#fff !important;
+    border-color:#bbb !important;
+    color:#111 !important;
+  }
+  .red-guias h2{color:#111 !important}
+  .red-guias p.red-guias-lead,
+  .red-guias li > span.red-guias-motivo,
+  .red-guias p.red-guias-indice a{color:#444 !important}
+  .red-guias li{background:#f6f6f6 !important;border-left-color:#888 !important}
+  .red-guias li > span.red-guias-tipo,
+  .red-guias a{color:#111 !important}
+}
+</style>
+</head>
+
+<body>
+  <div class="top"><button class="menu" type="button" aria-label="Abrir índice">☰</button><b>MultimediaApp</b>
+    <div class="bar" aria-hidden="true"><i id="pbar"></i></div><span class="pct" id="ppct">0%</span>
+  </div>
+  <nav class="rail" aria-label="Índice"><a href="#intro"><span>Presentación</span><span class="vu"><i
+          data-vu="intro"></i></span><small data-c="intro" data-m=""></small></a><a href="#b0"><span>B0
+        Preparación</span><span class="vu"><i data-vu="b0"></i></span><small data-c="b0" data-m="1 h">1 h</small></a><a
+      href="#b1"><span>B1 Análisis de entornos y APIs</span><span class="vu"><i data-vu="b1"></i></span><small
+        data-c="b1" data-m="criterio a, 1 h">criterio a, 1 h</small></a><a href="#b2"><span>B2 Navegación
+        base</span><span class="vu"><i data-vu="b2"></i></span><small data-c="b2" data-m="0,5 h">0,5 h</small></a><a
+      href="#b3"><span>B3 Pantalla Reproductor</span><span class="vu"><i data-vu="b3"></i></span><small data-c="b3"
+        data-m="criterios b, e, g — 4 h">criterios b, e, g — 4 h</small></a><a href="#b4"><span>B4 Pantalla
+        Pizarra</span><span class="vu"><i data-vu="b4"></i></span><small data-c="b4"
+        data-m="criterio f — 2,5 h">criterio f — 2,5 h</small></a><a href="#b5"><span>B5 Pantalla
+        Procesamiento</span><span class="vu"><i data-vu="b5"></i></span><small data-c="b5"
+        data-m="criterios c, d — 2 h">criterios c, d — 2 h</small></a><a href="#b6"><span>B6 Documentación y
+        entrega</span><span class="vu"><i data-vu="b6"></i></span><small data-c="b6" data-m="criterio h — 1 h">criterio
+        h — 1 h</small></a><a href="#b7"><span>B7 Solución de problemas típicos</span><span class="vu"><i
+          data-vu="b7"></i></span><small data-c="b7" data-m=""></small></a><a href="#b8"><span>B8 Resumen de
+        ampliaciones</span><span class="vu"><i data-vu="b8"></i></span><small data-c="b8" data-m=""></small></a></nav>
+  <main>
+    <header class="hero">
+      <div class="eq" aria-hidden="true"><i></i><i style="animation-delay:-.4s"></i><i
+          style="animation-delay:-1.1s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-1.4s"></i><i
+          style="animation-delay:-.2s"></i><i style="animation-delay:-.9s"></i></div>
+      <h1>Tu app multimedia en Compose, bloque a bloque</h1>
+      <p>Vas a construir <strong>MultimediaApp</strong>: un reproductor que carga audio y vídeo y graba con el
+        micrófono, una pizarra donde se dibuja y se anima, y un taller que aplica filtros y exporta imágenes en varios
+        formatos. La app compila y funciona al terminar cada bloque.</p>
+      <div class="chips"><span class="chip">2º DAM</span><span class="chip">Programación multimedia y dispositivos
+          móviles</span><span class="chip">12 horas</span><span class="chip">8 criterios de evaluación</span><span
+          class="chip">21 preguntas resueltas</span><span class="chip">8 ampliaciones</span></div>
+    </header>
+    <section class="blk" id="intro" data-k="">
+      <h2 data-t="0 Presentación">Presentación</h2>
+      <h3 id="s0-1"><span class="n">0.1</span><span>Qué vas a construir</span></h3>
+      <p>App Android en Compose, <strong><code>MultimediaApp</code></strong>, con tres pantallas navegables:</p>
+      <ol>
+        <li><strong>Reproductor</strong> — audio y vídeo, lista, controles, estados, errores.</li>
+        <li><strong>Pizarra</strong> — dibujo, animación, exportación.</li>
+        <li><strong>Procesamiento</strong> — filtros de imagen y conversión de formatos.</li>
+      </ol>
+      <p>Partes de un proyecto Android con Activity vacía (Compose, Material 3, NavHost). <strong>La app funciona tras
+          cada bloque.</strong></p>
+      <p>Cada pantalla tiene su ViewModel y este delega en clases que hablan con las APIs del sistema. Pulsa un nodo
+        para ver qué hace.</p>
+      <div class="arch" id="arch">
+        <div class="arow" style="--k:var(--mag)"><button class="node"
+            data-i="La pantalla solo dibuja el estado y envía eventos: botones, slider, permiso del micrófono.">ReproductorScreen</button><span
+            class="arr">→</span><button class="node"
+            data-i="Guarda el índice de pista y si se está grabando; reenvía las órdenes al controlador y libera todo en onCleared().">ReproductorViewModel</button><span
+            class="arr">→</span>
+          <div class="nodes"><button class="node"
+              data-i="Envuelve MediaPlayer: expone un StateFlow&lt;MediaState&gt;, gestiona foco de audio, red y excepciones.">MediaController</button><button
+              class="node"
+              data-i="Envuelve MediaRecorder: graba AAC en un .m4a de cacheDir.">AudioRecorder</button><button
+              class="node" data-i="Lista circular de pistas: recurso local, asset y URL.">ListaReproduccion</button>
+          </div>
+        </div>
+        <div class="arow" style="--k:var(--blue)"><button class="node"
+            data-i="Un Canvas de Compose con detectDragGestures y un punto animado con withFrameNanos.">PizarraScreen</button><span
+            class="arr">→</span><button class="node"
+            data-i="Mantiene la lista de trazos (Path, color, grosor) y genera el Bitmap para exportar.">PizarraViewModel</button><span
+            class="arr">→</span>
+          <div class="nodes"><button class="node"
+              data-i="PathMeasure recorre el trazo para colocar el punto en cada fotograma.">PathMeasure</button><button
+              class="node"
+              data-i="Inserta el Bitmap en la galería con MediaStore, en el formato y la calidad que se pidan.">ImageExporter</button>
+          </div>
+        </div>
+        <div class="arow" style="--k:#b07d00"><button class="node"
+            data-i="Elige imagen con GetContent, aplica filtros y exporta en PNG, JPG y WebP.">ProcesamientoScreen</button><span
+            class="arr">→</span><button class="node"
+            data-i="Conserva el Bitmap original y genera uno nuevo por cada filtro.">ProcesamientoViewModel</button><span
+            class="arr">→</span>
+          <div class="nodes"><button class="node"
+              data-i="Matriz 4×5 que transforma cada píxel: gris, sepia e invertido.">ColorMatrix</button><button
+              class="node" data-i="El mismo exportador de la pizarra, con formato y calidad.">ImageExporter </button>
+          </div>
+        </div>
+      </div>
+      <div class="info" id="arch-i">Elige un nodo.</div>
+      <h3 id="s0-2"><span class="n">0.2</span><span>Enfoque</span></h3>
+      <ul>
+        <li><strong>Código base + modificaciones guiadas</strong>: copias ficheros completos y haces modificaciones
+          <strong>señaladas y acotadas</strong>.</li>
+        <li><strong>Cada modificación muestra el fichero resultante completo</strong> (no solo el diff) para que no haya
+          ambigüedad.</li>
+        <li><strong>Preguntas resueltas</strong> antes de cada concepto y <strong>preguntas de verificación</strong>
+          tras cada bloque.</li>
+        <li><strong>Ampliaciones graduadas</strong> (fácil / media / avanzada) con pistas y coste estimado.</li>
+      </ul>
+      <h3 id="s0-3"><span class="n">0.3</span><span>Criterios y dónde se cubren</span></h3><input class="find"
+        data-for="#t1" type="search" placeholder="Busca un criterio, un bloque o una evidencia"
+        aria-label="Buscar criterio">
+      <div class="tw">
+        <table id="t1">
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              <th>Peso</th>
+              <th>Bloque</th>
+              <th>Evidencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>a) Análisis de entornos/APIs</td>
+              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
+              <td><strong>B1 (teórico) + memoria</strong></td>
+              <td>Tabla comparativa + justificación</td>
+            </tr>
+            <tr>
+              <td>b) Captura/procesamiento/almacenamiento A/V</td>
+              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
+              <td><strong><a href="#b3-7">B3.7</a> (grabación obligatoria)</strong></td>
+              <td>Audio grabado y reproducido</td>
+            </tr>
+            <tr>
+              <td>c) Conversión entre formatos</td>
+              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
+              <td><strong><a href="#b5-2">B5.2</a> + <a href="#b5-3">B5.3</a></strong></td>
+              <td>PNG + JPG + WebP con tamaños</td>
+            </tr>
+            <tr>
+              <td>d) Procesadores/filtros</td>
+              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
+              <td><strong><a href="#b5-1">B5.1</a> + <a href="#b5-4">B5.4</a></strong></td>
+              <td>Filtro invertido + matriz</td>
+            </tr>
+            <tr>
+              <td>e) Eventos multimedia, tipos de media y excepciones</td>
+              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
+              <td><strong><a href="#b3-6">B3.6</a> + <a href="#b3-8">B3.8</a> (vídeo)</strong></td>
+              <td>Error de red + onCompletion + vídeo</td>
+            </tr>
+            <tr>
+              <td>f) Animación gráfica</td>
+              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
+              <td><strong><a href="#b4-2">B4.2</a> + <a href="#b4-4">B4.4</a> (animación funcional)</strong></td>
+              <td>Punto animado sobre trazo</td>
+            </tr>
+            <tr>
+              <td>g) Reproductor integral con controles</td>
+              <td><span class="pw"><i style="width:100%"></i></span>20%</td>
+              <td><strong><a href="#b3-4">B3.4</a> + <a href="#b3-5">B3.5</a> (lista)</strong></td>
+              <td>Lista + seek + play/pause/stop</td>
+            </tr>
+            <tr>
+              <td>h) Depuración y documentación</td>
+              <td><span class="pw"><i style="width:25%"></i></span>5%</td>
+              <td><strong>B6</strong></td>
+              <td>KDoc + memoria + informe</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="s0-4"><span class="n">0.4</span><span>Entregables</span></h3>
+      <ol>
+        <li>Proyecto compilable.</li>
+        <li><code>MEMORIA.md</code> (raíz) con tabla por criterio, evidencia y respuestas al cuestionario.</li>
+        <li>KDoc en clases modificadas + carpeta <code>docs/</code> con HTML generado.</li>
+        <li>Cuestionario respondido en <code>MEMORIA.md</code>.</li>
+      </ol>
+      <h3 id="s0-5"><span class="n">0.5</span><span>Temporización (12 h)</span></h3>
+      <div class="bar12" role="img" aria-label="Reparto de las 12 horas">
+        <div style="flex:1.0;background:var(--ink)" title="Proyecto, permisos, estructura">B0<span>1 h</span></div>
+        <div style="flex:1.0;background:var(--mute)" title="Tabla comparativa + justificación">B1<span>1 h</span></div>
+        <div style="flex:0.5;background:var(--mag)" title="NavHost + pantallas vacías">B2<span>0,5 h</span></div>
+        <div style="flex:4.0;background:var(--blue)" title="Controlador, ViewModel, UI, mods">B3<span>4 h</span></div>
+        <div style="flex:2.5;background:#b07d00" title="Canvas, gestos, animación, export">B4<span>2,5 h</span></div>
+        <div style="flex:2.0;background:var(--green)" title="Filtros, conversión">B5<span>2 h</span></div>
+        <div style="flex:1.0;background:var(--ink)" title="KDoc, memoria, Javadoc">B6<span>1 h</span></div>
+      </div>
+      <div class="tw">
+        <table id="t2">
+          <thead>
+            <tr>
+              <th>Bloque</th>
+              <th>Tiempo</th>
+              <th>Contenido</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>B0. Preparación</td>
+              <td>1 h</td>
+              <td>Proyecto, permisos, estructura</td>
+            </tr>
+            <tr>
+              <td>B1. Análisis de APIs (a)</td>
+              <td>1 h</td>
+              <td>Tabla comparativa + justificación</td>
+            </tr>
+            <tr>
+              <td>B2. Navegación base</td>
+              <td>0,5 h</td>
+              <td>NavHost + pantallas vacías</td>
+            </tr>
+            <tr>
+              <td>B3. Reproductor (b, e, g)</td>
+              <td>4 h</td>
+              <td>Controlador, ViewModel, UI, mods</td>
+            </tr>
+            <tr>
+              <td>B4. Pizarra (f)</td>
+              <td>2,5 h</td>
+              <td>Canvas, gestos, animación, export</td>
+            </tr>
+            <tr>
+              <td>B5. Procesamiento (c, d)</td>
+              <td>2 h</td>
+              <td>Filtros, conversión</td>
+            </tr>
+            <tr>
+              <td>B6. Documentación (h)</td>
+              <td>1 h</td>
+              <td>KDoc, memoria, Javadoc</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="s0-6"><span class="n">0.6</span><span>Índice de ficheros (crear / modificar)</span></h3>
+      <div class="tw">
+        <table id="t3">
+          <thead>
+            <tr>
+              <th>Fichero</th>
+              <th>Acción</th>
+              <th>Bloque</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AndroidManifest.xml</code></td>
+              <td><span class="bd m">Modificar</span></td>
+              <td>B0</td>
+            </tr>
+            <tr>
+              <td><code>MainActivity.kt</code></td>
+              <td><span class="bd m">Modificar</span></td>
+              <td>B2</td>
+            </tr>
+            <tr>
+              <td><code>navigation/AppNavigation.kt</code></td>
+              <td><span class="bd c">Crear</span></td>
+              <td>B2</td>
+            </tr>
+            <tr>
+              <td><code>screens/reproductor/ReproductorScreen.kt</code></td>
+              <td>Crear provisional → sustituir → <strong>modificar en B3.5, B3.7, B3.8</strong></td>
+              <td>B2, B3.4, B3.5, B3.7, B3.8</td>
+            </tr>
+            <tr>
+              <td><code>screens/pizarra/PizarraScreen.kt</code></td>
+              <td>Crear provisional → sustituir</td>
+              <td>B2, B4.2</td>
+            </tr>
+            <tr>
+              <td><code>screens/procesamiento/ProcesamientoScreen.kt</code></td>
+              <td>Crear provisional → sustituir</td>
+              <td>B2, B5.2</td>
+            </tr>
+            <tr>
+              <td><code>media/MediaState.kt</code></td>
+              <td><span class="bd c">Crear</span></td>
+              <td>B3.1</td>
+            </tr>
+            <tr>
+              <td><code>media/MediaController.kt</code></td>
+              <td>Crear → <strong>modificar en B3.6, B3.8</strong></td>
+              <td>B3.2, B3.6, B3.8</td>
+            </tr>
+            <tr>
+              <td><code>media/AudioRecorder.kt</code></td>
+              <td><span class="bd c">Crear</span></td>
+              <td>B3.7</td>
+            </tr>
+            <tr>
+              <td><code>screens/reproductor/ReproductorViewModel.kt</code></td>
+              <td>Crear → <strong>modificar en B3.5, B3.7, B3.8</strong></td>
+              <td>B3.3, B3.5, B3.7, B3.8</td>
+            </tr>
+            <tr>
+              <td><code>screens/reproductor/ListaReproduccion.kt</code></td>
+              <td><span class="bd c">Crear</span></td>
+              <td>B3.5</td>
+            </tr>
+            <tr>
+              <td><code>screens/pizarra/PizarraViewModel.kt</code></td>
+              <td><span class="bd c">Crear</span></td>
+              <td>B4.1</td>
+            </tr>
+            <tr>
+              <td><code>utils/ImageExporter.kt</code></td>
+              <td><span class="bd c">Crear</span></td>
+              <td>B4.3</td>
+            </tr>
+            <tr>
+              <td><code>screens/procesamiento/ProcesamientoViewModel.kt</code></td>
+              <td><span class="bd c">Crear</span></td>
+              <td>B5.1</td>
+            </tr>
+            <tr>
+              <td><code>MEMORIA.md</code></td>
+              <td><span class="bd c">Crear</span></td>
+              <td>B6</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="co ">
+        <p><strong>Convención de la guía:</strong></p>
+        <ul>
+          <li><span class="bd c">Crear</span> → fichero nuevo, se pega completo.</li>
+          <li><span class="bd m">Modificar</span> → se muestra el <strong>fichero resultante completo</strong> y se
+            resaltan las líneas cambiadas con comentarios <code>// ← NUEVO</code> o <code>// ← CAMBIA</code>.</li>
+          <li>✅ <strong>VERIFICAR</strong> → ejecuta y comprueba.</li>
+          <li>🔎 <strong>PREGUNTA</strong> → <code>&lt;details&gt;</code> desplegable.</li>
+          <li>🚀 <strong>AMPLIACIÓN</strong> → con nivel y tiempo estimado.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="blk" id="b0" data-k="">
+      <h2 data-t="B0 Preparación"><span class="tag">B0</span>Preparación<span class="meta">1 h</span></h2>
+      <h3 id="b0-1"><span class="n">B0.1</span><span>Proyecto</span></h3>
+      <p>Crea proyecto Android: nombre <code>MultimediaApp</code>, Kotlin, Compose Material 3, minSdk 24, package
+        <code>com.example.multimediaapp</code>. Verifica que arranca.</p>
+      <h3 id="b0-2"><span class="n">B0.2</span><span>Estructura de paquetes</span></h3>
+      <p>Crea dentro de tu paquete base: <code>navigation</code>, <code>screens/reproductor</code>,
+        <code>screens/pizarra</code>, <code>screens/procesamiento</code>, <code>media</code>, <code>utils</code>.</p>
+      <h3 id="b0-3"><span class="n">B0.3</span><span><span class="bd m">Modificar</span>
+          <code>AndroidManifest.xml</code></span></h3>
+      <p>Añade dentro de <code>&lt;manifest&gt;</code>, antes de <code>&lt;application&gt;</code>:</p>
+      <div class="code">
+        <div class="hd"><span>xml</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.INTERNET"</span> /&gt;</span><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.ACCESS_NETWORK_STATE"</span> /&gt;</span><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.RECORD_AUDIO"</span> /&gt;</span><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.READ_MEDIA_AUDIO"</span> /&gt;</span><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.READ_MEDIA_IMAGES"</span> /&gt;</span></pre>
+      </div>
+      <details class="q" id="p1">
+        <summary><span><b>P1</b> ¿Por qué <code>RECORD_AUDIO</code> es un permiso "peligroso" y los demás no?</span>
+        </summary>
+        <div class="ans">
+          <p><code>RECORD_AUDIO</code> afecta a privacidad sensible (micrófono) y requiere <strong>concesión en
+              runtime</strong> con <code>rememberLauncherForActivityResult(RequestPermission())</code>. Los de red son
+            normales (se conceden al instalar). Los de media en API 33+ también requieren runtime, pero para escribir en
+            galería vía <code>MediaStore</code> no los necesitamos en esta práctica; los dejamos declarados por
+            completitud.</p>
+        </div>
+      </details><label class="ver"><input type="checkbox" data-s="b0"><span><b>Verifica:</b> la app compila y
+          arranca.</span></label>
+    </section>
+    <section class="blk" id="b1" data-k="">
+      <h2 data-t="B1 Análisis de entornos y APIs"><span class="tag">B1</span>Análisis de entornos y APIs<span
+          class="meta">criterio a, 1 h</span></h2>
+      <div class="co ">
+        <p>Este bloque <strong>no produce código</strong>: produce la <strong>evidencia del criterio a)</strong> en
+          <code>MEMORIA.md</code>. Es obligatorio.</p>
+      </div>
+      <h3 id="b1-1"><span class="n">B1.1</span><span>Tarea</span></h3>
+      <p>Crea <code>MEMORIA.md</code> en la raíz con esta sección y <strong>complétala</strong>:</p>
+      <div class="code">
+        <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="h">## Criterio a) Análisis de entornos y APIs multimedia</span></span><span class="l"></span><span class="l">| Aspecto | MediaPlayer | ExoPlayer (Media3) |</span><span class="l">|---|---|---|</span><span class="l">| Dependencias | Ninguna (API nativa) | androidx.media3:media3-exoplayer |</span><span class="l">| Formatos soportados | Según códecs del dispositivo | Amplio, extensible |</span><span class="l">| Streaming (HLS/DASH) | Limitado | Sí, nativo |</span><span class="l">| Gestión de estados | Manual (sealed class propia) | Player.Listener integrado |</span><span class="l">| Curva de aprendizaje | Baja | Media |</span><span class="l">| Cuándo usarlo | Apps simples, audio local | Reproductores profesionales, streaming |</span><span class="l"></span><span class="l">| Aspecto | Canvas (Compose) | OpenGL ES |</span><span class="l">|---|---|---|</span><span class="l">| Complejidad | Baja | Alta |</span><span class="l">| Animaciones 2D | Suficiente | Excelente |</span><span class="l">| 3D | No | Sí |</span><span class="l">| Cuándo usarlo | Dibujo, UI, animación simple | Juegos, 3D, filtros GPU |</span><span class="l"></span><span class="l"><span class="a">**Justificación de elección:**</span> uso MediaPlayer por ser nativo, sin dependencias, y suficiente para demostrar estados y excepciones. Canvas de Compose por integración directa con la UI. ExoPlayer y OpenGL quedan como ampliaciones.</span></pre>
+      </div>
+      <details class="q" id="p2">
+        <summary><span><b>P2</b> ¿Qué criterio de decisión usarías para elegir ExoPlayer sobre MediaPlayer en un
+            proyecto real?</span></summary>
+        <div class="ans">
+          <p>Si necesitas <strong>streaming adaptativo (HLS/DASH)</strong>, <strong>múltiples pistas de
+              audio/subtítulos</strong>, <strong>DRM</strong> o <strong>control fino de buffering</strong>. MediaPlayer
+            delega en el reproductor del sistema y no expone esas capacidades de forma portable.</p>
+        </div>
+      </details><label class="ver"><input type="checkbox" data-s="b1"><span><b>Verifica:</b> <code>MEMORIA.md</code>
+          existe con la tabla completa.</span></label>
+    </section>
+    <section class="blk" id="b2" data-k="">
+      <h2 data-t="B2 Navegación base"><span class="tag">B2</span>Navegación base<span class="meta">0,5 h</span></h2>
+      <h3 id="b2-1"><span class="n">B2.1</span><span><span class="bd c">Crear</span>
+          <code>navigation/AppNavigation.kt</code></span></h3>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.navigation</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span><span class="l"><span class="k">import</span> androidx.navigation.compose.<span class="t">NavHost</span></span><span class="l"><span class="k">import</span> androidx.navigation.compose.composable</span><span class="l"><span class="k">import</span> androidx.navigation.compose.rememberNavController</span><span class="l"><span class="k">import</span> com.example.multimediaapp.screens.pizarra.<span class="t">PizarraScreen</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.screens.procesamiento.<span class="t">ProcesamientoScreen</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.screens.reproductor.<span class="t">ReproductorScreen</span></span><span class="l"></span><span class="l"><span class="k">sealed</span> <span class="k">class</span> <span class="t">Screen</span>(<span class="k">val</span> route: <span class="t">String</span>) {</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Reproductor</span> : <span class="t">Screen</span>(<span class="s">"reproductor"</span>)</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Pizarra</span> : <span class="t">Screen</span>(<span class="s">"pizarra"</span>)</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Procesamiento</span> : <span class="t">Screen</span>(<span class="s">"procesamiento"</span>)</span><span class="l">}</span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">AppNavigation</span>() {</span><span class="l">    <span class="k">val</span> navController = rememberNavController()</span><span class="l">    <span class="t">NavHost</span>(navController = navController, startDestination = <span class="t">Screen</span>.<span class="t">Reproductor</span>.route) {</span><span class="l">        composable(<span class="t">Screen</span>.<span class="t">Reproductor</span>.route) {</span><span class="l">            <span class="t">ReproductorScreen</span>(onNavigate = { navController.navigate(<span class="k">it</span>) })</span><span class="l">        }</span><span class="l">        composable(<span class="t">Screen</span>.<span class="t">Pizarra</span>.route) {</span><span class="l">            <span class="t">PizarraScreen</span>(onNavigate = { navController.navigate(<span class="k">it</span>) })</span><span class="l">        }</span><span class="l">        composable(<span class="t">Screen</span>.<span class="t">Procesamiento</span>.route) {</span><span class="l">            <span class="t">ProcesamientoScreen</span>(onNavigate = { navController.navigate(<span class="k">it</span>) })</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <h3 id="b2-2"><span class="n">B2.2</span><span><span class="bd m">Modificar</span> <code>MainActivity.kt</code>
+          (resultante completo)</span></h3>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp</span><span class="l"></span><span class="l"><span class="k">import</span> android.os.<span class="t">Bundle</span></span><span class="l"><span class="k">import</span> androidx.activity.<span class="t">ComponentActivity</span></span><span class="l"><span class="k">import</span> androidx.activity.compose.setContent</span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">MaterialTheme</span></span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Surface</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">AppNavigation</span></span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">MainActivity</span> : <span class="t">ComponentActivity</span>() {</span><span class="l">    <span class="k">override</span> <span class="k">fun</span> onCreate(savedInstanceState: <span class="t">Bundle</span>?) {</span><span class="l">        <span class="k">super</span>.onCreate(savedInstanceState)</span><span class="l">        setContent {</span><span class="l">            <span class="t">MaterialTheme</span> {</span><span class="l">                <span class="t">Surface</span> { <span class="t">AppNavigation</span>() }</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <h3 id="b2-3"><span class="n">B2.3</span><span><span class="bd c">Crear</span> pantallas provisionales</span></h3>
+      <p><strong><code>screens/reproductor/ReproductorScreen.kt</code></strong></p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Text</span></span><span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">ReproductorScreen</span>(onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>) {</span><span class="l">    <span class="t">Text</span>(<span class="s">"Reproductor (en construcción)"</span>)</span><span class="l">}</span></pre>
+      </div>
+      <p><strong><code>screens/pizarra/PizarraScreen.kt</code></strong></p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Text</span></span><span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">PizarraScreen</span>(onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>) {</span><span class="l">    <span class="t">Text</span>(<span class="s">"Pizarra (en construcción)"</span>)</span><span class="l">}</span></pre>
+      </div>
+      <p><strong><code>screens/procesamiento/ProcesamientoScreen.kt</code></strong></p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Text</span></span><span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">ProcesamientoScreen</span>(onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>) {</span><span class="l">    <span class="t">Text</span>(<span class="s">"Procesamiento (en construcción)"</span>)</span><span class="l">}</span></pre>
+      </div><label class="ver"><input type="checkbox" data-s="b2"><span><b>Verifica:</b> app arranca en "Reproductor (en
+          construcción)".</span></label>
+      <details class="q" id="p3">
+        <summary><span><b>P3</b> ¿Por qué creamos pantallas vacías antes de implementarlas?</span></summary>
+        <div class="ans">
+          <p>Para mantener el proyecto <strong>compilable en todo momento</strong>. Si <code>AppNavigation</code>
+            referencia pantallas inexistentes, no compila y no puedes verificar. Es el principio de "la app funciona
+            aunque no esté terminada".</p>
+        </div>
+      </details>
+    </section>
+    <section class="blk" id="b3" data-k="audio">
+      <h2 data-t="B3 Pantalla Reproductor"><span class="tag">B3</span>Pantalla Reproductor<span class="meta">criterios
+          b, e, g — 4 h</span></h2>
+      <div class="lab" style="--k:var(--mag)">
+        <div class="lh">Laboratorio: la máquina de estados de MediaPlayer<span>Cada celda es una llamada. Verde, legal
+            en ese estado. Rojo, IllegalStateException.</span></div>
+        <div class="lb">
+          <div class="state">
+            <div class="big" id="sm-st">Idle</div>
+            <div class="app">MediaState en tu app: <b id="sm-app">Idle</b></div>
+            <div class="app" id="sm-exc">Excepciones provocadas: 0</div>
+          </div>
+          <div class="tw">
+            <table class="sm" id="sm-t"></table>
+          </div>
+          <div class="row"><button class="btn p" id="sm-load">Ejecutar load() completo</button><button class="btn"
+              data-ev="onPrepared">evento onPrepared</button><button class="btn" data-ev="onCompletion">evento
+              onCompletion</button><button class="btn" data-ev="onError">evento onError</button><button class="btn"
+              id="sm-rs">Empezar de cero</button></div>
+          <div class="log" id="sm-log" aria-live="polite"></div>
+          <p class="info" id="sm-tip">Reto 1: llega a <b>Started</b> llamando a las funciones a mano. Reto 2: pulsa
+            start() justo después de prepareAsync() y observa por qué tu play() comprueba el estado.</p>
+        </div>
+      </div>
+      <h3 id="b3-1"><span class="n">B3.1</span><span><span class="bd c">Crear</span>
+          <code>media/MediaState.kt</code></span></h3>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span><span class="l"></span><span class="l"><span class="k">sealed</span> <span class="k">class</span> <span class="t">MediaState</span> {</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Idle</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Preparing</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Playing</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Paused</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Completed</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Error</span>(<span class="k">val</span> message: <span class="t">String</span>) : <span class="t">MediaState</span>()</span><span class="l">}</span></pre>
+      </div>
+      <details class="q" id="p4">
+        <summary><span><b>P4</b> ¿Por qué <code>sealed class</code> y no <code>enum</code>?</span></summary>
+        <div class="ans">
+          <p><code>Error</code> transporta un mensaje. Un <code>enum</code> no puede llevar datos. Además, el
+            <code>when</code> sobre <code>sealed class</code> es exhaustivo: el compilador <strong>obliga</strong> a
+            manejar el error.</p>
+        </div>
+      </details>
+      <h3 id="b3-2"><span class="n">B3.2</span><span><span class="bd c">Crear</span>
+          <code>media/MediaController.kt</code> (versión inicial, <strong>sin</strong> comprobación de red)</span></h3>
+      <div class="co ">
+        <p><strong>Importante:</strong> esta es la versión <strong>inicial</strong>. En B3.6 y B3.7 la modificaremos. El
+          <code>when</code> <strong>ya contempla las cuatro variantes</strong> para no romper la exhaustividad al
+          añadirlas después.</p>
+      </div>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span><span class="l"></span><span class="l"><span class="k">import</span> android.content.<span class="t">Context</span></span><span class="l"><span class="k">import</span> android.media.<span class="t">AudioAttributes</span></span><span class="l"><span class="k">import</span> android.media.<span class="t">AudioManager</span></span><span class="l"><span class="k">import</span> android.media.<span class="t">MediaPlayer</span></span><span class="l"><span class="k">import</span> android.net.<span class="t">Uri</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"><span class="k">import</span> java.io.<span class="t">File</span></span><span class="l"><span class="k">import</span> java.io.<span class="t">IOException</span></span><span class="l"></span><span class="l"><span class="k">sealed</span> <span class="k">class</span> <span class="t">MediaSource</span> {</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Raw</span>(<span class="k">val</span> resId: <span class="t">Int</span>) : <span class="t">MediaSource</span>()</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Asset</span>(<span class="k">val</span> name: <span class="t">String</span>) : <span class="t">MediaSource</span>()</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Url</span>(<span class="k">val</span> url: <span class="t">String</span>) : <span class="t">MediaSource</span>()</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Archivo</span>(<span class="k">val</span> ruta: <span class="t">String</span>) : <span class="t">MediaSource</span>()</span><span class="l">}</span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">MediaController</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">var</span> mediaPlayer: <span class="t">MediaPlayer</span>? = <span class="k">null</span></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _state = <span class="t">MutableStateFlow</span>&lt;<span class="t">MediaState</span>&gt;(<span class="t">MediaState</span>.<span class="t">Idle</span>)</span><span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = _state.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> audioManager: <span class="t">AudioManager</span> =</span><span class="l">        context.getSystemService(<span class="t">Context</span>.<span class="t">AUDIO_SERVICE</span>) <span class="k">as</span> <span class="t">AudioManager</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> load(source: <span class="t">MediaSource</span>) {</span><span class="l">        release()</span><span class="l">        _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span><span class="l">        mediaPlayer = <span class="t">MediaPlayer</span>().apply {</span><span class="l">            setAudioAttributes(</span><span class="l">                <span class="t">AudioAttributes</span>.<span class="t">Builder</span>()</span><span class="l">                    .setUsage(<span class="t">AudioAttributes</span>.<span class="t">USAGE_MEDIA</span>)</span><span class="l">                    .setContentType(<span class="t">AudioAttributes</span>.<span class="t">CONTENT_TYPE_MUSIC</span>)</span><span class="l">                    .build()</span><span class="l">            )</span><span class="l">            setOnPreparedListener { _state.value = <span class="t">MediaState</span>.<span class="t">Paused</span> }</span><span class="l">            setOnCompletionListener { _state.value = <span class="t">MediaState</span>.<span class="t">Completed</span> }</span><span class="l">            setOnErrorListener { _, what, extra -&gt;</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"MediaPlayer what=$what extra=$extra"</span>)</span><span class="l">                <span class="k">false</span>   <span class="cm">// false para ver la traza completa en Logcat</span></span><span class="l">            }</span><span class="l">            <span class="k">try</span> {</span><span class="l">                <span class="k">when</span> (source) {</span><span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Raw</span> -&gt; {</span><span class="l">                        <span class="k">val</span> uri = <span class="t">Uri</span>.parse(<span class="s">"android.resource://${context.packageName}/${source.resId}"</span>)</span><span class="l">                        setDataSource(context, uri)</span><span class="l">                    }</span><span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Asset</span> -&gt; {</span><span class="l">                        <span class="k">val</span> afd = context.assets.openFd(source.name)</span><span class="l">                        setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)</span><span class="l">                        <span class="cm">// NO cerrar afd aquí</span></span><span class="l">                    }</span><span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Url</span> -&gt; setDataSource(source.url)</span><span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Archivo</span> -&gt; setDataSource(</span><span class="l">                        context,</span><span class="l">                        <span class="t">Uri</span>.fromFile(<span class="t">File</span>(source.ruta))</span><span class="l">                    )</span><span class="l">                }</span><span class="l">                prepareAsync()</span><span class="l">            } <span class="k">catch</span> (e: <span class="t">IOException</span>) {</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"IOException: ${e.message}"</span>)</span><span class="l">            } <span class="k">catch</span> (e: <span class="t">IllegalStateException</span>) {</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"IllegalState: ${e.message}"</span>)</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> play() {</span><span class="l">        mediaPlayer?.let {</span><span class="l">            <span class="k">if</span> (_state.value <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Paused</span> || _state.value <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Completed</span>) {</span><span class="l">                <span class="k">it</span>.start()</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Playing</span></span><span class="l">                audioManager.requestAudioFocus(</span><span class="l">                    <span class="k">null</span>, <span class="t">AudioManager</span>.<span class="t">STREAM_MUSIC</span>, <span class="t">AudioManager</span>.<span class="t">AUDIOFOCUS_GAIN</span></span><span class="l">                )</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> pause() {</span><span class="l">        mediaPlayer?.let {</span><span class="l">            <span class="k">if</span> (<span class="k">it</span>.isPlaying) {</span><span class="l">                <span class="k">it</span>.pause()</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Paused</span></span><span class="l">                audioManager.abandonAudioFocus(<span class="k">null</span>)</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> stop() {</span><span class="l">        mediaPlayer?.let {</span><span class="l">            <span class="k">val</span> s = _state.value</span><span class="l">            <span class="k">if</span> (s <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Playing</span> || s <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Paused</span> || s <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Completed</span>) {</span><span class="l">                <span class="k">it</span>.stop()                                <span class="cm">// queda en estado Stopped...</span></span><span class="l">                audioManager.abandonAudioFocus(<span class="k">null</span>)</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span><span class="l">                <span class="k">it</span>.prepareAsync()                        <span class="cm">// ...y se vuelve a preparar para poder dar a ▶</span></span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) { mediaPlayer?.seekTo(ms) }</span><span class="l">    <span class="k">fun</span> position(): <span class="t">Int</span> = mediaPlayer?.currentPosition ?: <span class="nu">0</span></span><span class="l">    <span class="k">fun</span> duration(): <span class="t">Int</span> = mediaPlayer?.duration ?: <span class="nu">0</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> release() {</span><span class="l">        mediaPlayer?.release()</span><span class="l">        mediaPlayer = <span class="k">null</span></span><span class="l">        audioManager.abandonAudioFocus(<span class="k">null</span>)</span><span class="l">        _state.value = <span class="t">MediaState</span>.<span class="t">Idle</span></span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <details class="q" id="p5">
+        <summary><span><b>P5</b> ¿Por qué <code>prepareAsync()</code> y no <code>prepare()</code>?</span></summary>
+        <div class="ans">
+          <p><code>prepare()</code> bloquea el hilo principal y con URL puede provocar ANR. <code>prepareAsync()</code>
+            prepara en segundo plano y notifica con <code>OnPreparedListener</code>.</p>
+        </div>
+      </details>
+      <details class="q" id="p6">
+        <summary><span><b>P6</b> ¿Por qué <code>release()</code> antes de <code>load()</code>?</span></summary>
+        <div class="ans">
+          <p><code>MediaPlayer</code> consume códecs nativos. Recargar sin liberar acumula instancias y agota los
+            códecs. <code>release()</code> libera; llamarlo antes de recargar y en <code>onCleared</code> evita fugas.
+          </p>
+        </div>
+      </details>
+      <details class="q" id="p7">
+        <summary><span><b>P7</b> ¿Por qué <code>abandonAudioFocus</code> en
+            <code>pause</code>/<code>stop</code>/<code>release</code>?</span></summary>
+        <div class="ans">
+          <p>Porque <code>requestAudioFocus</code> "avisa" a otras apps de que vamos a reproducir. Si no lo abandonamos,
+            otras apps (música, llamadas) quedan silenciadas o atenuadas innecesariamente. Es una buena práctica de
+            convivencia entre apps.</p>
+        </div>
+      </details>
+      <h3 id="b3-3"><span class="n">B3.3</span><span><span class="bd c">Crear</span>
+          <code>screens/reproductor/ReproductorViewModel.kt</code></span></h3>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> android.app.<span class="t">Application</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">AndroidViewModel</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.<span class="t">R</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaController</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaSource</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">ReproductorViewModel</span>(app: <span class="t">Application</span>) : <span class="t">AndroidViewModel</span>(app) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> controller = <span class="t">MediaController</span>(app.applicationContext)</span><span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = controller.state</span><span class="l"></span><span class="l">    <span class="k">fun</span> cargarLocal() = controller.load(<span class="t">MediaSource</span>.<span class="t">Raw</span>(<span class="t">R</span>.raw.media))</span><span class="l">    <span class="k">fun</span> cargarAsset() = controller.load(<span class="t">MediaSource</span>.<span class="t">Asset</span>(<span class="s">"otro.mp3"</span>))</span><span class="l">    <span class="k">fun</span> cargarRemoto() = controller.load(</span><span class="l">        <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"</span>)</span><span class="l">    )</span><span class="l"></span><span class="l">    <span class="k">fun</span> play() = controller.play()</span><span class="l">    <span class="k">fun</span> pause() = controller.pause()</span><span class="l">    <span class="k">fun</span> stop() = controller.stop()</span><span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) = controller.seekTo(ms)</span><span class="l">    <span class="k">fun</span> position() = controller.position()</span><span class="l">    <span class="k">fun</span> duration() = controller.duration()</span><span class="l"></span><span class="l">    <span class="k">override</span> <span class="k">fun</span> onCleared() {</span><span class="l">        <span class="k">super</span>.onCleared()</span><span class="l">        controller.release()</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <div class="co w">
+        <p>⚠️ <strong>Antes de compilar:</strong> crea <code>app/src/main/res/raw/media.mp3</code> y
+          <code>app/src/main/assets/otro.mp3</code> (dos audios cortos, p. ej. de <a
+            href="https://www.soundhelix.com/audio-examples" target="_blank" rel="noopener">SoundHelix</a>). Sin ellos,
+          <code>R.raw.media</code> no existe y no compila.</p>
+      </div>
+      <details class="q" id="p8">
+        <summary><span><b>P8</b> ¿Por qué <code>R.raw.media</code> y no <code>android.R.raw.media</code>?</span>
+        </summary>
+        <div class="ans">
+          <p><code>android.R</code> es la clase de recursos <strong>del sistema Android</strong>, no de tu app. Tus
+            recursos viven en <code>com.example.multimediaapp.R</code>. Usar <code>android.R.raw.media</code> buscaría
+            un recurso del sistema que no existe → error de compilación.</p>
+        </div>
+      </details>
+      <h3 id="b3-4"><span class="n">B3.4</span><span><span class="bd m">Modificar</span>
+          <code>screens/reproductor/ReproductorScreen.kt</code> (resultante completo)</span></h3>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.foundation.layout.*</span><span class="l"><span class="k">import</span> androidx.compose.material3.*</span><span class="l"><span class="k">import</span> androidx.compose.runtime.*</span><span class="l"><span class="k">import</span> androidx.compose.ui.<span class="t">Modifier</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.unit.dp</span><span class="l"><span class="k">import</span> androidx.lifecycle.viewmodel.compose.viewModel</span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">Screen</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.delay</span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">ReproductorScreen</span>(</span><span class="l">    onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>,</span><span class="l">    vm: <span class="t">ReproductorViewModel</span> = viewModel()</span><span class="l">) {</span><span class="l">    <span class="k">val</span> state <span class="k">by</span> vm.state.collectAsState()</span><span class="l"></span><span class="l">    <span class="t">Column</span>(</span><span class="l">        modifier = <span class="t">Modifier</span>.fillMaxSize().padding(<span class="nu">16</span>.dp),</span><span class="l">        verticalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">12</span>.dp)</span><span class="l">    ) {</span><span class="l">        <span class="t">Text</span>(<span class="s">"Reproductor"</span>, style = <span class="t">MaterialTheme</span>.typography.headlineMedium)</span><span class="l">        <span class="t">Text</span>(<span class="s">"Estado: ${state::class.simpleName}"</span>)</span><span class="l"></span><span class="l">        <span class="k">when</span> (<span class="k">val</span> s = state) {</span><span class="l">            <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Error</span> -&gt; <span class="t">Text</span>(<span class="s">"⚠️ ${s.message}"</span>, color = <span class="t">MaterialTheme</span>.colorScheme.error)</span><span class="l">            <span class="k">else</span> -&gt; {}</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(onClick = { vm.cargarLocal() }) { <span class="t">Text</span>(<span class="s">"Local"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.cargarAsset() }) { <span class="t">Text</span>(<span class="s">"Asset"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.cargarRemoto() }) { <span class="t">Text</span>(<span class="s">"Remoto"</span>) }</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(onClick = { vm.play() }) { <span class="t">Text</span>(<span class="s">"▶"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.pause() }) { <span class="t">Text</span>(<span class="s">"⏸"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.stop() }) { <span class="t">Text</span>(<span class="s">"⏹"</span>) }</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="cm">// Barra de posición: se refresca cada 500 ms mientras suena</span></span><span class="l">        <span class="k">var</span> pos <span class="k">by</span> remember { mutableIntStateOf(<span class="nu">0</span>) }</span><span class="l">        <span class="k">var</span> dur <span class="k">by</span> remember { mutableIntStateOf(<span class="nu">1</span>) }</span><span class="l">        <span class="t">LaunchedEffect</span>(state) {</span><span class="l">            <span class="k">if</span> (state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Paused</span> || state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Playing</span>) {</span><span class="l">                dur = vm.duration().coerceAtLeast(<span class="nu">1</span>)</span><span class="l">            }</span><span class="l">            <span class="k">if</span> (state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Preparing</span> || state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Idle</span>) pos = <span class="nu">0</span></span><span class="l">            <span class="k">while</span> (state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Playing</span>) {</span><span class="l">                pos = vm.position()</span><span class="l">                delay(<span class="nu">500</span>)</span><span class="l">            }</span><span class="l">        }</span><span class="l">        <span class="t">Slider</span>(</span><span class="l">            value = pos.toFloat(),</span><span class="l">            onValueChange = { pos = <span class="k">it</span>.toInt(); vm.seekTo(<span class="k">it</span>.toInt()) },</span><span class="l">            valueRange = <span class="nu">0f</span>..dur.toFloat()</span><span class="l">        )</span><span class="l"></span><span class="l">        <span class="t">Spacer</span>(<span class="t">Modifier</span>.height(<span class="nu">16</span>.dp))</span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Pizarra</span>.route) }) { <span class="t">Text</span>(<span class="s">"Pizarra"</span>) }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Procesamiento</span>.route) }) { <span class="t">Text</span>(<span class="s">"Procesamiento"</span>) }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> las tres fuentes cargan y
+          reproducen; el slider avanza al reproducir y permite saltar.</span></label>
+      <details class="q" id="p9">
+        <summary><span><b>P9</b> ¿Qué ocurre si pulsas "▶" antes de que termine <code>Preparing</code>?</span></summary>
+        <div class="ans">
+          <p><code>play()</code> solo actúa en <code>Paused</code> o <code>Completed</code>. En <code>Preparing</code>
+            el <code>MediaPlayer</code> aún no está listo y <code>start()</code> lanzaría
+            <code>IllegalStateException</code>: la comprobación de estado ignora la pulsación y el botón empieza a
+            funcionar cuando <code>OnPreparedListener</code> pasa el estado a <code>Paused</code>.</p>
+        </div>
+      </details>
+      <h3 id="b3-5"><span class="n">B3.5</span><span><span class="bd m">Modificar</span>
+          <code>ReproductorViewModel</code>: lista de reproducción (criterio g)</span></h3>
+      <div class="co ">
+        <p>El criterio g pide un reproductor <strong>integral</strong>. Una lista es parte de ello. Añadimos lista y
+          navegación entre pistas.</p>
+      </div>
+      <p><span class="bd c">Crear</span> <code>screens/reproductor/ListaReproduccion.kt</code>:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaSource</span></span><span class="l"></span><span class="l"><span class="k">data</span> <span class="k">class</span> <span class="t">Pista</span>(<span class="k">val</span> titulo: <span class="t">String</span>, <span class="k">val</span> fuente: <span class="t">MediaSource</span>)</span><span class="l"></span><span class="l"><span class="k">object</span> <span class="t">ListaReproduccion</span> {</span><span class="l">    <span class="k">val</span> pistas = listOf(</span><span class="l">        <span class="t">Pista</span>(<span class="s">"Local"</span>, <span class="t">MediaSource</span>.<span class="t">Raw</span>(com.example.multimediaapp.<span class="t">R</span>.raw.media)),</span><span class="l">        <span class="t">Pista</span>(<span class="s">"Asset"</span>, <span class="t">MediaSource</span>.<span class="t">Asset</span>(<span class="s">"otro.mp3"</span>)),</span><span class="l">        <span class="t">Pista</span>(<span class="s">"Remoto"</span>, <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"</span>))</span><span class="l">    )</span><span class="l">}</span></pre>
+      </div>
+      <p><span class="bd m">Modificar</span> <code>ReproductorViewModel</code> (resultante completo):</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> android.app.<span class="t">Application</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">AndroidViewModel</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaController</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">ReproductorViewModel</span>(app: <span class="t">Application</span>) : <span class="t">AndroidViewModel</span>(app) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> controller = <span class="t">MediaController</span>(app.applicationContext)</span><span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = controller.state</span><span class="l"></span><span class="l chg">    <span class="k">private</span> <span class="k">val</span> _indice = <span class="t">MutableStateFlow</span>(<span class="nu">0</span>)              <span class="cm">// ← NUEVO</span></span><span class="l chg">    <span class="k">val</span> indice: <span class="t">StateFlow</span>&lt;<span class="t">Int</span>&gt; = _indice.asStateFlow()    <span class="cm">// ← NUEVO</span></span><span class="l"></span><span class="l chg">    <span class="k">fun</span> cargarPista(i: <span class="t">Int</span>) {                              <span class="cm">// ← NUEVO</span></span><span class="l">        _indice.value = i</span><span class="l">        controller.load(<span class="t">ListaReproduccion</span>.pistas[i].fuente)</span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> siguiente() {                                      <span class="cm">// ← NUEVO</span></span><span class="l">        <span class="k">val</span> n = (_indice.value + <span class="nu">1</span>) % <span class="t">ListaReproduccion</span>.pistas.size</span><span class="l">        cargarPista(n)</span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> anterior() {                                       <span class="cm">// ← NUEVO</span></span><span class="l">        <span class="k">val</span> n = (_indice.value - <span class="nu">1</span> + <span class="t">ListaReproduccion</span>.pistas.size) % <span class="t">ListaReproduccion</span>.pistas.size</span><span class="l">        cargarPista(n)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> play() = controller.play()</span><span class="l">    <span class="k">fun</span> pause() = controller.pause()</span><span class="l">    <span class="k">fun</span> stop() = controller.stop()</span><span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) = controller.seekTo(ms)</span><span class="l">    <span class="k">fun</span> position() = controller.position()</span><span class="l">    <span class="k">fun</span> duration() = controller.duration()</span><span class="l"></span><span class="l">    <span class="k">override</span> <span class="k">fun</span> onCleared() {</span><span class="l">        <span class="k">super</span>.onCleared()</span><span class="l">        controller.release()</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: sustituye la fila de las tres fuentes por
+        una lista navegable:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">val</span> indice <span class="k">by</span> vm.indice.collectAsState()</span><span class="l"><span class="t">Text</span>(<span class="s">"Pista: ${ListaReproduccion.pistas[indice].titulo}"</span>)</span><span class="l"><span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">    <span class="t">Button</span>(onClick = { vm.anterior() }) { <span class="t">Text</span>(<span class="s">"⏮"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.play() }) { <span class="t">Text</span>(<span class="s">"▶"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.pause() }) { <span class="t">Text</span>(<span class="s">"⏸"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.siguiente() }) { <span class="t">Text</span>(<span class="s">"⏭"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.stop() }) { <span class="t">Text</span>(<span class="s">"⏹"</span>) }</span><span class="l">}</span></pre>
+      </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> "⏭" y "⏮" cambian de pista (el
+          estado pasa por <code>Preparing</code> y queda en <code>Paused</code>); pulsa ▶ para oírla.</span></label>
+      <details class="q" id="p10">
+        <summary><span><b>P10</b> ¿Por qué <code>% pistas.size</code> en
+            <code>siguiente</code>/<code>anterior</code>?</span></summary>
+        <div class="ans">
+          <p>Para hacer la lista <strong>circular</strong>: al llegar al final, vuelve al principio sin
+            <code>IndexOutOfBoundsException</code>. En <code>anterior</code>, sumar <code>size</code> antes del
+            <code>%</code> evita resultados negativos en Kotlin (el <code>%</code> de negativos no es matemáticamente
+            módulo).</p>
+        </div>
+      </details>
+      <h3 id="b3-6"><span class="n">B3.6</span><span><span class="bd m">Modificar</span> <code>MediaController</code>:
+          excepción de red controlada (criterio e)</span></h3>
+      <p><strong>Añade</strong> al final de la clase <code>MediaController</code>:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">private</span> <span class="k">fun</span> hasInternet(): <span class="t">Boolean</span> {</span><span class="l">    <span class="k">val</span> cm = context.getSystemService(<span class="t">Context</span>.<span class="t">CONNECTIVITY_SERVICE</span>) <span class="k">as</span> android.net.<span class="t">ConnectivityManager</span></span><span class="l">    <span class="k">val</span> network = cm.activeNetwork ?: <span class="k">return</span> <span class="k">false</span></span><span class="l">    <span class="k">val</span> caps = cm.getNetworkCapabilities(network) ?: <span class="k">return</span> <span class="k">false</span></span><span class="l">    <span class="k">return</span> caps.hasCapability(android.net.<span class="t">NetworkCapabilities</span>.<span class="t">NET_CAPABILITY_INTERNET</span>)</span><span class="l">}</span></pre>
+      </div>
+      <p><strong>Modifica</strong> el inicio de <code>load()</code> (resultante del método):</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">fun</span> load(source: <span class="t">MediaSource</span>) {</span><span class="l chg">    <span class="k">if</span> (source <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Url</span> &amp;&amp; !hasInternet()) {   <span class="cm">// ← NUEVO</span></span><span class="l">        _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"Sin conexión a Internet"</span>)</span><span class="l">        <span class="k">return</span></span><span class="l">    }</span><span class="l">    release()</span><span class="l">    _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span><span class="l">    <span class="cm">// ... resto igual</span></span><span class="l">}</span></pre>
+      </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> activa modo avión, pulsa
+          "Remoto". Aparece error rojo <strong>sin crash</strong>.</span></label>
+      <div class="co e">
+        <p>📸 <strong>Evidencia para memoria:</strong> captura del error + fragmento del método.</p>
+      </div>
+      <details class="q" id="p11">
+        <summary><span><b>P11</b> ¿Por qué comprobamos red antes de <code>release()</code> y no después?</span>
+        </summary>
+        <div class="ans">
+          <p>Porque si no hay red, <strong>no tiene sentido liberar</strong> el reproductor actual (podría estar
+            reproduciendo algo local). Comprobar primero evita cortar la reproducción en curso por un fallo de red que
+            solo afecta a la nueva fuente remota.</p>
+        </div>
+      </details>
+      <h3 id="b3-7"><span class="n">B3.7</span><span><span class="bd m">Modificar</span> <code>MediaController</code>:
+          captura de audio (criterio b completo)</span></h3>
+      <div class="co ">
+        <p>El criterio b incluye <strong>captura</strong>. Añadimos grabación con <code>MediaRecorder</code> y la
+          reproducimos con el mismo controlador. <strong>Obligatorio</strong>, no ampliación.</p>
+      </div>
+      <p><span class="bd c">Crear</span> <code>media/AudioRecorder.kt</code>:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span><span class="l"></span><span class="l"><span class="k">import</span> android.content.<span class="t">Context</span></span><span class="l"><span class="k">import</span> android.media.<span class="t">MediaRecorder</span></span><span class="l"><span class="k">import</span> android.os.<span class="t">Build</span></span><span class="l"><span class="k">import</span> java.io.<span class="t">File</span></span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">AudioRecorder</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">var</span> recorder: <span class="t">MediaRecorder</span>? = <span class="k">null</span></span><span class="l">    <span class="k">private</span> <span class="k">var</span> archivo: <span class="t">File</span>? = <span class="k">null</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> start(): <span class="t">File</span> {</span><span class="l">        <span class="k">val</span> f = <span class="t">File</span>(context.cacheDir, <span class="s">"grabacion_${System.currentTimeMillis()}.m4a"</span>)</span><span class="l">        archivo = f</span><span class="l">        recorder = <span class="k">if</span> (<span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="t">Build</span>.<span class="t">VERSION_CODES</span>.<span class="t">S</span>) {</span><span class="l">            <span class="t">MediaRecorder</span>(context)</span><span class="l">        } <span class="k">else</span> {</span><span class="l">            <span class="a">@Suppress</span>(<span class="s">"DEPRECATION"</span>)</span><span class="l">            <span class="t">MediaRecorder</span>()</span><span class="l">        }.apply {</span><span class="l">            setAudioSource(<span class="t">MediaRecorder</span>.<span class="t">AudioSource</span>.<span class="t">MIC</span>)</span><span class="l">            setOutputFormat(<span class="t">MediaRecorder</span>.<span class="t">OutputFormat</span>.<span class="t">MPEG_4</span>)</span><span class="l">            setAudioEncoder(<span class="t">MediaRecorder</span>.<span class="t">AudioEncoder</span>.<span class="t">AAC</span>)</span><span class="l">            setOutputFile(f.absolutePath)</span><span class="l">            prepare()</span><span class="l">            start()</span><span class="l">        }</span><span class="l">        <span class="k">return</span> f</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> stop(): <span class="t">File</span>? {</span><span class="l">        recorder?.let {</span><span class="l">            <span class="k">it</span>.stop()</span><span class="l">            <span class="k">it</span>.release()</span><span class="l">        }</span><span class="l">        recorder = <span class="k">null</span></span><span class="l">        <span class="k">return</span> archivo</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <p><span class="bd m">Modificar</span> <code>ReproductorViewModel</code> (resultante completo, con grabación):</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> android.app.<span class="t">Application</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">AndroidViewModel</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">AudioRecorder</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaController</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaSource</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"><span class="k">import</span> java.io.<span class="t">File</span></span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">ReproductorViewModel</span>(app: <span class="t">Application</span>) : <span class="t">AndroidViewModel</span>(app) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> controller = <span class="t">MediaController</span>(app.applicationContext)</span><span class="l chg">    <span class="k">private</span> <span class="k">val</span> recorder = <span class="t">AudioRecorder</span>(app.applicationContext)   <span class="cm">// ← NUEVO</span></span><span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = controller.state</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _indice = <span class="t">MutableStateFlow</span>(<span class="nu">0</span>)</span><span class="l">    <span class="k">val</span> indice: <span class="t">StateFlow</span>&lt;<span class="t">Int</span>&gt; = _indice.asStateFlow()</span><span class="l"></span><span class="l chg">    <span class="k">private</span> <span class="k">val</span> _grabando = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)               <span class="cm">// ← NUEVO</span></span><span class="l chg">    <span class="k">val</span> grabando: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _grabando.asStateFlow()    <span class="cm">// ← NUEVO</span></span><span class="l"></span><span class="l chg">    <span class="k">private</span> <span class="k">var</span> ultimaGrabacion: <span class="t">File</span>? = <span class="k">null</span>                     <span class="cm">// ← NUEVO</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> cargarPista(i: <span class="t">Int</span>) {</span><span class="l">        _indice.value = i</span><span class="l">        controller.load(<span class="t">ListaReproduccion</span>.pistas[i].fuente)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> siguiente() {</span><span class="l">        cargarPista((_indice.value + <span class="nu">1</span>) % <span class="t">ListaReproduccion</span>.pistas.size)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> anterior() {</span><span class="l">        cargarPista((_indice.value - <span class="nu">1</span> + <span class="t">ListaReproduccion</span>.pistas.size) % <span class="t">ListaReproduccion</span>.pistas.size)</span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> iniciarGrabacion() {                                      <span class="cm">// ← NUEVO</span></span><span class="l">        recorder.start()</span><span class="l">        _grabando.value = <span class="k">true</span></span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> detenerGrabacion() {                                      <span class="cm">// ← NUEVO</span></span><span class="l">        ultimaGrabacion = recorder.stop()</span><span class="l">        _grabando.value = <span class="k">false</span></span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> reproducirGrabacion() {                                   <span class="cm">// ← NUEVO</span></span><span class="l">        ultimaGrabacion?.let { controller.load(<span class="t">MediaSource</span>.<span class="t">Archivo</span>(<span class="k">it</span>.absolutePath)) }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> play() = controller.play()</span><span class="l">    <span class="k">fun</span> pause() = controller.pause()</span><span class="l">    <span class="k">fun</span> stop() = controller.stop()</span><span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) = controller.seekTo(ms)</span><span class="l">    <span class="k">fun</span> position() = controller.position()</span><span class="l">    <span class="k">fun</span> duration() = controller.duration()</span><span class="l"></span><span class="l">    <span class="k">override</span> <span class="k">fun</span> onCleared() {</span><span class="l">        <span class="k">super</span>.onCleared()</span><span class="l">        <span class="k">if</span> (_grabando.value) recorder.stop()</span><span class="l">        controller.release()</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: añade una fila de grabación y el permiso en
+        runtime:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">import</span> androidx.activity.compose.rememberLauncherForActivityResult</span><span class="l"><span class="k">import</span> androidx.activity.result.contract.<span class="t">ActivityResultContracts</span></span><span class="l"><span class="k">import</span> android.<span class="t">Manifest</span></span><span class="l"><span class="k">import</span> android.content.pm.<span class="t">PackageManager</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span><span class="l"><span class="k">import</span> androidx.core.content.<span class="t">ContextCompat</span></span><span class="l"></span><span class="l"><span class="cm">// dentro de ReproductorScreen:</span></span><span class="l"><span class="k">val</span> context = <span class="t">LocalContext</span>.current</span><span class="l"><span class="k">val</span> grabando <span class="k">by</span> vm.grabando.collectAsState()</span><span class="l"><span class="k">val</span> permisoLauncher = rememberLauncherForActivityResult(</span><span class="l">    <span class="t">ActivityResultContracts</span>.<span class="t">RequestPermission</span>()</span><span class="l">) { concedido -&gt; <span class="k">if</span> (concedido) vm.iniciarGrabacion() }</span><span class="l"></span><span class="l"><span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">    <span class="t">Button</span>(onClick = {</span><span class="l">        <span class="k">val</span> ok = <span class="t">ContextCompat</span>.checkSelfPermission(context, <span class="t">Manifest</span>.permission.<span class="t">RECORD_AUDIO</span>) ==</span><span class="l">                <span class="t">PackageManager</span>.<span class="t">PERMISSION_GRANTED</span></span><span class="l">        <span class="k">if</span> (ok) vm.iniciarGrabacion() <span class="k">else</span> permisoLauncher.launch(<span class="t">Manifest</span>.permission.<span class="t">RECORD_AUDIO</span>)</span><span class="l">    }, enabled = !grabando) { <span class="t">Text</span>(<span class="s">"🎙 Grabar"</span>) }</span><span class="l"></span><span class="l">    <span class="t">Button</span>(onClick = { vm.detenerGrabacion() }, enabled = grabando) { <span class="t">Text</span>(<span class="s">"⏹ Parar"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.reproducirGrabacion() }) { <span class="t">Text</span>(<span class="s">"▶ Reproducir grabación"</span>) }</span><span class="l">}</span></pre>
+      </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> graba 3 s, para, reproduce. Se
+          oye la grabación.</span></label>
+      <div class="co e">
+        <p>📸 <strong>Evidencia:</strong> captura del flujo + fragmento de <code>AudioRecorder</code> +
+          <code>onCleared</code>.</p>
+      </div>
+      <details class="q" id="p12">
+        <summary><span><b>P12</b> ¿Por qué <code>MediaRecorder(context)</code> en API 31+ y <code>MediaRecorder()</code>
+            en versiones anteriores?</span></summary>
+        <div class="ans">
+          <p>El constructor sin argumentos está <strong>deprecado</strong> en API 31+. El nuevo recibe
+            <code>Context</code> para resolver recursos internos. Usamos la rama según
+            <code>Build.VERSION.SDK_INT</code> para cubrir ambos casos sin warnings.</p>
+        </div>
+      </details>
+      <h3 id="b3-8"><span class="n">B3.8</span><span><span class="bd m">Modificar</span> <code>MediaController</code>:
+          vídeo y <code>onCompletion</code> explícito (criterio e completo)</span></h3>
+      <div class="co ">
+        <p>El criterio e pide "tipos de media". Añadimos <strong>vídeo</strong> y un <strong>evento explícito</strong>
+          (<code>onCompletion</code>) con feedback.</p>
+      </div>
+      <p><span class="bd m">Modificar</span> <code>MediaController</code>: añade un flag de tipo y un callback de
+        finalización observable.</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="cm">// Añade al inicio de la clase:</span></span><span class="l"><span class="k">private</span> <span class="k">val</span> _completado = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)</span><span class="l"><span class="k">val</span> completado: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _completado.asStateFlow()</span><span class="l"></span><span class="l"><span class="cm">// En setOnCompletionListener:</span></span><span class="l">setOnCompletionListener {</span><span class="l">    _state.value = <span class="t">MediaState</span>.<span class="t">Completed</span></span><span class="l">    _completado.value = <span class="k">true</span></span><span class="l">}</span><span class="l"></span><span class="l"><span class="cm">// En load(), tras release():</span></span><span class="l">_completado.value = <span class="k">false</span></span><span class="l"></span><span class="l"><span class="cm">// En play(), justo antes de it.start():</span></span><span class="l">_completado.value = <span class="k">false</span></span></pre>
+      </div>
+      <p><span class="bd m">Modificar</span> <code>ReproductorViewModel</code>: expón <code>completado</code> y añade
+        una fuente de vídeo.</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">val</span> completado: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = controller.completado</span><span class="l"></span><span class="l"><span class="k">fun</span> cargarVideo() = controller.load(</span><span class="l">    <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://samplelib.com/mp4/sample-5s.mp4"</span>)</span><span class="l">)</span></pre>
+      </div>
+      <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: añade botón de vídeo y feedback de
+        finalización.</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">val</span> completado <span class="k">by</span> vm.completado.collectAsState()</span><span class="l"><span class="k">if</span> (completado) <span class="t">Text</span>(<span class="s">"✅ Reproducción completada"</span>, color = <span class="t">MaterialTheme</span>.colorScheme.primary)</span><span class="l"><span class="t">Button</span>(onClick = { vm.cargarVideo() }) { <span class="t">Text</span>(<span class="s">"Vídeo"</span>) }</span></pre>
+      </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> pulsa "Vídeo"; al terminar,
+          aparece "✅ Reproducción completada". El audio sigue funcionando.</span></label>
+      <details class="q" id="p13">
+        <summary><span><b>P13</b> ¿Por qué <code>MediaPlayer</code> sirve para audio y vídeo con el mismo
+            controlador?</span></summary>
+        <div class="ans">
+          <p>Porque <code>MediaPlayer</code> abstrae el <strong>contenedor</strong> y los <strong>códecs</strong>; el
+            tipo de media (audio/vídeo) se deduce del archivo. Para vídeo necesitarías además un
+            <code>SurfaceView</code>/<code>TextureView</code> donde renderizar, pero el <strong>control</strong>
+            (estados, errores, seek) es idéntico. En esta práctica usamos solo el control; el render de vídeo es
+            ampliación.</p>
+        </div>
+      </details>
+      <h3 id="b3-9"><span class="n">B3.9</span><span>Ampliaciones — Reproductor</span></h3>
+      <div class="amps">
+        <div class="amp">
+          <div class="ah"><span class="id">A1</span>Render de vídeo con <code>AndroidView</code><span
+              class="lv f">fácil</span><span class="chip">30 min</span></div><button type="button" class="mini">Ver
+            pista</button>
+          <div class="hint" hidden>envuelve un <code>VideoView</code> o <code>SurfaceView</code> en
+            <code>AndroidView</code>. Pasa el <code>Surface</code> al <code>MediaPlayer</code> con
+            <code>setSurface</code>. El control sigue siendo el mismo.</div>
+        </div>
+        <div class="amp">
+          <div class="ah"><span class="id">A2</span>Notificación persistente con <code>MediaSession</code><span
+              class="lv mm">media</span><span class="chip">2 h</span></div><button type="button" class="mini">Ver
+            pista</button>
+          <div class="hint" hidden><code>MediaSessionCompat</code> + <code>NotificationCompat.MediaStyle</code>. Expón
+            play/pause/stop a la notificación con <code>setMediaButtonReceiver</code>.</div>
+        </div>
+        <div class="amp">
+          <div class="ah"><span class="id">A3</span>Migrar a ExoPlayer/Media3<span class="lv a2">avanzada</span><span
+              class="chip">4 h</span></div><button type="button" class="mini">Ver pista</button>
+          <div class="hint" hidden>dependencia <code>androidx.media3:media3-exoplayer</code>. Sustituye
+            <code>MediaPlayer</code> por <code>ExoPlayer.Builder(context).build()</code>. Estados vía
+            <code>Player.Listener</code> (<code>onPlaybackStateChanged</code>, <code>onPlayerError</code>). Mantén
+            <code>MediaState</code> como adaptador para no romper la UI.</div>
+        </div>
+      </div>
+    </section>
+    <section class="blk" id="b4" data-k="canvas">
+      <h2 data-t="B4 Pantalla Pizarra"><span class="tag">B4</span>Pantalla Pizarra<span class="meta">criterio f — 2,5
+          h</span></h2>
+      <div class="lab" style="--k:var(--blue)">
+        <div class="lh">Laboratorio: trazos y animación<span>Dibuja con el ratón o el dedo y activa la animación sobre
+            el último trazo.</span></div>
+        <div class="lb">
+          <div class="row" id="pz-sw"><span class="swatch on" style="background:#1b1d2a" data-c="#1b1d2a"></span><span
+              class="swatch" style="background:#e11d48" data-c="#e11d48"></span><span class="swatch"
+              style="background:#1769d1" data-c="#1769d1"></span><button class="btn p" id="pz-an">Animar</button><button
+              class="btn" id="pz-cl">Limpiar</button></div>
+          <canvas id="pz" height="260"></canvas>
+          <p class="info" id="pz-i"></p>
+          <p>El punto avanza según <code>t = (frame % 2 s) / 2 s</code> y se coloca en <code>t × longitud</code> del
+            trazo, igual que hace <code>PathMeasure.getPos</code> en tu código.</p>
+        </div>
+      </div>
+      <h3 id="b4-1"><span class="n">B4.1</span><span><span class="bd c">Crear</span>
+          <code>screens/pizarra/PizarraViewModel.kt</code></span></h3>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span><span class="l"></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Canvas</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Color</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Paint</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Path</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">ViewModel</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"></span><span class="l"><span class="k">data</span> <span class="k">class</span> <span class="t">Trazo</span>(<span class="k">val</span> path: <span class="t">Path</span>, <span class="k">val</span> color: <span class="t">Int</span>, <span class="k">val</span> grosor: <span class="t">Float</span>, <span class="k">val</span> <span class="k">version</span>: <span class="t">Int</span> = <span class="nu">0</span>)</span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">PizarraViewModel</span> : <span class="t">ViewModel</span>() {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _trazos = <span class="t">MutableStateFlow</span>&lt;<span class="t">List</span>&lt;<span class="t">Trazo</span>&gt;&gt;(emptyList())</span><span class="l">    <span class="k">val</span> trazos: <span class="t">StateFlow</span>&lt;<span class="t">List</span>&lt;<span class="t">Trazo</span>&gt;&gt; = _trazos.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _colorActual = <span class="t">MutableStateFlow</span>(<span class="t">Color</span>.<span class="t">BLACK</span>)</span><span class="l">    <span class="k">val</span> colorActual: <span class="t">StateFlow</span>&lt;<span class="t">Int</span>&gt; = _colorActual.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _animar = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)              <span class="cm">// ← para B4.4</span></span><span class="l">    <span class="k">val</span> animar: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _animar.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">var</span> pathActual: <span class="t">Path</span>? = <span class="k">null</span></span><span class="l">    <span class="k">private</span> <span class="k">var</span> <span class="k">version</span> = <span class="nu">0</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> cambiarColor(color: <span class="t">Int</span>) { _colorActual.value = color }</span><span class="l"></span><span class="l">    <span class="k">fun</span> iniciarTrazo(x: <span class="t">Float</span>, y: <span class="t">Float</span>) {</span><span class="l">        pathActual = <span class="t">Path</span>().apply { moveTo(x, y) }</span><span class="l">        <span class="k">version</span> = <span class="nu">0</span></span><span class="l">        _trazos.value = _trazos.value + <span class="t">Trazo</span>(pathActual!!, _colorActual.value, <span class="nu">8f</span>)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> continuarTrazo(x: <span class="t">Float</span>, y: <span class="t">Float</span>) {</span><span class="l">        <span class="k">val</span> p = pathActual ?: <span class="k">return</span></span><span class="l">        p.lineTo(x, y)</span><span class="l">        <span class="k">version</span>++   <span class="cm">// el Path es siempre el mismo objeto: sin un dato que cambie, StateFlow no emitiría</span></span><span class="l">        <span class="cm">// Reemplaza el último trazo con la versión actualizada</span></span><span class="l">        _trazos.value = _trazos.value.dropLast(<span class="nu">1</span>) + <span class="t">Trazo</span>(p, _colorActual.value, <span class="nu">8f</span>, <span class="k">version</span>)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> finalizarTrazo() { pathActual = <span class="k">null</span> }</span><span class="l"></span><span class="l">    <span class="k">fun</span> limpiar() { _trazos.value = emptyList() }</span><span class="l"></span><span class="l">    <span class="k">fun</span> toggleAnimar() { _animar.value = !_animar.value }     <span class="cm">// ← para B4.4</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> exportarBitmap(ancho: <span class="t">Int</span>, alto: <span class="t">Int</span>): <span class="t">Bitmap</span> {</span><span class="l">        <span class="k">val</span> bmp = <span class="t">Bitmap</span>.createBitmap(ancho.coerceAtLeast(<span class="nu">1</span>), alto.coerceAtLeast(<span class="nu">1</span>), <span class="t">Bitmap</span>.<span class="t">Config</span>.<span class="t">ARGB_8888</span>)</span><span class="l">        <span class="k">val</span> canvas = <span class="t">Canvas</span>(bmp)</span><span class="l">        canvas.drawColor(<span class="t">Color</span>.<span class="t">WHITE</span>)</span><span class="l">        _trazos.value.forEach { t -&gt;</span><span class="l">            <span class="k">val</span> paint = <span class="t">Paint</span>().apply {</span><span class="l">                color = t.color; strokeWidth = t.grosor</span><span class="l">                style = <span class="t">Paint</span>.<span class="t">Style</span>.<span class="t">STROKE</span>; isAntiAlias = <span class="k">true</span></span><span class="l">            }</span><span class="l">            canvas.drawPath(t.path, paint)</span><span class="l">        }</span><span class="l">        <span class="k">return</span> bmp</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <details class="q" id="p14">
+        <summary><span><b>P14</b> ¿Por qué <code>dropLast(1) + Trazo(...)</code> en <code>continuarTrazo</code>?</span>
+        </summary>
+        <div class="ans">
+          <p>Porque en cada evento de movimiento <strong>reemplazamos</strong> el trazo en curso. Sin
+            <code>dropLast(1)</code>, acumularíamos un trazo por píxel movido (miles), consumiendo memoria. Es
+            actualización in-place del último trazo. Como el <code>Path</code> es siempre el mismo objeto,
+            <code>Trazo</code> lleva un contador <code>version</code> que cambia en cada punto: así la lista nueva
+            <strong>no es igual</strong> a la anterior y <code>StateFlow</code> emite. Si fuera igual,
+            <code>StateFlow</code> la ignoraría (conflación por <code>equals</code>) y el canvas no se redibujaría
+            mientras dibujas.</p>
+        </div>
+      </details>
+      <h3 id="b4-2"><span class="n">B4.2</span><span><span class="bd m">Modificar</span>
+          <code>screens/pizarra/PizarraScreen.kt</code> (resultante completo, <strong>con animación
+            funcional</strong>)</span></h3>
+      <div class="co ">
+        <p>La animación se incluye ya en esta versión (no en un paso posterior) para que la app <strong>funcione de una
+            vez</strong>. El bloque B4.4 solo explica y pide evidencia.</p>
+      </div>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span><span class="l"></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Paint</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">PathMeasure</span></span><span class="l"><span class="k">import</span> androidx.compose.foundation.<span class="t">Canvas</span></span><span class="l"><span class="k">import</span> androidx.compose.foundation.gestures.detectDragGestures</span><span class="l"><span class="k">import</span> androidx.compose.foundation.layout.*</span><span class="l"><span class="k">import</span> androidx.compose.material3.*</span><span class="l"><span class="k">import</span> androidx.compose.runtime.*</span><span class="l"><span class="k">import</span> androidx.compose.ui.<span class="t">Modifier</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.geometry.<span class="t">Offset</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.graphics.<span class="t">Color</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.graphics.drawscope.drawIntoCanvas</span><span class="l"><span class="k">import</span> androidx.compose.ui.graphics.nativeCanvas</span><span class="l"><span class="k">import</span> androidx.compose.ui.input.pointer.pointerInput</span><span class="l"><span class="k">import</span> androidx.compose.ui.layout.onSizeChanged</span><span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.unit.dp</span><span class="l"><span class="k">import</span> androidx.lifecycle.viewmodel.compose.viewModel</span><span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">Screen</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.utils.<span class="t">ImageExporter</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">PizarraScreen</span>(</span><span class="l">    onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>,</span><span class="l">    vm: <span class="t">PizarraViewModel</span> = viewModel()</span><span class="l">) {</span><span class="l">    <span class="k">val</span> trazos <span class="k">by</span> vm.trazos.collectAsState()</span><span class="l">    <span class="k">val</span> color <span class="k">by</span> vm.colorActual.collectAsState()</span><span class="l">    <span class="k">val</span> animar <span class="k">by</span> vm.animar.collectAsState()</span><span class="l">    <span class="k">val</span> context = <span class="t">LocalContext</span>.current</span><span class="l">    <span class="k">var</span> tamaño <span class="k">by</span> remember { mutableStateOf(<span class="nu">0</span> to <span class="nu">0</span>) }</span><span class="l">    <span class="k">var</span> frame <span class="k">by</span> remember { mutableLongStateOf(<span class="nu">0L</span>) }</span><span class="l"></span><span class="l">    <span class="cm">// Bucle de animación: solo corre cuando "animar" es true</span></span><span class="l">    <span class="t">LaunchedEffect</span>(animar) {</span><span class="l">        <span class="k">while</span> (animar) {</span><span class="l">            withFrameNanos { frame = <span class="k">it</span> }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="t">Column</span>(<span class="t">Modifier</span>.fillMaxSize().padding(<span class="nu">16</span>.dp)) {</span><span class="l">        <span class="t">Text</span>(<span class="s">"Pizarra"</span>, style = <span class="t">MaterialTheme</span>.typography.headlineMedium)</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            listOf(android.graphics.<span class="t">Color</span>.<span class="t">BLACK</span>, android.graphics.<span class="t">Color</span>.<span class="t">RED</span>, android.graphics.<span class="t">Color</span>.<span class="t">BLUE</span>)</span><span class="l">                .forEach { c -&gt; <span class="t">Button</span>(onClick = { vm.cambiarColor(c) }) { <span class="t">Text</span>(<span class="k">if</span> (c == color) <span class="s">"●"</span> <span class="k">else</span> <span class="s">"○"</span>) } }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { vm.limpiar() }) { <span class="t">Text</span>(<span class="s">"Limpiar"</span>) }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { vm.toggleAnimar() }) { <span class="t">Text</span>(<span class="k">if</span> (animar) <span class="s">"Parar"</span> <span class="k">else</span> <span class="s">"Animar"</span>) }</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Canvas</span>(</span><span class="l">            modifier = <span class="t">Modifier</span></span><span class="l">                .fillMaxWidth().weight(<span class="nu">1f</span>).padding(<span class="nu">8</span>.dp)</span><span class="l">                .onSizeChanged { tamaño = <span class="k">it</span>.width to <span class="k">it</span>.height }</span><span class="l">                .pointerInput(<span class="t">Unit</span>) {</span><span class="l">                    detectDragGestures(</span><span class="l">                        onDragStart = { vm.iniciarTrazo(<span class="k">it</span>.x, <span class="k">it</span>.y) },</span><span class="l">                        onDrag = { change, _ -&gt;</span><span class="l">                            change.consume()</span><span class="l">                            vm.continuarTrazo(change.position.x, change.position.y)</span><span class="l">                        },</span><span class="l">                        onDragEnd = { vm.finalizarTrazo() }</span><span class="l">                    )</span><span class="l">                }</span><span class="l">        ) {</span><span class="l">            drawIntoCanvas { canvas -&gt;</span><span class="l">                trazos.forEach { t -&gt;</span><span class="l">                    <span class="k">val</span> paint = <span class="t">Paint</span>().apply {</span><span class="l">                        color = t.color; strokeWidth = t.grosor</span><span class="l">                        style = <span class="t">Paint</span>.<span class="t">Style</span>.<span class="t">STROKE</span>; isAntiAlias = <span class="k">true</span></span><span class="l">                    }</span><span class="l">                    canvas.nativeCanvas.drawPath(t.path, paint)</span><span class="l">                }</span><span class="l">            }</span><span class="l">            <span class="cm">// Punto animado sobre el último trazo</span></span><span class="l">            <span class="k">if</span> (animar &amp;&amp; trazos.isNotEmpty()) {</span><span class="l">                frame <span class="cm">// fuerza recomposición al cambiar frame</span></span><span class="l">                <span class="k">val</span> t = (frame % <span class="nu">2_000_000_000L</span>) / <span class="nu">2_000_000_000f</span></span><span class="l">                <span class="k">val</span> pm = <span class="t">PathMeasure</span>(trazos.last().path, <span class="k">false</span>)</span><span class="l">                <span class="k">val</span> pos = <span class="t">FloatArray</span>(<span class="nu">2</span>)</span><span class="l">                pm.getPos(t * pm.length, pos)</span><span class="l">                drawCircle(<span class="t">Color</span>.<span class="t">Magenta</span>, radius = <span class="nu">12f</span>, center = <span class="t">Offset</span>(pos[<span class="nu">0</span>], pos[<span class="nu">1</span>]))</span><span class="l">            }</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(onClick = {</span><span class="l">                <span class="k">val</span> bmp = vm.exportarBitmap(tamaño.first, tamaño.second)</span><span class="l">                <span class="t">ImageExporter</span>.guardarEnGaleria(context, bmp, <span class="s">"pizarra_${System.currentTimeMillis()}.png"</span>)</span><span class="l">            }) { <span class="t">Text</span>(<span class="s">"Exportar PNG"</span>) }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Reproductor</span>.route) }) { <span class="t">Text</span>(<span class="s">"Volver"</span>) }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <details class="q" id="p15">
+        <summary><span><b>P15</b> ¿Por qué <code>withFrameNanos</code> dentro de
+            <code>LaunchedEffect(animar)</code>?</span></summary>
+        <div class="ans">
+          <p><code>withFrameNanos</code> suspende hasta el siguiente frame (~16 ms). Al cambiar <code>frame</code>,
+            Compose <strong>recompone</strong> y redibuja el canvas, moviendo el punto. Sin este bucle, el punto
+            quedaría estático. <code>LaunchedEffect(animar)</code> cancela el bucle automáticamente al parar.</p>
+        </div>
+      </details>
+      <details class="q" id="p16">
+        <summary><span><b>P16</b> ¿Por qué <code>change.consume()</code> en <code>onDrag</code>?</span></summary>
+        <div class="ans">
+          <p>Indica al sistema que el gesto ya está manejado y evita que otros componentes (scroll) lo intercepten. Sin
+            <code>consume()</code>, el canvas podría perder eventos frente al scroll del <code>Column</code>.</p>
+        </div>
+      </details>
+      <h3 id="b4-3"><span class="n">B4.3</span><span><span class="bd c">Crear</span> <code>utils/ImageExporter.kt</code>
+          (versión inicial, <strong>con firma definitiva</strong>)</span></h3>
+      <div class="co ">
+        <p>Usamos <strong>una sola firma</strong> desde el principio (con <code>formato</code> y <code>calidad</code>
+          opcionales) para no romper llamadas en B5.3.</p>
+      </div>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.utils</span><span class="l"></span><span class="l"><span class="k">import</span> android.content.<span class="t">ContentValues</span></span><span class="l"><span class="k">import</span> android.content.<span class="t">Context</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span><span class="l"><span class="k">import</span> android.os.<span class="t">Build</span></span><span class="l"><span class="k">import</span> android.os.<span class="t">Environment</span></span><span class="l"><span class="k">import</span> android.provider.<span class="t">MediaStore</span></span><span class="l"></span><span class="l"><span class="k">object</span> <span class="t">ImageExporter</span> {</span><span class="l">    <span class="k">fun</span> guardarEnGaleria(</span><span class="l">        context: <span class="t">Context</span>,</span><span class="l">        bitmap: <span class="t">Bitmap</span>,</span><span class="l">        nombre: <span class="t">String</span>,</span><span class="l">        formato: <span class="t">Bitmap</span>.<span class="t">CompressFormat</span> = <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">PNG</span>,</span><span class="l">        calidad: <span class="t">Int</span> = <span class="nu">100</span></span><span class="l">    ) {</span><span class="l">        <span class="k">val</span> mime = <span class="k">when</span> (formato) {</span><span class="l">            <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">JPEG</span> -&gt; <span class="s">"image/jpeg"</span></span><span class="l">            <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">WEBP_LOSSY</span>, <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">WEBP_LOSSLESS</span> -&gt; <span class="s">"image/webp"</span></span><span class="l">            <span class="k">else</span> -&gt; <span class="s">"image/png"</span></span><span class="l">        }</span><span class="l">        <span class="k">val</span> valores = <span class="t">ContentValues</span>().apply {</span><span class="l">            put(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">DISPLAY_NAME</span>, nombre)</span><span class="l">            put(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">MIME_TYPE</span>, mime)</span><span class="l">            <span class="k">if</span> (<span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="t">Build</span>.<span class="t">VERSION_CODES</span>.<span class="t">Q</span>) {</span><span class="l">                put(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">RELATIVE_PATH</span>, <span class="t">Environment</span>.<span class="t">DIRECTORY_PICTURES</span>)</span><span class="l">            }</span><span class="l">        }</span><span class="l">        <span class="k">val</span> uri = context.contentResolver.insert(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">EXTERNAL_CONTENT_URI</span>, valores)</span><span class="l">        uri?.let {</span><span class="l">            context.contentResolver.openOutputStream(<span class="k">it</span>)?.use { out -&gt;</span><span class="l">                bitmap.compress(formato, calidad, out)</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div><label class="ver"><input type="checkbox" data-s="b4"><span><b>Verifica:</b> dibuja, pulsa "Animar" (punto
+          magenta recorre el trazo), "Parar", "Exportar PNG" (imagen en galería).</span></label>
+      <div class="co e">
+        <p>📸 <strong>Evidencia:</strong> gif del punto + captura de galería.</p>
+      </div>
+      <details class="q" id="p17">
+        <summary><span><b>P17</b> ¿Por qué la firma incluye <code>formato</code> y <code>calidad</code> desde el
+            inicio?</span></summary>
+        <div class="ans">
+          <p>Para <strong>no romper llamadas</strong> cuando en B5.3 añadamos JPG/WebP. Si la firma cambiara, habría que
+            editar también <code>PizarraScreen</code>. Con parámetros opcionales, la llamada de Pizarra sigue válida y
+            la de Procesamiento puede pasar formato/calidad.</p>
+        </div>
+      </details>
+      <h3 id="b4-4"><span class="n">B4.4</span><span>Evidencia de la animación (criterio f)</span></h3>
+      <div class="co ">
+        <p>La animación ya está implementada en B4.2. Este bloque solo pide <strong>explicarla y evidenciarla</strong>.
+        </p>
+      </div>
+      <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
+      <div class="code">
+        <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="h">## Criterio f) Animación</span></span><span class="l">- Implementación: <span class="s">`PathMeasure`</span> recorre el último trazo; <span class="s">`withFrameNanos`</span> redibuja.</span><span class="l">- Evidencia: gif del punto magenta + fragmento de código del <span class="s">`LaunchedEffect`</span> y del bloque <span class="s">`if (animar)`</span>.</span><span class="l">- Explicación: el punto avanza en 2 s sobre la longitud del path; al llegar al final, reinicia.</span></pre>
+      </div>
+      <h3 id="b4-5"><span class="n">B4.5</span><span>Ampliaciones — Pizarra</span></h3>
+      <div class="amps">
+        <div class="amp">
+          <div class="ah"><span class="id">A4</span>Grosor por presión<span class="lv f">fácil</span><span
+              class="chip">20 min</span></div><button type="button" class="mini">Ver pista</button>
+          <div class="hint" hidden><code>change.pressure</code> en <code>detectDragGestures</code>;
+            <code>grosor = 4f + change.pressure * 8f</code>.</div>
+        </div>
+        <div class="amp">
+          <div class="ah"><span class="id">A5</span>Deshacer/Rehacer<span class="lv mm">media</span><span class="chip">1
+              h</span></div><button type="button" class="mini">Ver pista</button>
+          <div class="hint" hidden><code>ArrayDeque&lt;List&lt;Trazo&gt;&gt;</code> para deshacer y otra para rehacer.
+            Antes de <code>iniciarTrazo</code>, apila el estado.</div>
+        </div>
+      </div>
+    </section>
+    <section class="blk" id="b5" data-k="img">
+      <h2 data-t="B5 Pantalla Procesamiento"><span class="tag">B5</span>Pantalla Procesamiento<span
+          class="meta">criterios c, d — 2 h</span></h2>
+      <div class="lab" style="--k:#b07d00">
+        <div class="lh">Laboratorio: ColorMatrix y formatos<span>Edita la matriz 4×5 y compara cuánto pesa cada formato
+            según el contenido.</span></div>
+        <div class="lb">
+          <div class="cols">
+            <div>
+              <div class="row"><button class="btn on" data-sc="foto">Fotografía</button><button class="btn"
+                  data-sc="dibujo">Dibujo plano</button></div>
+              <canvas id="im-src" width="240" height="150"></canvas>
+            </div>
+            <div>
+              <div class="row" id="im-pre"><button class="btn" data-p="o">Original</button><button class="btn"
+                  data-p="g">Gris</button><button class="btn" data-p="s">Sepia</button><button class="btn"
+                  data-p="i">Invertido</button></div>
+              <canvas id="im-dst" width="240" height="150"></canvas>
+            </div>
+          </div>
+          <p><b>Matriz</b> (filas R, G, B, A; columnas R, G, B, A y desplazamiento)</p>
+          <div class="mx" id="im-mx"></div>
+          <p><b>Peso al exportar</b> la imagen procesada</p>
+          <div class="row">JPG <input type="range" id="im-jq" min="10" max="100" value="90"> <output
+              id="im-jqo">90</output>&nbsp; WebP <input type="range" id="im-wq" min="10" max="100" value="80"> <output
+              id="im-wqo">80</output></div>
+          <div id="im-f"></div>
+          <p class="info" id="im-n"></p>
+        </div>
+      </div>
+      <h3 id="b5-1"><span class="n">B5.1</span><span><span class="bd c">Crear</span>
+          <code>screens/procesamiento/ProcesamientoViewModel.kt</code></span></h3>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span><span class="l"></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Canvas</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">ColorMatrix</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">ColorMatrixColorFilter</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Paint</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">ViewModel</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"></span><span class="l"><span class="k">enum</span> <span class="k">class</span> <span class="t">Filtro</span> { <span class="t">NINGUNO</span>, <span class="t">GRIS</span>, <span class="t">SEPIA</span>, <span class="t">INVERTIDO</span> }</span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">ProcesamientoViewModel</span> : <span class="t">ViewModel</span>() {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _original = <span class="t">MutableStateFlow</span>&lt;<span class="t">Bitmap</span>?&gt;(<span class="k">null</span>)</span><span class="l">    <span class="k">val</span> original: <span class="t">StateFlow</span>&lt;<span class="t">Bitmap</span>?&gt; = _original.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _procesada = <span class="t">MutableStateFlow</span>&lt;<span class="t">Bitmap</span>?&gt;(<span class="k">null</span>)</span><span class="l">    <span class="k">val</span> procesada: <span class="t">StateFlow</span>&lt;<span class="t">Bitmap</span>?&gt; = _procesada.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _filtro = <span class="t">MutableStateFlow</span>(<span class="t">Filtro</span>.<span class="t">NINGUNO</span>)</span><span class="l">    <span class="k">val</span> filtro: <span class="t">StateFlow</span>&lt;<span class="t">Filtro</span>&gt; = _filtro.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">fun</span> cargar(bitmap: <span class="t">Bitmap</span>) { _original.value = bitmap; aplicar(_filtro.value) }</span><span class="l"></span><span class="l">    <span class="k">fun</span> aplicar(filtro: <span class="t">Filtro</span>) {</span><span class="l">        _filtro.value = filtro</span><span class="l">        <span class="k">val</span> src = _original.value ?: <span class="k">return</span></span><span class="l">        <span class="k">val</span> matriz = <span class="k">when</span> (filtro) {</span><span class="l">            <span class="t">Filtro</span>.<span class="t">NINGUNO</span> -&gt; <span class="k">null</span></span><span class="l">            <span class="t">Filtro</span>.<span class="t">GRIS</span> -&gt; <span class="t">ColorMatrix</span>().apply { setSaturation(<span class="nu">0f</span>) }</span><span class="l">            <span class="t">Filtro</span>.<span class="t">SEPIA</span> -&gt; <span class="t">ColorMatrix</span>(floatArrayOf(</span><span class="l">                <span class="nu">0.393f</span>, <span class="nu">0.769f</span>, <span class="nu">0.189f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>,</span><span class="l">                <span class="nu">0.349f</span>, <span class="nu">0.686f</span>, <span class="nu">0.168f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>,</span><span class="l">                <span class="nu">0.272f</span>, <span class="nu">0.534f</span>, <span class="nu">0.131f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>,</span><span class="l">                <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">1f</span>, <span class="nu">0f</span></span><span class="l">            ))</span><span class="l">            <span class="t">Filtro</span>.<span class="t">INVERTIDO</span> -&gt; <span class="t">ColorMatrix</span>(floatArrayOf(</span><span class="l">                -<span class="nu">1f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">255f</span>,</span><span class="l">                <span class="nu">0f</span>, -<span class="nu">1f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">255f</span>,</span><span class="l">                <span class="nu">0f</span>, <span class="nu">0f</span>, -<span class="nu">1f</span>, <span class="nu">0f</span>, <span class="nu">255f</span>,</span><span class="l">                <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">1f</span>, <span class="nu">0f</span></span><span class="l">            ))</span><span class="l">        }</span><span class="l">        <span class="k">val</span> salida = <span class="t">Bitmap</span>.createBitmap(src.width, src.height, src.config ?: <span class="t">Bitmap</span>.<span class="t">Config</span>.<span class="t">ARGB_8888</span>)</span><span class="l">        <span class="k">val</span> canvas = <span class="t">Canvas</span>(salida)</span><span class="l">        <span class="k">val</span> paint = <span class="t">Paint</span>().apply { matriz?.let { colorFilter = <span class="t">ColorMatrixColorFilter</span>(<span class="k">it</span>) } }</span><span class="l">        canvas.drawBitmap(src, <span class="nu">0f</span>, <span class="nu">0f</span>, paint)</span><span class="l">        _procesada.value = salida</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div>
+      <details class="q" id="p18">
+        <summary><span><b>P18</b> ¿Por qué creamos un <code>Bitmap</code> nuevo en lugar de modificar el
+            original?</span></summary>
+        <div class="ans">
+          <p>Para conservar el original y poder cambiar de filtro sin degradación acumulativa. Si aplicáramos sobre el
+            mismo bitmap, no podríamos volver a "NINGUNO".</p>
+        </div>
+      </details>
+      <details class="q" id="p19">
+        <summary><span><b>P19</b> ¿Qué hace <code>ColorMatrix</code> y qué <strong>no</strong> puede hacer?</span>
+        </summary>
+        <div class="ans">
+          <p>Transforma cada píxel con una matriz 4×5 (combinación lineal de R,G,B,A). <strong>No</strong> puede
+            desenfocar: el desenfoque es una operación de <strong>vecindad</strong> (cada píxel depende de sus vecinos),
+            no una transformación lineal por píxel.</p>
+        </div>
+      </details>
+      <h3 id="b5-2"><span class="n">B5.2</span><span><span class="bd m">Modificar</span>
+          <code>screens/procesamiento/ProcesamientoScreen.kt</code> (resultante completo)</span></h3>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span><span class="l"></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">BitmapFactory</span></span><span class="l"><span class="k">import</span> android.os.<span class="t">Build</span></span><span class="l"><span class="k">import</span> androidx.activity.compose.rememberLauncherForActivityResult</span><span class="l"><span class="k">import</span> androidx.activity.result.contract.<span class="t">ActivityResultContracts</span></span><span class="l"><span class="k">import</span> androidx.compose.foundation.<span class="t">Image</span></span><span class="l"><span class="k">import</span> androidx.compose.foundation.layout.*</span><span class="l"><span class="k">import</span> androidx.compose.material3.*</span><span class="l"><span class="k">import</span> androidx.compose.runtime.*</span><span class="l"><span class="k">import</span> androidx.compose.ui.<span class="t">Modifier</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.graphics.asImageBitmap</span><span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.unit.dp</span><span class="l"><span class="k">import</span> androidx.lifecycle.viewmodel.compose.viewModel</span><span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">Screen</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.utils.<span class="t">ImageExporter</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">ProcesamientoScreen</span>(</span><span class="l">    onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>,</span><span class="l">    vm: <span class="t">ProcesamientoViewModel</span> = viewModel()</span><span class="l">) {</span><span class="l">    <span class="k">val</span> procesada <span class="k">by</span> vm.procesada.collectAsState()</span><span class="l">    <span class="k">val</span> filtro <span class="k">by</span> vm.filtro.collectAsState()</span><span class="l">    <span class="k">val</span> context = <span class="t">LocalContext</span>.current</span><span class="l"></span><span class="l">    <span class="k">val</span> picker = rememberLauncherForActivityResult(<span class="t">ActivityResultContracts</span>.<span class="t">GetContent</span>()) { uri -&gt;</span><span class="l">        uri?.let {</span><span class="l">            context.contentResolver.openInputStream(<span class="k">it</span>)?.use { stream -&gt;</span><span class="l">                <span class="t">BitmapFactory</span>.decodeStream(stream)?.let(vm::cargar)</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="t">Column</span>(<span class="t">Modifier</span>.fillMaxSize().padding(<span class="nu">16</span>.dp), verticalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">        <span class="t">Text</span>(<span class="s">"Procesamiento"</span>, style = <span class="t">MaterialTheme</span>.typography.headlineMedium)</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(onClick = { picker.launch(<span class="s">"image/*"</span>) }) { <span class="t">Text</span>(<span class="s">"Elegir"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">NINGUNO</span>) }) { <span class="t">Text</span>(<span class="s">"Original"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">GRIS</span>) }) { <span class="t">Text</span>(<span class="s">"Gris"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">SEPIA</span>) }) { <span class="t">Text</span>(<span class="s">"Sepia"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">INVERTIDO</span>) }) { <span class="t">Text</span>(<span class="s">"Invertir"</span>) }</span><span class="l">        }</span><span class="l"></span><span class="l">        procesada?.let {</span><span class="l">            <span class="t">Image</span>(<span class="k">it</span>.asImageBitmap(), <span class="s">"Procesada"</span>, <span class="t">Modifier</span>.fillMaxWidth().weight(<span class="nu">1f</span>))</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(enabled = procesada != <span class="k">null</span>, onClick = {</span><span class="l">                procesada?.let { <span class="t">ImageExporter</span>.guardarEnGaleria(context, <span class="k">it</span>, <span class="s">"filtro_${filtro.name}.png"</span>) }</span><span class="l">            }) { <span class="t">Text</span>(<span class="s">"PNG"</span>) }</span><span class="l">            <span class="t">Button</span>(enabled = procesada != <span class="k">null</span>, onClick = {</span><span class="l">                procesada?.let { <span class="t">ImageExporter</span>.guardarEnGaleria(context, <span class="k">it</span>, <span class="s">"filtro_${filtro.name}.jpg"</span>, <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">JPEG</span>, <span class="nu">90</span>) }</span><span class="l">            }) { <span class="t">Text</span>(<span class="s">"JPG 90"</span>) }</span><span class="l">            <span class="t">Button</span>(enabled = procesada != <span class="k">null</span> &amp;&amp; <span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="nu">30</span>, onClick = {</span><span class="l">                procesada?.let { <span class="t">ImageExporter</span>.guardarEnGaleria(context, <span class="k">it</span>, <span class="s">"filtro_${filtro.name}.webp"</span>, <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">WEBP_LOSSY</span>, <span class="nu">80</span>) }</span><span class="l">            }) { <span class="t">Text</span>(<span class="s">"WebP 80"</span>) }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Reproductor</span>.route) }) { <span class="t">Text</span>(<span class="s">"Volver"</span>) }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+      </div><label class="ver"><input type="checkbox" data-s="b5"><span><b>Verifica:</b> elige imagen, prueba los 4
+          filtros, exporta PNG/JPG/WebP. Compara tamaños en galería.</span></label>
+      <div class="co e">
+        <p>📸 <strong>Evidencia:</strong> capturas de los 3 formatos con tamaños + código de la matriz.</p>
+      </div>
+      <h3 id="b5-3"><span class="n">B5.3</span><span>Evidencia de conversión (criterio c)</span></h3>
+      <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
+      <div class="code">
+        <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="h">## Criterio c) Conversión de formatos</span></span><span class="l">- Implementación: <span class="s">`Bitmap.compress`</span> con PNG (sin pérdida), JPEG 90 (con pérdida), WebP 80 (con pérdida, API 30+).</span><span class="l">- Evidencia: captura de los 3 archivos con tamaños. Ejemplo: foto 1920x1080 → PNG 2.1 MB, JPG 180 KB, WebP 120 KB.</span><span class="l">- Explicación: JPG/WebP descartan información visual poco perceptible; PNG comprime patrones sin pérdida.</span></pre>
+      </div>
+      <details class="q" id="p20">
+        <summary><span><b>P20</b> ¿Por qué JPG 90 ocupa menos que PNG 100 para una foto, pero PNG puede ocupar menos
+            para un dibujo?</span></summary>
+        <div class="ans">
+          <p>JPG usa compresión con pérdida (descarta detalle poco perceptible) y gana en fotos. PNG es sin pérdida y
+            comprime patrones repetidos, ganando en dibujos de colores planos. La elección depende del contenido.</p>
+        </div>
+      </details>
+      <h3 id="b5-4"><span class="n">B5.4</span><span>Evidencia de filtro adicional (criterio d)</span></h3>
+      <div class="co ">
+        <p>El filtro <code>INVERTIDO</code> ya está implementado en B5.1 y expuesto en B5.2. Este bloque solo pide
+          <strong>explicarlo</strong>.</p>
+      </div>
+      <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
+      <div class="code">
+        <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="h">## Criterio d) Procesadores/filtros</span></span><span class="l">- Implementación: <span class="s">`ColorMatrix`</span> con 3 filtros (gris, sepia, invertido). El invertido niega R,G,B y suma 255.</span><span class="l">- Evidencia: captura del negativo + matriz usada.</span><span class="l">- Limitación: <span class="s">`ColorMatrix`</span> no hace desenfoque (operación de vecindad); ver ampliación A6.</span></pre>
+      </div>
+      <h3 id="b5-5"><span class="n">B5.5</span><span>Ampliaciones — Procesamiento</span></h3>
+      <div class="amps">
+        <div class="amp">
+          <div class="ah"><span class="id">A6</span>Desenfoque real<span class="lv mm">media</span><span class="chip">2
+              h</span></div><button type="button" class="mini">Ver pista</button>
+          <div class="hint" hidden><code>ColorMatrix</code> no sirve. Usa <code>RenderEffect.createBlurEffect</code>
+            (API 31+) o una <strong>convolución gaussiana 3×3</strong> con
+            <code>Bitmap.getPixels</code>/<code>setPixels</code>. Mide el tiempo con <code>System.nanoTime()</code>.
+          </div>
+        </div>
+        <div class="amp">
+          <div class="ah"><span class="id">A7</span>Filtro en tiempo real con CameraX<span
+              class="lv a2">avanzada</span><span class="chip">4 h</span></div><button type="button" class="mini">Ver
+            pista</button>
+          <div class="hint" hidden><code>CameraX</code> + <code>ImageAnalysis</code> + <code>ColorMatrix</code> en un
+            <code>SurfaceProcessor</code>. Dependencias <code>androidx.camera:camera-*</code>.</div>
+        </div>
+        <div class="amp">
+          <div class="ah"><span class="id">A8</span>Historial de filtros<span class="lv f">fácil</span><span
+              class="chip">30 min</span></div><button type="button" class="mini">Ver pista</button>
+          <div class="hint" hidden>pila de <code>Bitmap</code> en el ViewModel; "Deshacer" hace <code>pop()</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="blk" id="b6" data-k="">
+      <h2 data-t="B6 Documentación y entrega"><span class="tag">B6</span>Documentación y entrega<span
+          class="meta">criterio h — 1 h</span></h2>
+      <h3 id="b6-1"><span class="n">B6.1</span><span>KDoc en clases modificadas</span></h3>
+      <p><strong>Añade</strong> KDoc a <code>MediaController</code>, <code>AudioRecorder</code>,
+        <code>PizarraViewModel</code>, <code>ProcesamientoViewModel</code>, <code>ImageExporter</code>. Ejemplo para
+        <code>MediaController</code>:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l">/**</span><span class="l"> * <span class="t">Controlador</span> de reproducción multimedia basado en [<span class="t">MediaPlayer</span>].</span><span class="l"> *</span><span class="l"> * <span class="t">Gestiona</span> estados ([<span class="t">MediaState</span>]) y expone un [<span class="t">StateFlow</span>] observable desde <span class="t">Compose</span>.</span><span class="l"> * <span class="t">Soporta</span> fuentes locales ([<span class="t">MediaSource</span>.<span class="t">Raw</span>]), en assets ([<span class="t">MediaSource</span>.<span class="t">Asset</span>])</span><span class="l"> * y remotas ([<span class="t">MediaSource</span>.<span class="t">Url</span>]), con comprobación de red previa.</span><span class="l"> *</span><span class="l"> * <span class="t">Debe</span> llamarse a [release] en [onCleared] del <span class="t">ViewModel</span> para liberar códecs.</span><span class="l"> */</span><span class="l"><span class="k">class</span> <span class="t">MediaController</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>)</span></pre>
+      </div>
+      <h3 id="b6-2"><span class="n">B6.2</span><span>Generar Javadoc HTML</span></h3>
+      <p>Añade al <code>build.gradle.kts</code> del módulo <code>app</code> el plugin <strong>Dokka</strong>:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">plugins</span> {</span><span class="l">    <span class="k">id</span>(<span class="s">"org.jetbrains.dokka"</span>) <span class="k">version</span> <span class="s">"1.9.20"</span></span><span class="l">}</span></pre>
+      </div>
+      <p>Ejecuta en terminal:</p>
+      <div class="code">
+        <div class="hd"><span>bash</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="f">./gradlew</span> dokkaHtml</span></pre>
+      </div>
+      <p>La salida queda en <code>app/build/dokka/html/</code>. Copia esa carpeta a <code>docs/</code> en la raíz del
+        proyecto.</p>
+      <details class="q" id="p21">
+        <summary><span><b>P21</b> ¿Por qué documentar con KDoc y no solo con comentarios <code>//</code>?</span>
+        </summary>
+        <div class="ans">
+          <p>KDoc es <strong>estructurado</strong> (<code>@param</code>, <code>@return</code>, enlaces a otras clases) y
+            <strong>genera HTML navegable</strong> con Dokka. Los comentarios <code>//</code> no se indexan ni se
+            enlazan; se pierden al generar documentación. KDoc es el estándar en Kotlin.</p>
+        </div>
+      </details>
+      <h3 id="b6-3"><span class="n">B6.3</span><span>Completar <code>MEMORIA.md</code></span></h3>
+      <p>Añade las secciones de <strong>b, e, g, h</strong> que falten (a, c, d, f ya las añadiste en sus bloques):</p>
+      <div class="code">
+        <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="h">## Criterio b) Captura, procesamiento y almacenamiento A/V</span></span><span class="l">- Captura: <span class="s">`AudioRecorder`</span> (MediaRecorder, AAC, MPEG_4).</span><span class="l">- Procesamiento: <span class="s">`MediaController`</span> (estados, AudioManager, foco).</span><span class="l">- Almacenamiento: <span class="s">`cacheDir`</span> para grabaciones; <span class="s">`res/raw`</span> y <span class="s">`assets`</span> para fuentes.</span><span class="l">- Evidencia: captura del flujo grabar → parar → reproducir + código.</span><span class="l"></span><span class="l"><span class="h">## Criterio e) Eventos, tipos de media y excepciones</span></span><span class="l">- Eventos: <span class="s">`OnPrepared`</span>, <span class="s">`OnCompletion`</span> (con flag <span class="s">`completado`</span>), <span class="s">`OnError`</span>.</span><span class="l">- Tipos de media: audio (mp3, m4a) y vídeo (mp4) con el mismo controlador.</span><span class="l">- Excepciones: <span class="s">`IOException`</span>, <span class="s">`IllegalStateException`</span>, comprobación de red.</span><span class="l">- Evidencia: captura de error en modo avión + captura de "Reproducción completada" tras vídeo.</span><span class="l"></span><span class="l"><span class="h">## Criterio g) Reproductor integral</span></span><span class="l">- Lista circular (<span class="s">`ListaReproduccion`</span> + <span class="s">`siguiente`</span>/<span class="s">`anterior`</span>).</span><span class="l">- Controles: play, pause, stop, seek, siguiente, anterior.</span><span class="l">- Evidencia: gif de la lista navegando + slider.</span><span class="l"></span><span class="l"><span class="h">## Criterio h) Depuración y documentación</span></span><span class="l">- KDoc en clases modificadas.</span><span class="l">- <span class="s">`docs/`</span> con HTML de Dokka.</span><span class="l">- Este documento.</span></pre>
+      </div>
+      <h3 id="b6-4"><span class="n">B6.4</span><span>Cuestionario (autoevaluación)</span></h3>
+      <p>Responde en <code>MEMORIA.md</code> (las respuestas están en las preguntas P1–P21; este cuestionario verifica
+        que las has entendido):</p>
+      <div class="qc"><label for="mq1">1. ¿Por qué <code>prepareAsync()</code> y no <code>prepare()</code>?</label><a
+          href="#p5">Repasa la pregunta P5</a><textarea id="mq1"
+          data-mem-q="¿Por qué `prepareAsync()` y no `prepare()`?" placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq2">2. ¿Qué diferencia hay entre <code>OnErrorListener</code> y una excepción en
+          <code>prepare()</code>?</label><textarea id="mq2"
+          data-mem-q="¿Qué diferencia hay entre `OnErrorListener` y una excepción en `prepare()`?"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq3">3. ¿Por qué <code>release()</code> es obligatorio y dónde se llama?</label><a
+          href="#p6">Repasa la pregunta P6</a><textarea id="mq3"
+          data-mem-q="¿Por qué `release()` es obligatorio y dónde se llama?" placeholder="Tu respuesta"></textarea>
+      </div>
+      <div class="qc"><label for="mq4">4. ¿Qué hace <code>change.consume()</code> en un gesto?</label><a
+          href="#p16">Repasa la pregunta P16</a><textarea id="mq4"
+          data-mem-q="¿Qué hace `change.consume()` en un gesto?" placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq5">5. ¿Por qué <code>dropLast(1)</code> al actualizar el trazo?</label><a
+          href="#p14">Repasa la pregunta P14</a><textarea id="mq5"
+          data-mem-q="¿Por qué `dropLast(1)` al actualizar el trazo?" placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq6">6. ¿Qué es una <code>ColorMatrix</code> y qué no puede hacer?</label><a
+          href="#p19">Repasa la pregunta P19</a><textarea id="mq6"
+          data-mem-q="¿Qué es una `ColorMatrix` y qué no puede hacer?" placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq7">7. ¿Por qué JPG y PNG rinden distinto según el contenido?</label><a
+          href="#p20">Repasa la pregunta P20</a><textarea id="mq7"
+          data-mem-q="¿Por qué JPG y PNG rinden distinto según el contenido?" placeholder="Tu respuesta"></textarea>
+      </div>
+      <div class="qc"><label for="mq8">8. ¿Qué ventaja aporta <code>sealed class</code> para estados frente a
+          <code>enum</code>?</label><a href="#p4">Repasa la pregunta P4</a><textarea id="mq8"
+          data-mem-q="¿Qué ventaja aporta `sealed class` para estados frente a `enum`?"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq9">9. ¿Por qué <code>withFrameNanos</code> es necesario para animar el
+          canvas?</label><a href="#p15">Repasa la pregunta P15</a><textarea id="mq9"
+          data-mem-q="¿Por qué `withFrameNanos` es necesario para animar el canvas?"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq10">10. ¿Por qué <code>R.raw.media</code> y no
+          <code>android.R.raw.media</code>?</label><a href="#p8">Repasa la pregunta P8</a><textarea id="mq10"
+          data-mem-q="¿Por qué `R.raw.media` y no `android.R.raw.media`?" placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq11">11. ¿Por qué <code>abandonAudioFocus</code> tras pausar/parar?</label><a
+          href="#p7">Repasa la pregunta P7</a><textarea id="mq11"
+          data-mem-q="¿Por qué `abandonAudioFocus` tras pausar/parar?" placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq12">12. ¿Por qué comprobamos red antes de <code>release()</code> en
+          <code>load()</code>?</label><a href="#p11">Repasa la pregunta P11</a><textarea id="mq12"
+          data-mem-q="¿Por qué comprobamos red antes de `release()` en `load()`?" placeholder="Tu respuesta"></textarea>
+      </div>
+      <div class="lab gen" style="--k:var(--green)">
+        <div class="lh">Generador de MEMORIA.md<span>Reúne tu progreso y tus respuestas en un fichero listo para
+            entregar.</span></div>
+        <div class="lb">
+          <div class="row"><label for="memNombre"><b>Nombre</b></label><input type="text" id="memNombre"
+              placeholder="Nombre y apellidos"></div>
+          <div class="row"><button class="btn p" id="memPrev">Ver vista previa</button><button class="btn"
+              id="memDl">Descargar MEMORIA.md</button></div>
+          <pre id="memOut" hidden></pre>
+          <p>Añade después a tu <code>MEMORIA.md</code> las tablas por criterio con tus capturas y evidencias.</p>
+        </div>
+      </div>
+      <h3 id="b6-5"><span class="n">B6.5</span><span>Rúbrica</span></h3>
+      <div class="tw">
+        <table id="t4">
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              <th>Peso</th>
+              <th>Indicador</th>
+              <th>Instrumento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>a</td>
+              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
+              <td>Tabla comparativa + justificación</td>
+              <td><code>MEMORIA.md</code></td>
+            </tr>
+            <tr>
+              <td>b</td>
+              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
+              <td>Grabación + 3 fuentes + almacenamiento</td>
+              <td>Código + captura</td>
+            </tr>
+            <tr>
+              <td>c</td>
+              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
+              <td>PNG + JPG + WebP con tamaños</td>
+              <td>Código + capturas</td>
+            </tr>
+            <tr>
+              <td>d</td>
+              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
+              <td>Invertido + matriz</td>
+              <td>Código + captura</td>
+            </tr>
+            <tr>
+              <td>e</td>
+              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
+              <td>Error de red + vídeo + onCompletion</td>
+              <td>Código + capturas</td>
+            </tr>
+            <tr>
+              <td>f</td>
+              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
+              <td>Pizarra + animación + export</td>
+              <td>Código + gif</td>
+            </tr>
+            <tr>
+              <td>g</td>
+              <td><span class="pw"><i style="width:100%"></i></span>20%</td>
+              <td>Lista + controles + seek</td>
+              <td>Código + gif</td>
+            </tr>
+            <tr>
+              <td>h</td>
+              <td><span class="pw"><i style="width:25%"></i></span>5%</td>
+              <td>KDoc + docs/ + memoria</td>
+              <td>Documentos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="blk" id="b7" data-k="">
+      <h2 data-t="B7 Solución de problemas típicos"><span class="tag">B7</span>Solución de problemas típicos</h2><input
+        class="find" data-for="#t5" type="search" placeholder="Describe tu síntoma: slider, WebP, galería..."
+        aria-label="Buscar síntoma">
+      <div class="tw">
+        <table id="t5">
+          <thead>
+            <tr>
+              <th>Síntoma</th>
+              <th>Causa probable</th>
+              <th>Solución</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>R.raw.media</code> no resuelve</td>
+              <td>Falta el fichero en <code>res/raw/</code> o tiene mayúsculas</td>
+              <td>Crea <code>res/raw/media.mp3</code> (minúsculas, sin espacios)</td>
+            </tr>
+            <tr>
+              <td>No suena el audio local</td>
+              <td>Volumen multimedia a 0</td>
+              <td>Sube volumen multimedia (<code>AudioManager.STREAM_MUSIC</code>)</td>
+            </tr>
+            <tr>
+              <td><code>SecurityException</code> al grabar</td>
+              <td>Permiso <code>RECORD_AUDIO</code> no concedido</td>
+              <td>El launcher lo pide; verifica que aceptas</td>
+            </tr>
+            <tr>
+              <td>El punto de animación no se mueve</td>
+              <td><code>LaunchedEffect(animar)</code> no se ejecuta o <code>frame</code> no se lee</td>
+              <td>Asegura <code>frame</code> dentro del <code>if</code> y que <code>animar</code> es <code>true</code>
+              </td>
+            </tr>
+            <tr>
+              <td>WebP falla en API &lt; 30</td>
+              <td><code>WEBP_LOSSY</code> requiere API 30+</td>
+              <td>El botón está deshabilitado; usa PNG/JPG</td>
+            </tr>
+            <tr>
+              <td><code>MediaPlayer</code> lanza <code>IllegalStateException</code></td>
+              <td><code>start()</code> antes de <code>Prepared</code></td>
+              <td>Comprueba estado antes de <code>play()</code> (ya implementado)</td>
+            </tr>
+            <tr>
+              <td>La imagen no aparece en galería</td>
+              <td><code>RELATIVE_PATH</code> no soportado en API &lt; 29</td>
+              <td>Añade permiso <code>WRITE_EXTERNAL_STORAGE</code> para API &lt; 29 o usa <code>MediaStore</code> con
+                ruta explícita</td>
+            </tr>
+            <tr>
+              <td>Error de red en emulador</td>
+              <td>Emulador sin red o URL caída</td>
+              <td>Prueba en dispositivo o usa otra URL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="blk" id="b8" data-k="">
+      <h2 data-t="B8 Resumen de ampliaciones"><span class="tag">B8</span>Resumen de ampliaciones</h2>
+      <div class="tw">
+        <table id="t6">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Ampliación</th>
+              <th>Nivel</th>
+              <th>Tiempo</th>
+              <th>Criterio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A1</td>
+              <td>Render de vídeo con <code>AndroidView</code></td>
+              <td><span class="lv f">Fácil</span></td>
+              <td>30 min</td>
+              <td>e, g</td>
+            </tr>
+            <tr>
+              <td>A2</td>
+              <td>Notificación persistente <code>MediaSession</code></td>
+              <td><span class="lv mm">Media</span></td>
+              <td>2 h</td>
+              <td>g</td>
+            </tr>
+            <tr>
+              <td>A3</td>
+              <td>Migrar a ExoPlayer/Media3</td>
+              <td><span class="lv a2">Avanzada</span></td>
+              <td>4 h</td>
+              <td>b, e, g</td>
+            </tr>
+            <tr>
+              <td>A4</td>
+              <td>Grosor por presión</td>
+              <td><span class="lv f">Fácil</span></td>
+              <td>20 min</td>
+              <td>f</td>
+            </tr>
+            <tr>
+              <td>A5</td>
+              <td>Deshacer/Rehacer pizarra</td>
+              <td><span class="lv mm">Media</span></td>
+              <td>1 h</td>
+              <td>f</td>
+            </tr>
+            <tr>
+              <td>A6</td>
+              <td>Desenfoque real (convolución/RenderEffect)</td>
+              <td><span class="lv mm">Media</span></td>
+              <td>2 h</td>
+              <td>d</td>
+            </tr>
+            <tr>
+              <td>A7</td>
+              <td>Filtro en tiempo real CameraX</td>
+              <td><span class="lv a2">Avanzada</span></td>
+              <td>4 h</td>
+              <td>d</td>
+            </tr>
+            <tr>
+              <td>A8</td>
+              <td>Historial de filtros</td>
+              <td><span class="lv f">Fácil</span></td>
+              <td>30 min</td>
+              <td>d</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+<!-- red-guias -->
+<nav class="red-guias" aria-labelledby="red-guias-t">
+  <h2 id="red-guias-t">Sigue tu ruta</h2>
+  <p class="red-guias-lead">La actividad que cierra el módulo: MultimediaApp, con reproductor de audio y vídeo, pizarra digital, grabadora y taller de filtros.</p>
+  <ul class="red-guias-lista">
+    <li><span class="red-guias-tipo">Vuelve</span><a href="../PMDM/PMDM%20-%20ACT%204.2.html">Actividad 4.2 · Mapas con MapLibre</a><span class="red-guias-motivo">La 4.2 deja la app con la cámara y la ubicación; aquí se le suma el audio, el vídeo y el dibujo.</span></li>
+    <li><span class="red-guias-tipo">Vuelve</span><a href="../PMDM/PMDM%20-%20ACT%202.2.html">Actividad 2.2 · NavHost, registro y diálogos</a><span class="red-guias-motivo">La 2.2 aporta el NavHost con el que se salta entre reproductor, pizarra y taller.</span></li>
+    <li><span class="red-guias-tipo">También te sirve</span><a href="../PMDM/PMDM%20-%20ACT%203.1.html">Actividad 3.1 · CRUD con Room y DataStore</a><span class="red-guias-motivo">La 3.1 aporta el ViewModel y el StateFlow que aquí exponen el estado de cada pantalla.</span></li>
+    <li><span class="red-guias-tipo">También te sirve</span><a href="../PMDM/PMDM%20-%20UT1%20-%20Kotlin.html">UT1 · Kotlin desde cero</a><span class="red-guias-motivo">Coroutines, StateFlow y callbacks de MediaPlayer: el Kotlin que hace posible todo esto.</span></li>
+  </ul>
+  <p class="red-guias-indice"><a href="../index.html">← Volver al catálogo de guías</a></p>
+</nav>
+<!-- /red-guias -->
+  </main>
+  <script>const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    // ---- copiar código
+    $$('.code button').forEach(b => b.onclick = () => {
+      const t = b.closest('.code').querySelector('pre').innerText.replace(/\n$/, '');
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove() });
+      b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1400)
+    });
+    // ---- progreso
+    function progress() {
+      let D = 0, T = 0; $$('section.blk').forEach(s => {
+        const c = [...s.querySelectorAll('.ver input')], d = c.filter(x => x.checked).length; D += d; T += c.length;
+        const id = s.id, vu = $('[data-vu="' + id + '"]'), sm = $('[data-c="' + id + '"]'); if (vu) vu.style.height = (c.length ? 100 * d / c.length : 0) + '%';
+        if (sm && c.length) sm.textContent = (sm.dataset.m ? sm.dataset.m + ', ' : '') + d + ' de ' + c.length + ' verificadas'
+      });
+      const p = T ? Math.round(100 * D / T) : 0; $('#pbar').style.width = p + '%'; $('#ppct').textContent = p + '%'
+    }
+    $$('.ver input').forEach(i => i.onchange = () => { i.closest('.ver').classList.toggle('done', i.checked); progress() }); progress();
+    // ---- menú y scrollspy
+    $('.menu').onclick = () => $('.rail').classList.toggle('open'); $$('.rail a').forEach(a => a.onclick = () => $('.rail').classList.remove('open'));
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('.rail a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)) }), { rootMargin: '-25% 0px -65% 0px' });
+    $$('section.blk').forEach(s => io.observe(s));
+    // ---- filtros de tabla y pistas
+    $$('.find').forEach(f => f.oninput = () => { const q = f.value.toLowerCase(); $$(f.dataset.for + ' tbody tr').forEach(r => r.hidden = q && !r.textContent.toLowerCase().includes(q)) });
+    $$('.amp .mini').forEach(b => b.onclick = () => { const h = b.nextElementSibling; h.hidden = !h.hidden; b.textContent = h.hidden ? 'Ver pista' : 'Ocultar pista' });
+    // ---- mapa de la app
+    $$('#arch .node').forEach(n => n.onclick = () => { $$('#arch .node').forEach(x => x.classList.remove('on')); n.classList.add('on'); $('#arch-i').innerHTML = n.dataset.i });
+    // ---- laboratorio MediaPlayer
+    (() => {
+      const t = $('#sm-t'); if (!t) return;
+      const ST = ['Idle', 'Initialized', 'Preparing', 'Prepared', 'Started', 'Paused', 'Stopped', 'PlaybackCompleted', 'Error', 'End'];
+      const APP = { Idle: 'Idle', Initialized: 'Idle', Preparing: 'Preparing', Prepared: 'Paused', Started: 'Playing', Paused: 'Paused', Stopped: 'Preparing', PlaybackCompleted: 'Completed', Error: 'Error', End: 'Idle' };
+      const OK = {
+        setDataSource: { Idle: 'Initialized' }, prepareAsync: { Initialized: 'Preparing', Stopped: 'Preparing' }, prepare: { Initialized: 'Prepared', Stopped: 'Prepared' },
+        start: { Prepared: 'Started', Started: 'Started', Paused: 'Started', PlaybackCompleted: 'Started' }, pause: { Started: 'Paused', Paused: 'Paused' },
+        stop: { Prepared: 'Stopped', Started: 'Stopped', Paused: 'Stopped', PlaybackCompleted: 'Stopped', Stopped: 'Stopped' },
+        seekTo: { Prepared: 'Prepared', Started: 'Started', Paused: 'Paused', PlaybackCompleted: 'PlaybackCompleted' }, reset: {}, release: {}
+      };
+      ST.forEach(s => { if (s !== 'End') OK.reset[s] = 'Idle'; OK.release[s] = 'End' });
+      const C = Object.keys(OK); let cur = 'Idle', exc = 0, tm = [];
+      t.innerHTML = '<tr><th></th>' + C.map(c => '<th>' + c + '()</th>').join('') + '</tr>' + ST.map(s => '<tr data-s="' + s + '"><td class="rn">' + s + '</td>' + C.map(c => '<td><button class="c ' + (OK[c][s] ? 'ok' : 'no') + '" data-c="' + c + '" aria-label="' + c + ' en ' + s + '">' + (OK[c][s] ? '✓' : '✗') + '</button></td>').join('') + '</tr>').join('');
+      const log = (m, k) => { const l = $('#sm-log'); l.insertAdjacentHTML('beforeend', '<div class="' + (k || '') + '">' + m + '</div>'); l.scrollTop = 1e5 };
+      const show = () => { $('#sm-st').textContent = cur; $('#sm-app').textContent = APP[cur]; $('#sm-exc').textContent = 'Excepciones provocadas: ' + exc; $$('#sm-t tr[data-s]').forEach(r => r.classList.toggle('cur', r.dataset.s === cur)) };
+      function call(c) {
+        const n = OK[c][cur];
+        if (!n) { exc++; log('IllegalStateException: ' + c + '() no se puede llamar en estado ' + cur, 'e'); if (exc === 3) $('#sm-tip').textContent = 'Todas las excepciones salen de llamar a algo en un estado que no toca. Por eso tu controlador comprueba MediaState antes de cada llamada.' }
+        else { log('mp.' + c + '()  →  ' + n, 'g'); if (c === 'prepare') log('Aviso: prepare() bloquea el hilo principal; con una URL provocaría un ANR. Usa prepareAsync().', 'y'); cur = n } show()
+      }
+      t.onclick = e => { const b = e.target.closest('.c'); if (b) call(b.dataset.c) };
+      function ev(k) {
+        if (k === 'onPrepared') { if (cur === 'Preparing') { cur = 'Prepared'; log('OnPreparedListener  →  Prepared, tu app pasa a Paused', 'g') } else log('onPrepared ignorado: no estabas preparando', 'y') }
+        else if (k === 'onCompletion') { if (cur === 'Started') { cur = 'PlaybackCompleted'; log('OnCompletionListener  →  tu app pasa a Completed y activa completado', 'g') } else log('onCompletion ignorado: no estaba sonando', 'y') }
+        else if (cur !== 'End') { cur = 'Error'; log('OnErrorListener(what, extra)  →  devuelves true; tu app pasa a Error. Solo reset() o release() sacan de aquí', 'e') } show()
+      }
+      $$('[data-ev]').forEach(b => b.onclick = () => ev(b.dataset.ev));
+      $('#sm-rs').onclick = () => { tm.forEach(clearTimeout); cur = 'Idle'; exc = 0; $('#sm-log').innerHTML = ''; show() };
+      $('#sm-load').onclick = () => {
+        tm.forEach(clearTimeout); log('load(): release() y new MediaPlayer()', 'y'); cur = 'Idle'; show();
+        [[300, () => call('setDataSource')], [800, () => call('prepareAsync')], [2000, () => ev('onPrepared')]].forEach(([d, f]) => tm.push(setTimeout(f, d)))
+      };
+      show()
+    })();
+    // ---- laboratorio pizarra
+    (() => {
+      const cv = $('#pz'); if (!cv) return; const x = cv.getContext('2d'); let S = [], cur = null, col = '#1b1d2a', an = false;
+      const fit = () => { cv.width = cv.parentElement.clientWidth - 40; draw(performance.now()) };
+      function draw(ts) {
+        x.clearRect(0, 0, cv.width, cv.height); x.lineWidth = 5; x.lineCap = x.lineJoin = 'round';
+        S.forEach(s => { x.strokeStyle = s.c; x.beginPath(); s.p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke() });
+        const l = S[S.length - 1]; if (an && l && l.p.length > 1) {
+          let L = 0, d = []; for (let i = 1; i < l.p.length; i++) { const a = l.p[i - 1], b = l.p[i], m = Math.hypot(b[0] - a[0], b[1] - a[1]); d.push(m); L += m }
+          let k = ((ts % 2000) / 2000) * L, i = 0; while (i < d.length - 1 && k > d[i]) { k -= d[i]; i++ } const a = l.p[i], b = l.p[i + 1], f = d[i] ? k / d[i] : 0;
+          x.fillStyle = '#d4256f'; x.beginPath(); x.arc(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 9, 0, 7); x.fill()
+        }
+      }
+      const tick = ts => { draw(ts); if (an) requestAnimationFrame(tick) };
+      const info = () => $('#pz-i').textContent = 'trazos.size = ' + S.length + ',  puntos del último trazo = ' + (S.length ? S[S.length - 1].p.length : 0) + ',  animar = ' + an;
+      const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
+      cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); cur = { c: col, p: [pt(e)] }; S.push(cur); info() };
+      cv.onpointermove = e => { if (cur) { cur.p.push(pt(e)); info(); if (!an) draw(0) } }; cv.onpointerup = cv.onpointercancel = () => cur = null;
+      $$('#pz-sw .swatch').forEach(s => s.onclick = () => { col = s.dataset.c; $$('#pz-sw .swatch').forEach(y => y.classList.toggle('on', y === s)) });
+      $('#pz-an').onclick = e => { an = !an; e.target.textContent = an ? 'Parar' : 'Animar'; info(); requestAnimationFrame(tick) };
+      $('#pz-cl').onclick = () => { S = []; info(); draw(0) }; addEventListener('resize', fit); fit(); info()
+    })();
+    // ---- laboratorio imagen
+    (() => {
+      const so = $('#im-src'); if (!so) return; const W = 240, H = 150, sc = so.getContext('2d'), dc = $('#im-dst').getContext('2d'); let scene = 'foto', seed = 7;
+      const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const P = {
+        o: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0], g: [.213, .715, .072, 0, 0, .213, .715, .072, 0, 0, .213, .715, .072, 0, 0, 0, 0, 0, 1, 0],
+        s: [.393, .769, .189, 0, 0, .349, .686, .168, 0, 0, .272, .534, .131, 0, 0, 0, 0, 0, 1, 0], i: [-1, 0, 0, 0, 255, 0, -1, 0, 0, 255, 0, 0, -1, 0, 255, 0, 0, 0, 1, 0]
+      };
+      const mx = $('#im-mx'); mx.innerHTML = P.o.map((v, i) => '<input type="number" step="0.05" value="' + v + '" aria-label="m' + i + '">').join(''); const ins = [...mx.children];
+      function paint() {
+        if (scene === 'foto') {
+          const g = sc.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3b82c4'); g.addColorStop(.55, '#f7c98b'); g.addColorStop(1, '#6b8f4e'); sc.fillStyle = g; sc.fillRect(0, 0, W, H);
+          sc.fillStyle = '#ffd45e'; sc.beginPath(); sc.arc(180, 45, 20, 0, 7); sc.fill(); sc.fillStyle = '#3f6b3a'; sc.beginPath(); sc.moveTo(0, H); sc.quadraticCurveTo(70, 60, 150, 105); sc.quadraticCurveTo(200, 80, W, 100); sc.lineTo(W, H); sc.fill();
+          const d = sc.getImageData(0, 0, W, H); seed = 7; for (let i = 0; i < d.data.length; i += 4) { const n = (rnd() - .5) * 34; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n } sc.putImageData(d, 0, 0)
+        }
+        else { sc.fillStyle = '#fff'; sc.fillRect(0, 0, W, H);[['#e11d48', 10, 10, 100, 60], ['#1769d1', 130, 20, 90, 50], ['#f2b705', 30, 90, 80, 45], ['#168a4a', 140, 90, 80, 45]].forEach(r => { sc.fillStyle = r[0]; sc.fillRect(r[1], r[2], r[3], r[4]) }); sc.fillStyle = '#1b1d2a'; sc.beginPath(); sc.arc(120, 75, 22, 0, 7); sc.fill() } apply()
+      }
+      function apply() {
+        const m = ins.map(i => +i.value || 0), d = sc.getImageData(0, 0, W, H), p = d.data, cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
+        for (let i = 0; i < p.length; i += 4) { const r = p[i], g = p[i + 1], b = p[i + 2], a = p[i + 3]; for (let k = 0; k < 4; k++)p[i + k] = cl(m[k * 5] * r + m[k * 5 + 1] * g + m[k * 5 + 2] * b + m[k * 5 + 3] * a + m[k * 5 + 4]) }
+        p[3] = 255; dc.putImageData(d, 0, 0); sizes()
+      }
+      const blob = (t, q) => new Promise(r => $('#im-dst').toBlob(r, t, q)); let job = 0;
+      async function sizes() {
+        const j = ++job, jq = $('#im-jq').value / 100, wq = $('#im-wq').value / 100; $('#im-jqo').textContent = Math.round(jq * 100); $('#im-wqo').textContent = Math.round(wq * 100);
+        const R = [['PNG', await blob('image/png')], ['JPG', await blob('image/jpeg', jq)], ['WebP', await blob('image/webp', wq)]]; if (j !== job) return;
+        const mxs = Math.max(...R.map(r => r[1].size)); $('#im-f').innerHTML = R.map(([n, b]) => { const ok = n !== 'WebP' || b.type === 'image/webp'; return '<div class="fm"><span>' + n + '</span><i style="width:' + (ok ? 100 * b.size / mxs : 0) + '%"></i><span>' + (ok ? (b.size / 1024).toFixed(1) + ' KB' : 'sin soporte') + '</span></div>' }).join('');
+        const w = R.slice(0, 2).sort((a, b) => a[1].size - b[1].size)[0][0];
+        $('#im-n').textContent = scene === 'foto' ? 'En una fotografía hay mucho detalle fino: PNG lo conserva todo y pesa más, JPG descarta lo poco perceptible y gana (' + w + ').' : 'En un dibujo de colores planos PNG comprime los bloques repetidos casi sin coste y suele ganar a JPG (' + w + '), que además deja halos en los bordes.'
+      }
+      $$('[data-sc]').forEach(b => b.onclick = () => { scene = b.dataset.sc; $$('[data-sc]').forEach(x => x.classList.toggle('on', x === b)); paint() });
+      $$('#im-pre .btn').forEach(b => b.onclick = () => { P[b.dataset.p].forEach((v, i) => ins[i].value = v); apply() });
+      ins.forEach(i => i.oninput = apply); $('#im-jq').oninput = $('#im-wq').oninput = sizes; paint()
+    })();
+    // ---- generador de MEMORIA.md
+    (() => {
+      const out = $('#memOut'); if (!out) return;
+      function build() {
+        const n = $('#memNombre').value.trim() || '(sin nombre)'; let t = '# MEMORIA: MultimediaApp\n\n**Alumno/a:** ' + n + '\n\n## Progreso de verificación\n';
+        $$('section.blk').forEach(s => { const c = [...s.querySelectorAll('.ver')]; if (!c.length) return; t += '\n### ' + s.querySelector('h2').dataset.t + '\n' + c.map(v => '- [' + (v.querySelector('input').checked ? 'x' : ' ') + '] ' + v.querySelector('span').textContent.trim()).join('\n') + '\n' });
+        t += '\n## Cuestionario\n'; $$('[data-mem-q]').forEach((q, i) => { t += '\n### ' + (i + 1) + '. ' + q.dataset.memQ + '\n' + (q.value.trim() || '_(sin responder)_') + '\n' }); return t
+      }
+      $('#memPrev').onclick = () => { out.hidden = false; out.textContent = build() };
+      $('#memDl').onclick = () => { const u = URL.createObjectURL(new Blob([build()], { type: 'text/markdown' })), a = document.createElement('a'); a.href = u; a.download = 'MEMORIA.md'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 500) }
+    })();
+  </script>
+</body>
+
+</html>

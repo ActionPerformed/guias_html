@@ -92,6 +92,7 @@ Porque la formación no debería tener barreras de entrada. Y porque el progreso
 | [PMDM - ACT 3.1.html](https://actionperformed.github.io/guias_html/PMDM/PMDM%20-%20ACT%203.1.html) | Actividad 3.1 — CRUD con Room, DataStore, ViewModel, Notificaciones y Despliegue |
 | [PMDM - ACT 4.1.html](https://actionperformed.github.io/guias_html/PMDM/PMDM%20-%20ACT%204.1.html) | Actividad 4.1 — Conectividad avanzada: Red, Bluetooth y SMS |
 | [PMDM - ACT 4.2.html](https://actionperformed.github.io/guias_html/PMDM/PMDM%20-%20ACT%204.2.html) | Actividad 4.2 — Geolocalización y mapas con MapLibre: permisos runtime, ViewModel, cámara y FABs |
+| [PMDM - ACT 5.1.html](https://actionperformed.github.io/guias_html/PMDM/PMDM%20-%20ACT%205.1.html) | Actividad 5.1 — MultimediaApp: reproductor de audio y vídeo, pizarra digital, grabadora y taller de filtros |
 
 ### Utilidades
 

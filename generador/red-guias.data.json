@@ -44,7 +44,8 @@
     "PMDM/PMDM - ACT 2.2.html": "Actividad 2.2 · NavHost, registro y diálogos",
     "PMDM/PMDM - ACT 3.1.html": "Actividad 3.1 · CRUD con Room y DataStore",
     "PMDM/PMDM - ACT 4.1.html": "Actividad 4.1 · Red, Bluetooth y SMS",
-    "PMDM/PMDM - ACT 4.2.html": "Actividad 4.2 · Mapas con MapLibre"
+    "PMDM/PMDM - ACT 4.2.html": "Actividad 4.2 · Mapas con MapLibre",
+    "PMDM/PMDM - ACT 5.1.html": "Actividad 5.1 · Multimedia en Compose"
   },
 
   "guias": [
@@ -492,7 +493,7 @@
     },
     {
       "fichero": "PMDM/PMDM - ACT 4.1.html",
-      "lead": "La última actividad: conectividad real con la app. Red, Bluetooth y SMS.",
+      "lead": "Conectividad real con la app: red, Bluetooth y SMS.",
       "css": { "surface": "--surface", "ink": "--ink", "muted": "--muted", "line": "--border", "accent": "--primary", "radius": "16px", "dark": false },
       "enlaces": [
         { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 3.1.html", "motivo": "La 3.1 deja la app con datos, notificaciones y estructura MVVM." },
@@ -503,14 +504,29 @@
     },
     {
       "fichero": "PMDM/PMDM - ACT 4.2.html",
-      "lead": "La actividad que cierra el módulo: tu propia app, con un mapa y tu posición.",
+      "lead": "Tu propia app, con un mapa y tu posición: la penúltima actividad del módulo.",
       "css": { "surface": "--card", "ink": "--ink", "muted": "--mut", "line": "--line", "accent": "--g", "radius": "16px", "dark": false },
       "enlaces": [
+        { "tipo": "continua", "destino": "PMDM/PMDM - ACT 5.1.html", "motivo": "La 5.1 lleva la app al multimedia: audio, vídeo, dibujo y filtros." },
         { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 4.1.html", "motivo": "La 4.1 deja la app con capas de red, Bluetooth y SMS." },
         { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 3.1.html", "motivo": "La 3.1 aporta el ViewModel y el StateFlow que aquí se reutilizan." },
         { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 2.2.html", "motivo": "La 2.2 aporta el NavHost con el que se navega a la pantalla del mapa." },
         { "tipo": "tema", "destino": "guia_redes_daw.html", "motivo": "Por el cable llegan los mosaicos del mapa: el mismo TCP/IP del aula." },
         { "tipo": "tema", "destino": "guia_linux.html", "motivo": "El emulador, el terminal y el servidor de mapas, todo desde la consola." }
+      ]
+    },
+    {
+      "fichero": "PMDM/PMDM - ACT 5.1.html",
+      "lead": "La actividad que cierra el módulo: MultimediaApp, con reproductor de audio y vídeo, pizarra digital, grabadora y taller de filtros.",
+      "css": { "surface": "--panel", "ink": "--ink", "muted": "--mute", "line": "--line", "accent": "--mag", "radius": "12px", "dark": false },
+      "enlaces": [
+        { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 4.2.html", "motivo": "La 4.2 deja la app con la cámara y la ubicación; aquí se le suma el audio, el vídeo y el dibujo." }
+        ,
+        { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 2.2.html", "motivo": "La 2.2 aporta el NavHost con el que se salta entre reproductor, pizarra y taller." }
+        ,
+        { "tipo": "tema", "destino": "PMDM/PMDM - ACT 3.1.html", "motivo": "La 3.1 aporta el ViewModel y el StateFlow que aquí exponen el estado de cada pantalla." }
+        ,
+        { "tipo": "tema", "destino": "PMDM/PMDM - UT1 - Kotlin.html", "motivo": "Coroutines, StateFlow y los callbacks de MediaPlayer: el Kotlin que hace posible todo esto." }
       ]
     }
   ]
