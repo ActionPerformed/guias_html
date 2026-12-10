@@ -1196,13 +1196,13 @@
       <div class="card">
         <h3 style="margin-top:0">Qué hay que entregar</h3>
         <ol>
-          <li><b>La carpeta <code>proyecto/</code></b> con tu aplicación migrada y funcionando. Sin
-            <code>vendor/</code> y sin los <code>.env</code> (como en el <code>.gitignore</code> de la 3.1).</li>
-          <li><b>Un <code>reflexion.md</code></b> con las respuestas a los retos y a las preguntas de
-            cierre.</li>
-          <li><b>Capturas de pantalla</b>: el catálogo, la ficha de un material, un préstamo hecho, el error
-            de «material no disponible», el <b>403</b> del panel de admin para un usuario normal, y la salida
-            de <code>php artisan route:list</code>.</li>
+          <li><b>Tu proyecto subido a GitHub</b>: la carpeta <code>proyecto/</code> con tu aplicación migrada
+            y funcionando. Sin <code>vendor/</code> y sin los <code>.env</code> (como en el
+            <code>.gitignore</code> de la 3.1).</li>
+          <li><b>Un documento</b> con las respuestas a las <b>preguntas de reflexión</b> del apartado 11 y las
+            <b>capturas de pantalla</b>: el catálogo, la ficha de un material, un préstamo hecho, el error de
+            «material no disponible», el <b>403</b> del panel de admin para un usuario normal, y la salida de
+            <code>php artisan route:list</code>.</li>
         </ol>
         <div class="tip"><b>La prueba de fuego</b> es la captura del error de «material no disponible»:
           es la prueba visible de que <b>tu dominio ha sobrevivido</b> a la migración. Si en tu Laravel el
@@ -3155,7 +3155,7 @@ docker compose exec app tail -n 30 storage/logs/laravel.log</code></pre>
 
       <div class="card">
         <h3 style="margin-top:0">📝 Preguntas de reflexión</h3>
-        <p>Responde en tu <code>reflexion.md</code> (mínimo 3 líneas por pregunta). Cada una está asociada a un
+        <p>Responde en el documento de entrega (mínimo 3 líneas por pregunta). Cada una está asociada a un
           criterio de evaluación:</p>
         <ol>
           <li>Tu <code>MaterialRepo</code> ha cambiado, pero su <code>hidratar()</code> no. <b>¿Por qué
@@ -3418,29 +3418,14 @@ docker compose exec app tail -n 30 storage/logs/laravel.log</code></pre>
 
       <div class="card">
         <ol>
-          <li><b>La carpeta <code>proyecto/</code></b> con tu aplicación migrada y funcionando. Sin
-            <code>vendor/</code> y sin los <code>.env</code> (los secretos no van al repositorio).</li>
-          <li><b>Un <code>reflexion.md</code></b> con las respuestas a los 9 retos y a las 6 preguntas de
-            reflexión del apartado 11.</li>
-          <li><b>Capturas de pantalla</b>: el catálogo, la ficha, un préstamo hecho, el error de «material no
-            disponible», el 403 del panel de admin para un usuario normal, y la salida de
-            <code>route:list</code>.</li>
+          <li><b>Tu proyecto subido a GitHub</b>: la carpeta <code>proyecto/</code> con tu aplicación migrada
+            y funcionando, en tu repositorio. Sin <code>vendor/</code> y sin los <code>.env</code> (los
+            secretos no van al repositorio).</li>
+          <li><b>Un documento</b> que incluya las <b>preguntas de reflexión</b> del apartado 11 con tus
+            respuestas y las <b>capturas de pantalla</b> indicadas: el catálogo, la ficha, un préstamo hecho, el
+            error de «material no disponible», el 403 del panel de admin para un usuario normal, y la salida
+            de <code>route:list</code>.</li>
         </ol>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0">Generar el README</h3>
-        <p>Pon tu nombre y pulsa el botón: se descarga un <code>README.md</code> con lo que you've marcado
-          arriba, las respuestas a los retos y la lista de capturas. Es el resumen de tu entrega.</p>
-        <p>
-          <label class="sr" for="nm">Tu nombre</label>
-          <input type="text" id="nm" placeholder="Nombre y apellidos">
-        </p>
-        <p>
-          <label class="sr" for="rf">Reflexión</label>
-          <textarea id="rf" rows="4" placeholder="Escribe aquí un resumen de tu migración (opcional)"></textarea>
-        </p>
-        <p><button class="b" type="button" id="dl">⬇ Descargar README.md</button></p>
       </div>
     </section>
 
@@ -3754,45 +3739,6 @@ docker compose exec app tail -n 30 storage/logs/laravel.log</code></pre>
         $('#ampN').textContent = $$('.amp.done').length;
       };
     });
-    const AMPDONE = () => $$('.amp.done').map(a => '- [x] ' + a.dataset.amp + ' · ' + a.querySelector('b').textContent);
-
-    /* ═════════════ README ═════════════ */
-    $('#dl').onclick = () => {
-      const done = $$('#planMig input[type=checkbox]').filter(c => c.checked)
-        .map(c => '- [x] ' + c.nextElementSibling.textContent.trim());
-      const md = `# Actividad 3.2: Migrar la MiniApp a Laravel
-
-**Alumno/a:** ${$('#nm').value || '(nombre)'}
-
-## Pasos completados
-${done.join('\n') || '(ninguno marcado)'}
-
-## Prueba funcional
-${$$('#planLista input[type=checkbox]').filter(c => c.checked).map(c => '- [x] ' + c.nextElementSibling.textContent.trim()).join('\n') || '(ninguna marcada)'}
-
-## Respuestas a los retos
-${R.map((r, i) => '### Reto ' + (i + 1) + '\n(tu respuesta)\n').join('\n')}
-
-## Reflexión
-${$('#rf').value || '(escribe aquí tu reflexión)'}
-
-## Ampliaciones resueltas
-${AMPDONE().join('\n') || '(ninguna marcada)'}
-
-## Capturas
-- El catálogo (GET /materiales)
-- La ficha de un material (GET /materiales/1)
-- Un préstamo registrado
-- El error de «material no disponible» (tu excepción, en pantalla)
-- El 403 del panel de admin con un usuario normal
-- php artisan route:list
-`;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
-      a.download = 'README.md';
-      document.body.appendChild(a); a.click(); a.remove();
-    };
-
     /* ═════════════ REPARTO DE TIEMPOS ═════════════ */
     [['0 Antes', 10, '#1d1b1a'], ['1 Migrar', 15, '#ff2d20'], ['2 Stack', 10, '#0f766e'], ['3 Copiar', 25, '#b45309'], ['4 Migraciones', 30, '#6d28d9'], ['5 Modelo', 30, '#0369a1'], ['6 Repo', 30, '#be185d'], ['7 Login', 25, '#4c1d95'], ['8 Rutas', 30, '#0891b2'], ['9 Vistas', 30, '#65a30d'], ['10 Datos', 15, '#ca8a04'], ['11 Prueba', 20, '#c2410c']]
       .forEach(([n, m, c]) => {
