@@ -1937,6 +1937,8 @@ class Material extends Model
         Laravel buscará <code>created_at</code> y te destrozará la fecha de creación.</div>
 
       <h3>Comprobarlo</h3>
+      <p>La tabla existe, pero <b>está vacía</b>: los materiales se siembran en el apartado 10. Lo que puedes
+        comprobar ahora es que el modelo <b>habla con la tabla correcta</b>.</p>
       <div class="code">
         <div class="code-head"><span class="lbl r">powershell</span></div>
         <pre class="src" data-lang="bash"><code>docker compose exec app php artisan tinker</code></pre>
@@ -1944,13 +1946,13 @@ class Material extends Model
       <div class="code">
         <div class="code-head"><span class="lbl">tinker</span><span class="lbl">PHP</span></div>
         <pre class="src" data-lang="php"><code>&gt;&gt;&gt; Material::count();
-6
-&gt;&gt;&gt; Material::where('tipo', 'revista')-&gt;pluck('titulo');
-// Illuminate\Support\Collection with 2 items
-// ["National Geographic", "Muy Interesante"]
-&gt;&gt;&gt; Material::first()-&gt;disponible;
-true</code></pre>
+0
+&gt;&gt;&gt; Material::where('tipo', 'revista')-&gt;count();
+0</code></pre>
       </div>
+      <div class="tip"><b>Dos ceros que no son un error.</b> Si te salen <code>0</code>, el modelo está bien
+        <b>y la tabla está vacía</b>: aún no has sembrado nada. En el <b>apartado 10</b> repites estas mismas
+        pruebas y ya verás los 6 materiales.</div>
 
       <div class="tip warn"><b>Errores típicos:</b> <code>Class "App\Models\Material" not found</code> → falta
         el <code>dump-autoload</code>. <code>Base table or view not found: materiales</code> → faltan las
@@ -2139,20 +2141,19 @@ class Prestamo extends Model
         escrito para Laravel.</b></div>
 
       <h3>Comprobar que tu dominio sobrevive</h3>
+      <p>Esto se comprueba con un material <b>real dentro de la tabla</b>, y los materiales se siembran en el
+        <b>apartado 10</b>. Deja esta comprobación para entonces; lo que sí puedes ver ahora es que tu
+        <b>excepción propia</b> sigue saltando.</p>
       <div class="code">
         <div class="code-head"><span class="lbl">tinker</span><span class="lbl">PHP</span></div>
         <pre class="src" data-lang="php"><code>&gt;&gt;&gt; $repo = new App\Repos\MaterialRepo();
-&gt;&gt;&gt; $m = $repo-&gt;findById(1);
-&gt;&gt;&gt; get_class($m);
-App\Classes\Libro          // ← ¡tu clase de dominio, no el modelo Eloquent!
-&gt;&gt;&gt; $m-&gt;mostrarFicha();
-'[Libro] Cien años de soledad — García Márquez (1967)'
 &gt;&gt;&gt; $repo-&gt;findById(9999);
 // App\Exceptions\MaterialNoEncontradoException: No existe un material con id 9999</code></pre>
       </div>
       <div class="tip"><b>Si aquí pone <code>App\Models\Material</code> en vez de
         <code>App\Classes\Libro</code>, tu <code>hidratar()</code> no se está usando</b>: mira si has
-        devuelto <code>$fila</code> en lugar de <code>$this-&gt;hidratar($fila-&gt;toArray())</code>.</div>
+        devuelto <code>$fila</code> en lugar de <code>$this-&gt;hidratar($fila-&gt;toArray())</code>. Lo verás
+        con claridad en el apartado 10, cuando ya haya materiales.</div>
     </section>
 
     <!-- ═══════════════ LOGIN Y ROLES ═══════════════ -->
@@ -3026,6 +3027,36 @@ class MaterialSeeder extends Seeder
         <pre class="src" data-lang="bash"><code>docker compose exec db mariadb -u laravel_user -plaravel_pass laravel -e "SELECT id, email, rol FROM usuarios; SELECT tipo, titulo FROM materiales;"</code></pre>
       </div>
       <p>2 usuarios y 6 materiales.</p>
+
+      <h3>Ahora sí: las pruebas del modelo y del repositorio</h3>
+      <p>Con la tabla <b>ya sembrada</b>, estas pruebas del apartado 5 y del apartado 6 por fin dan lo que
+        prometen. Repítelas en <code>tinker</code>:</p>
+      <div class="code">
+        <div class="code-head"><span class="lbl r">powershell</span></div>
+        <pre class="src" data-lang="bash"><code>docker compose exec app php artisan tinker</code></pre>
+      </div>
+      <div class="code">
+        <div class="code-head"><span class="lbl">tinker</span><span class="lbl">PHP</span></div>
+        <pre class="src" data-lang="php"><code>&gt;&gt;&gt; Material::count();
+6
+&gt;&gt;&gt; Material::where('tipo', 'revista')-&gt;pluck('titulo');
+// Illuminate\Support\Collection with 2 items
+// ["National Geographic", "Muy Interesante"]
+&gt;&gt;&gt; Material::first()-&gt;disponible;
+true
+&gt;&gt;&gt; $repo = new App\Repos\MaterialRepo();
+&gt;&gt;&gt; $m = $repo-&gt;findById(1);
+&gt;&gt;&gt; get_class($m);
+App\Classes\Libro          // ← ¡tu clase de dominio, no el modelo Eloquent!
+&gt;&gt;&gt; $m-&gt;mostrarFicha();
+'[Libro] Cien años de soledad — García Márquez (1967)'</code></pre>
+      </div>
+      <div class="tip"><b>Las dos pruebas que importan:</b> <code>Material::first()-&gt;disponible</code> te
+        devuelve <code>true</code> y no <code>1</code> (el <code>$casts</code> del apartado 5 funcionando), y
+        <code>get_class($m)</code> te devuelve <code>App\Classes\Libro</code> y no
+        <code>App\Models\Material</code> (tu <code>hidratar()</code> intacto, del apartado 6). Si alguna de
+        las dos sale mal, vuelve al apartado 5 o al 6: el fallo está en el modelo o en la hidratación, no en
+        los seeders.</div>
 
       <div class="exp"><b>Sobre tus hashes viejos:</b> los <code>$2y$10$…</code> de tu <code>init.sql</code>
         <b>son</b> bcrypt, que es exactamente lo que produce <code>Hash::make()</code>. <code>Hash::check()</code>
