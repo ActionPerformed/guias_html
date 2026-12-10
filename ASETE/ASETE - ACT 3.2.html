@@ -2171,6 +2171,8 @@ class Usuario extends Authenticatable
 {
     protected $table = 'usuarios';          // ← tu tabla, no 'users'
 
+    public $timestamps = false;             // tu tabla usa creado_en, no created_at/updated_at
+
     protected $fillable = ['email', 'password_hash', 'rol'];
 
     /**
@@ -2201,6 +2203,11 @@ class Usuario extends Authenticatable
           el hash se reescribe en tu columna <code>password_hash</code> y la app sigue funcionando. Sin él, el
           primer login correcto acabaría en un
           <code>SQLSTATE[42S22]: Unknown column 'password'</code>.</div>
+        <div class="tip"><b>Sobre <code>$timestamps = false</code>:</b> igual que en el modelo
+          <code>Material</code> (apartado 5). Tu tabla <code>usuarios</code> tiene una columna
+          <code>creado_en</code>, no <code>created_at</code> ni <code>updated_at</code>. <b>Sin esta línea,
+          Laravel intentaría escribir esas dos columnas al crear un usuario</b> y el <code>db:seed</code>
+          fallaría con <code>SQLSTATE[42S22]: Unknown column 'updated_at'</code>.</div>
       </div>
 
       <div class="pane" id="pane-login-c" hidden>
@@ -3674,7 +3681,8 @@ docker compose exec app tail -n 30 storage/logs/laravel.log</code></pre>
       ['<code>Integrity constraint violation</code> al sembrar', 'integrity constraint violation seed', 'Ya había datos (o una clave foránea no cuadra).', '<code>php artisan migrate:fresh --seed</code> para empezar de cero.'],
       ['La página sale sin estilos pero funciona', 'vite sin estilos manifest', 'Es el mismo caso del <code>@vite</code>: tu layout no usa Vite.', 'Es normal: no has compilado assets y tu layout es HTML plano.'],
       ['<code>Failed to open stream … app/Config/db.php</code>', 'failed to open stream db.php require', 'Te has dejado el <code>require_once</code> de <code>db.php</code> en <code>MaterialRepo</code>.', 'Bórralo: en Laravel la conexión la hace Eloquent.'],
-      ['<code>SQLSTATE[42S22]: Column not found: 1054 Unknown column &apos;tipo&apos;</code>', 'column not found tipo table', 'El modelo no dice qué tabla usar.', 'Añade <code>protected $table = &apos;materiales&apos;;</code> en el modelo (si no, Eloquent buscaría <code>materials</code>).']
+      ['<code>SQLSTATE[42S22]: Column not found: 1054 Unknown column &apos;tipo&apos;</code>', 'column not found tipo table', 'El modelo no dice qué tabla usar.', 'Añade <code>protected $table = &apos;materiales&apos;;</code> en el modelo (si no, Eloquent buscaría <code>materials</code>).'],
+      ['<code>Unknown column &apos;updated_at&apos;</code> al hacer <code>db:seed</code>', 'unknown column updated_at timestamps seed', 'Eloquent intenta escribir <code>created_at</code> y <code>updated_at</code>, pero tu tabla usa <code>creado_en</code>.', 'Añade <code>public $timestamps = false;</code> en el modelo <code>Usuario</code> (apartado 7), igual que en el modelo <code>Material</code>.']
     ];
     function tl(q = '') {
       $('#tl').innerHTML = X.filter(x => (x[0] + ' ' + x[1]).toLowerCase().includes(q.toLowerCase()))
