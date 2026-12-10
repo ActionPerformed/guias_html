@@ -1322,7 +1322,9 @@
 │
 ├── <span class="dir">resources/views/</span>
 │   ├── <span class="new">layouts/app.blade.php</span>  <span class="new">sustituye a header.php + footer.php</span>
-│   └── <span class="new">materiales/{index,show}.blade.php</span>
+│   ├── <span class="new">materiales/{index,show}.blade.php</span>
+│   ├── <span class="new">admin/index.blade.php</span>   <span class="new">el panel del rol admin</span>
+│   └── <span class="new">auth/login.blade.php</span>    <span class="new">el formulario de acceso</span>
 │
 ├── <span class="dir">config/</span>
 │   ├── <span class="new">auth.php</span>            <span class="new">apunta a tu tabla usuarios</span>
@@ -1408,7 +1410,8 @@
           </tr>
           <tr>
             <td><code>public/*.php</code> (6 ficheros)</td>
-            <td><code>routes/web.php</code> + 4 controladores</td>
+            <td><code>routes/web.php</code> + 4 controladores<br><small><code>AuthController</code> en «Login, roles y
+              errores»; los otros tres en «Rutas y controladores»</small></td>
             <td><b>Desaparecen.</b> Se convierten en rutas.</td>
           </tr>
           <tr>
@@ -1910,7 +1913,7 @@ class Material extends Model
 
     protected $casts = [
         'disponible' =&gt; 'boolean',   // ← la BD lo guarda como 0/1; PHP lo quiere true/false
-    ]
+    ];
 }</code></pre>
       </div>
 
@@ -2517,12 +2520,21 @@ Route::redirect('/', '/materiales');</code></pre>
       </div>
 
       <h3>Los controladores</h3>
+      <div class="tip"><b>El cuarto controlador ya lo tienes.</b> El <code>AuthController</code> lo creaste en la
+        <a href="#login">sección 7</a> (pestaña «El login»): sus tres rutas —<code>GET /login</code>,
+        <code>POST /login</code> y <code>POST /logout</code>— apuntan a él, y por eso aparece en los
+        <code>use</code> de <code>routes/web.php</code>. <b>Aquí solo vas a crear los otros tres:</b> los que
+        atienden las rutas de la app (materiales, préstamos y administración).</div>
       <div class="code">
         <div class="code-head"><span class="lbl r">powershell</span></div>
         <pre class="src" data-lang="bash"><code>docker compose exec app php artisan make:controller MaterialController
 docker compose exec app php artisan make:controller PrestamoController
 docker compose exec app php artisan make:controller AdminController</code></pre>
       </div>
+      <div class="exp"><b>Si te saltas la sección 7</b> y te pones aquí con el <code>AuthController</code>
+        sin crear, el error te será <code>Target class [AuthController] does not exist.</code> al cargar
+        <code>routes/web.php</code>. En ese caso, vuelve a la sección 7 y créalo: <code>docker compose exec app
+        php artisan make:controller AuthController</code>.</div>
 
       <div class="tabs" id="tabsCtrl">
         <button type="button" class="on" data-tab="m">MaterialController</button><button type="button"
@@ -2771,6 +2783,33 @@ docker compose exec app php artisan make:view auth/login</code></pre>
     @endif
 @endsection</code></pre>
       </div>
+
+      <h3>El panel de administración</h3>
+      <div class="code">
+        <div class="code-head"><span class="lbl b">resources/views/admin/index.blade.php</span><span class="lbl">Blade</span></div>
+        <pre class="src" data-lang="blade"><code>@extends('layouts.app')
+
+@section('titulo', 'Panel de administración')
+
+@section('contenido')
+    &lt;h1&gt;Panel de administraci&oacute;n&lt;/h1&gt;
+
+    &lt;p&gt;Has entrado como &lt;strong&gt;{{ auth()-&gt;user()-&gt;email }}&lt;/strong&gt;.&lt;/p&gt;
+    &lt;p&gt;Rol: &lt;code&gt;{{ auth()-&gt;user()-&gt;rol }}&lt;/code&gt;&lt;/p&gt;
+
+    &lt;p&gt;Esta zona solo la ven los usuarios con rol &lt;code&gt;admin&lt;/code&gt;: la ruta est&aacute;
+        protegida con &lt;code&gt;middleware('rol:admin')&lt;/code&gt;, as&iacute; que si un usuario normal
+        pide &lt;code&gt;/admin&lt;/code&gt; recibe un 403.&lt;/p&gt;
+@endsection</code></pre>
+      </div>
+      <div class="exp"><b>F&iacute;jate en lo que <b>no</b> hay aqu&iacute;:</b> el <code>AdminController</code> no te
+        pasa ning&uacute;n dato (<code>return view('admin.index')</code>, sin par&aacute;metros). La vista no puede
+        listar nada del <code>MaterialRepo</code> porque el controlador no se lo da. <b>Por eso esta pantalla solo
+        muestra qui&eacute;n eres</b>: el <code>auth()-&gt;user()</code> es el &uacute;nico dato disponible, y sale de la
+        sesi&oacute;n, no del controlador. <b>Si quisieras un panel de verdad</b> (materiales prestados, usuarios,
+        estad&iacute;sticas), tendr&iacute;as que inyectar el repositorio en el controlador y pasarle los datos con
+        <code>view('admin.index', compact('...'))</code>: es exactamente el <code>MaterialController</code>, pero
+        con un <code>__construct</code> que recibe el repositorio.</div>
 
       <h3>El login</h3>
       <div class="code">
