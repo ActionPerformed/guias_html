@@ -2266,6 +2266,34 @@
       </details>
       <h3 id="b3-6"><span class="n">B3.6</span><span><span class="bd m">Modificar</span> <code>MediaController</code>:
           excepción de red controlada (criterio e)</span></h3>
+
+      <div class="co e">
+        <p><strong>Comprobar la red, y comprobar que hay red, son dos cosas distintas.</strong> La función
+          <code>hasInternet()</code> de abajo tiene cuatro pasos, y cada uno descarta un caso:</p>
+        <ol>
+          <li><strong>Pedir el gestor de red</strong>:
+            <code>context.getSystemService(Context.CONNECTIVITY_SERVICE)</code> y convertirlo a
+            <code>ConnectivityManager</code>. Es el mismo patrón que
+            <code>AudioManager</code> del bloque 3.2: <code>getSystemService</code> te da los servicios del
+            sistema, y cada uno tiene su constante.</li>
+          <li><strong>¿Hay alguna red activa?</strong> <code>cm.activeNetwork</code> devuelve la red actual, o
+            <strong><code>null</code></strong> si el dispositivo no tiene ninguna (modo avión, o el wifi
+            apagado). Por eso el <code>?: return false</code>: sin red no hay nada que comprobar.</li>
+          <li><strong>¿Qué puede hacer esa red?</strong> <code>getNetworkCapabilities(network)</code> devuelve las
+            <strong>capacidades</strong> de la conexión (si es móvil, si es de pago, si permite
+            <em>internet</em>…). También puede ser <code>null</code>, y por eso vuelve a comprobar.</li>
+          <li><strong>¿Tiene la capacidad de internet?</strong>
+            <code>hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)</code> es la pregunta final: la red
+            existe <strong>y</strong> es de las que llegan a internet.</li>
+        </ol>
+        <div class="co w">
+          <p><b>Un matiz que no da la pena discutir aquí:</b> esta función comprueba que hay una red
+            <em>declarada</em>, no que la descarga vaya a funcionar. Si la red es de un portal cautivo (un hotel
+            que te pide que te identifiques), el sistema la cuenta como internet y la reproducción fallará
+            igualmente. Comprobar de verdad si hay salida a internet es más caro de lo que merece este
+            ejercicio.</p>
+        </div>
+      </div>
       <p><strong>Añade</strong> al final de la clase <code>MediaController</code>:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
@@ -2880,6 +2908,75 @@
         <p>Usamos <strong>una sola firma</strong> desde el principio (con <code>formato</code> y <code>calidad</code>
           opcionales) para no romper llamadas en B5.3.</p>
       </div>
+
+      <div class="co e">
+        <p><strong>Guardar en la galería no es escribir un fichero.</strong> A partir de Android 10 las apps
+          <strong>no pueden escribir directamente</strong> en la carpeta de imágenes: hay que pasar por
+          <code>MediaStore</code>, que es el <strong>proveedor de contenido</strong> del sistema (el mismo
+          mecanismo que usa la app de fotos para ver tus imágenes). Tú le pides que cree una entrada y te
+          devuelve una <code>Uri</code>; luego escribes los bytes en esa <code>Uri</code>.</p>
+        <p><strong>Las cuatro piezas, y para qué sirve cada una:</strong></p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30%">Pieza</th>
+              <th style="width:24%">Tipo</th>
+              <th>Para qué está aquí</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ContentValues</code></td>
+              <td>Mapa clave → valor</td>
+              <td>Los <strong>datos de la entrada</strong> que vas a crear: el nombre del fichero, su tipo MIME y
+                dónde va.</td>
+            </tr>
+            <tr>
+              <td><code>MediaStore.Images.Media</code></td>
+              <td>Tabla del proveedor</td>
+              <td>La parte de <code>MediaStore</code> que guarda <strong>imágenes</strong>. (Para vídeos hay
+                <code>MediaStore.Video</code>, y para audio <code>MediaStore.Audio</code>.)</td>
+            </tr>
+            <tr>
+              <td><code>EXTERNAL_CONTENT_URI</code></td>
+              <td><code>Uri</code></td>
+              <td>La dirección de la tabla. Es lo que le pasas a
+                <code>contentResolver.insert(...)</code> para crear la entrada.</td>
+            </tr>
+            <tr>
+              <td><code>RELATIVE_PATH</code></td>
+              <td>Clave</td>
+              <td>La carpeta de destino: <code>Environment.DIRECTORY_PICTURES</code> es «Imágenes». <strong>Solo
+                existe desde Android 10</strong>, por eso el código lo comprueba con
+                <code>Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>El flujo, en tres pasos:</strong></p>
+        <ol>
+          <li><strong>Preparar los datos</strong> en un <code>ContentValues</code>: el nombre
+            (<code>DISPLAY_NAME</code>), el tipo (<code>MIME_TYPE</code>) y, si la versión lo permite, la carpeta
+            (<code>RELATIVE_PATH</code>).</li>
+          <li><strong>Crear la entrada</strong>:
+            <code>contentResolver.insert(EXTERNAL_CONTENT_URI, valores)</code> devuelve la <code>Uri</code> de la
+            imagen recién creada. <strong>El fichero todavía no existe</strong>: solo está el sitio donde va.</li>
+          <li><strong>Escribir los bytes</strong>:
+            <code>contentResolver.openOutputStream(uri)</code> te da un <code>OutputStream</code> (un «grifo» hacia
+            el fichero) y <code>bitmap.compress(formato, calidad, out)</code> vuelca dentro la imagen comprimida. El
+            <code>use { }</code> de Kotlin cierra el grifo al terminar.</li>
+        </ol>
+        <div class="co w">
+          <p><b>Dos cosas que se pueden ir:</b></p>
+          <ul>
+            <li><strong>El <code>MIME_TYPE</code> no es decorativo:</strong> es lo que le dice a Android qué es el
+              fichero. Si te equivocas y pones <code>image/png</code> en un JPEG, la galería lo muestra como PNG
+              corrupto. Por eso el código lo calcula con un <code>when</code> a partir del formato.</li>
+            <li><strong>Si <code>insert()</code> devuelve <code>null</code></strong>, no se ha creado nada: por eso el
+              código usa <code>uri?.let { … }</code> y no falla. Puedes comprobar si tu <code>uri</code> es
+              <code>null</code> con un <code>Log.d</code>.</li>
+          </ul>
+        </div>
+      </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.utils</span>
@@ -3087,7 +3184,7 @@
           <code>matriz?.let { colorFilter = … }</code> funciona: si la matriz es <code>null</code> (filtro
           Original), no se asigna ningún filtro y el bitmap sale intacto.</p>
         <div class="co w">
-          <p><b>Un detalle que verás en el laboratorio:</b> el gris que教你 aprendes aquí, con
+          <p><b>Un detalle que verás en el laboratorio:</b> el gris que aprendes aquí, con
             <code>setSaturation(0f)</code>, <strong>no es exactamente</strong> el gris del laboratorio, que es una
             matriz escrita a mano con los pesos de luminancia. Los dos dan un gris muy parecido (por eso la
             diferencia no se ve a simple vista), pero no son idénticos número a número. Si quieres que tu app
@@ -3170,6 +3267,68 @@
       </details>
       <h3 id="b5-2"><span class="n">B5.2</span><span><span class="bd m">Modificar</span>
           <code>screens/procesamiento/ProcesamientoScreen.kt</code> (resultante completo)</span></h3>
+
+      <div class="co e">
+        <p><strong>Este bloque tiene cuatro APIs que no habías visto, y encajan entre sí:</strong> elegir una imagen,
+          leerla, pasarla al ViewModel y enseñarla en pantalla.</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32%">API</th>
+              <th style="width:26%">Tipo</th>
+              <th>Para qué está aquí</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ActivityResultContracts.GetContent()</code></td>
+              <td>«Contrato» de la API de resultados</td>
+              <td>Abre el <strong>selector de archivos</strong> del sistema. <code>launch("image/*")</code> filtra
+                por tipo: solo imágenes. <strong>No necesitas ningún permiso</strong> para leer el archivo que el
+                usuario elija: te devuelve su <code>Uri</code> y ya.</td>
+            </tr>
+            <tr>
+              <td><code>BitmapFactory.decodeStream(stream)</code></td>
+              <td><code>Bitmap</code>?</td>
+              <td>Convierte <strong>bytes en una imagen</strong>. Puede devolver <code>null</code> si los bytes no
+                son una imagen válida, y por eso el código lo encadena con <code>?.let</code>.</td>
+            </tr>
+            <tr>
+              <td><code>asImageBitmap()</code></td>
+              <td><code>ImageBitmap</code></td>
+              <td>El <strong>puente inverso</strong> del que se habló en el bloque 4.2: convierte un
+                <code>Bitmap</code> del framework clásico en algo que el <code>Image</code> de Compose sí sabe
+                pintar.</td>
+            </tr>
+            <tr>
+              <td><code>Image(bitmap, …)</code></td>
+              <td>Composable</td>
+              <td>El <code>Image</code> de Compose. Admite un <code>ImageBitmap</code> (lo que le da
+                <code>asImageBitmap()</code>) o un vector.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>El flujo completo, y dónde está cada salto:</strong></p>
+        <ol>
+          <li><strong>El usuario elige.</strong> <code>picker.launch("image/*")</code> abre el selector. El sistema
+            devuelve un <code>Uri</code> (una dirección que apunta al archivo, no el archivo en sí).</li>
+          <li><strong>Abres la dirección.</strong> <code>context.contentResolver.openInputStream(uri)</code> da un
+            <code>InputStream</code>: un «grifo» del que se leen bytes. Con <code>use { }</code> el grifo se cierra
+            solo.</li>
+          <li><strong>Los bytes se vuelven imagen.</strong> <code>BitmapFactory.decodeStream(stream)</code> decodifica
+            y devuelve el <code>Bitmap</code>. <strong>El <code>Uri</code> y el <code>Bitmap</code> son cosas
+            distintas</strong>: el primero es la dirección, el segundo el contenido.</li>
+          <li><strong>Se lo pasas al ViewModel</strong> con <code>vm::cargar</code>, que guarda el original y
+            genera la versión con filtro (bloque B5.1).</li>
+          <li><strong>Lo enseñas.</strong> <code>Image(it.asImageBitmap(), …)</code> pinta el resultado.</li>
+        </ol>
+        <div class="co w">
+          <p><b>Un detalle sobre la <code>Uri</code> que te devuelve el selector:</b> es <strong>temporal</strong>.
+            Android la invalida si reinicias el dispositivo o si la app que la pidió se descarga. Por eso el
+            <code>Bitmap</code> se decodifica <strong>en el momento</strong>, y no se guarda la <code>Uri</code> para
+            usarla más tarde: si la guardaras, el usuario vería la imagen rota al volver a la app.</p>
+        </div>
+      </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span>
