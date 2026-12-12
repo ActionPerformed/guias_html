@@ -2510,6 +2510,55 @@
         <p>La animación se incluye ya en esta versión (no en un paso posterior) para que la app <strong>funcione de una
             vez</strong>. El bloque B4.4 solo explica y pide evidencia.</p>
       </div>
+
+      <div class="co e">
+        <p><strong>Antes de copiar: dos sistemas de dibujo, no uno.</strong> En Android hay dos familias de clases
+          que se parecen en el nombre y hacen cosas distintas:</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30%">Clase</th>
+              <th style="width:30%">De dónde viene</th>
+              <th>Cómo se usa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>android.graphics.Paint</code><br><code>android.graphics.Path</code><br><code>android.graphics.Canvas</code></td>
+              <td>El framework clásico de Android. Lleva años y es <strong>imperativo</strong>: le dices «pinta esto aquí» y lo
+                pinta.</td>
+              <td>Es el que sabe guardar tu dibujo en un <code>Bitmap</code>, y por eso lo usa tu
+                <code>PizarraViewModel</code> al exportar.</td>
+            </tr>
+            <tr>
+              <td><code>androidx.compose.ui.graphics.Paint</code><br><code>…ui.graphics.Path</code><br><code>androidx.compose.foundation.Canvas</code></td>
+              <td>Compose. Es <strong>declarativo</strong>: describes qué hay en pantalla y Compose decide cómo pintarlo.</td>
+              <td>Es lo que usa tu <code>Canvas</code> de la pantalla. Lo invocas con funciones como
+                <code>drawPath()</code> o <code>drawCircle()</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>Por qué este fichero usa las dos:</strong> el <code>ViewModel</code> guarda tu dibujo en objetos
+          <code>Path</code> del framework clásico, porque eso es lo que se puede convertir en un
+          <code>Bitmap</code> para exportar. La pantalla, en cambio, dibuja con las clases de Compose. Para
+          pasar de un mundo al otro hacen falta <strong>dos puentes</strong>, y son las dos APIs más extrañas del
+          bloque:</p>
+        <ul>
+          <li><code>drawIntoCanvas { canvas -&gt; … }</code> te da el <code>Canvas</code> de Compose, y
+            <code>canvas.nativeCanvas</code> te da el <code>Canvas</code> <strong>clásico</strong> que hay debajo.
+            Por eso aquí se dibuja con <code>canvas.nativeCanvas.drawPath(...)</code> en vez de con
+            <code>drawPath(...)</code>: el trazo que guardaste es un <code>Path</code> del framework, y
+            <code>drawPath</code> de Compose no lo entiende.</li>
+          <li>En el sentido contrario, <code>asImageBitmap()</code> (lo verás en el apartado 5) convierte un
+            <code>Bitmap</code> clásico en algo que Compose sí sabe pintar.</li>
+        </ul>
+        <p><strong>Un detalle que te va a dar error si no lo sabes:</strong> <code>Paint</code>, <code>Path</code> y
+          <code>Canvas</code> existen en los dos sitios. Por eso, en el <code>listOf(...)</code> de los botones de
+          color verás <code>android.graphics.Color.BLACK</code> <strong>escrito con el paquete delante</strong>: el
+          <code>Color</code> que se importa en este fichero es el de Compose, y ese no tiene
+          <code>BLACK</code> en mayúsculas. Si escribieras <code>Color.BLACK</code> a secas, Kotlin buscaría el
+          <code>Color</code> de Compose y no encontraría esa constante.</p>
+      </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span>
