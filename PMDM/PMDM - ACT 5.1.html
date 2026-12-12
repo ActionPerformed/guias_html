@@ -2994,6 +2994,107 @@
       </div>
       <h3 id="b5-1"><span class="n">B5.1</span><span><span class="bd c">Crear</span>
           <code>screens/procesamiento/ProcesamientoViewModel.kt</code></span></h3>
+
+      <div class="co e">
+        <p><strong>Qué es una <code>ColorMatrix</code>: una tabla de números que cambia el color de cada
+          píxel.</strong> No toca un píxel ni el vecino: mira <strong>solo ese píxel</strong> y calcula su color
+          nuevo con una fórmula. Por eso el laboratorio de arriba puede <strong>deshacer un filtro píxel a
+          píxel</strong> y el resultado es instantáneo.</p>
+        <p><strong>Cómo se lee la tabla.</strong> Son <strong>4 filas y 5 columnas</strong>, y las filas son los
+          canales de <strong>salida</strong> (R, G, B, A) mientras que las columnas son los canales de
+          <strong>entrada</strong> (R, G, B, A) más el desplazamiento:</p>
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:14%"></th>
+                <th>R de entrada</th>
+                <th>G de entrada</th>
+                <th>B de entrada</th>
+                <th>A de entrada</th>
+                <th>Desplaz.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>R de salida</strong></td>
+                <td>R</td><td>G</td><td>B</td><td>A</td><td>+d</td>
+              </tr>
+              <tr>
+                <td><strong>G de salida</strong></td>
+                <td>R</td><td>G</td><td>B</td><td>A</td><td>+d</td>
+              </tr>
+              <tr>
+                <td><strong>B de salida</strong></td>
+                <td>R</td><td>G</td><td>B</td><td>A</td><td>+d</td>
+              </tr>
+              <tr>
+                <td><strong>A de salida</strong></td>
+                <td>R</td><td>G</td><td>B</td><td>A</td><td>+d</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>La fórmula de cada píxel es: <em>salida = (entrada × cada coeficiente de su fila) + el
+          desplazamiento</em>. Y aquí está la clave para leer los 20 números del código:</p>
+        <ul>
+          <li><strong>Los coeficientes van de 0 a 1</strong> (o pueden ser negativos, para restar).</li>
+          <li><strong>El desplazamiento va de 0 a 255</strong>, porque es el rango del color: por eso el
+            invertido suma <code>255f</code> y no <code>1f</code>.</li>
+        </ul>
+        <p><strong>Los tres filtros, uno a uno:</strong></p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%">Filtro</th>
+              <th style="width:36%">Qué hace</th>
+              <th>Cómo está escrito en el código</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Original</strong></td>
+              <td>No cambia nada.</td>
+              <td><code>null</code>: sin matriz, el <code>Paint</code> pinta el bitmap tal cual.</td>
+            </tr>
+            <tr>
+              <td><strong>Gris</strong></td>
+              <td>Cada píxel se queda con su <strong>brillo</strong> y pierde el color.</td>
+              <td><code>ColorMatrix().apply { setSaturation(0f) }</code>: <strong>sin números</strong>, porque la
+                API ya sabe hacer esa matriz por ti (usa los pesos de luminancia
+                <code>0.213 / 0.715 / 0.072</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Sepia</strong></td>
+              <td>El mismo brillo, pero tintado de beige.</td>
+              <td>Una matriz de 20 números. Los tres coeficientes de cada fila
+                (<code>0.393 / 0.769 / 0.189</code>…) <strong>son los pesos de luminancia repartidos en las tres
+                filas</strong>: el rojo sale de la combinación de los tres canales y el verde y el azul igual. Por eso
+                el sepia es el mismo gris con un tono cálido.</td>
+            </tr>
+            <tr>
+              <td><strong>Invertido</strong></td>
+              <td>El negativo: <code>255 − R</code> en cada canal.</td>
+              <td><code>-1</code> en la diagonal (multiplica por −1) y <code>255f</code> en el desplazamiento
+                (suma 255). O sea: <code>salida = −entrada + 255</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>Y cómo llega el filtro al píxel:</strong> la matriz se envuelve en un
+          <code>ColorMatrixColorFilter</code> y se asigna a la propiedad <code>colorFilter</code> del
+          <code>Paint</code>. Al pintar el bitmap con ese <code>Paint</code>, el filtro se aplica a cada píxel.
+          Por eso el <code>Paint</code> es la pieza que «lleva» el filtro, y por eso
+          <code>matriz?.let { colorFilter = … }</code> funciona: si la matriz es <code>null</code> (filtro
+          Original), no se asigna ningún filtro y el bitmap sale intacto.</p>
+        <div class="co w">
+          <p><b>Un detalle que verás en el laboratorio:</b> el gris que教你 aprendes aquí, con
+            <code>setSaturation(0f)</code>, <strong>no es exactamente</strong> el gris del laboratorio, que es una
+            matriz escrita a mano con los pesos de luminancia. Los dos dan un gris muy parecido (por eso la
+            diferencia no se ve a simple vista), pero no son idénticos número a número. Si quieres que tu app
+            coincida <strong>exactamente</strong> con lo que ves en el panel, escribe el gris como una matriz, igual
+            que el sepia.</p>
+        </div>
+      </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span>
