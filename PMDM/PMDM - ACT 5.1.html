@@ -1714,6 +1714,91 @@
       </div>
       <h3 id="b3-1"><span class="n">B3.1</span><span><span class="bd c">Crear</span>
           <code>media/MediaState.kt</code></span></h3>
+
+      <div class="co e">
+        <p><strong>Los estados de <code>MediaPlayer</code>, y los tuyos.</strong> El reproductor de Android no es un
+          interruptor de encendido y apagado: es una <strong>máquina de estados</strong>, y cada llamada solo es legal
+          en algunos de ellos. Si llamas a <code>start()</code> antes de tiempo, el reproductor lanza
+          <code>IllegalStateException</code>. Por eso el código de este bloque va <strong>preguntando el estado antes de
+          actuar</strong>, y por eso tu app necesita los sus propios estados.</p>
+        <p>El <code>MediaPlayer</code> tiene nueve estados. Tu <code>MediaState</code> (el de B3.1) tiene seis. El
+          mapeo no es uno a uno, y esta tabla es la que explica por qué:</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:26%">Estado del <code>MediaPlayer</code></th>
+              <th style="width:22%">Qué está pasando</th>
+              <th style="width:22%">Tu <code>MediaState</code></th>
+              <th>Cómo se llega</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Idle</code></td>
+              <td>Recién creado, sin fuente.</td>
+              <td><code>Idle</code></td>
+              <td>El estado inicial.</td>
+            </tr>
+            <tr>
+              <td><code>Initialized</code></td>
+              <td>Ya tiene fuente, pero no está listo.</td>
+              <td><code>Idle</code></td>
+              <td>Tras <code>setDataSource()</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Preparing</code></td>
+              <td>Decodificando en segundo plano.</td>
+              <td><code>Preparing</code></td>
+              <td>Tras <code>prepareAsync()</code>. <strong>Aquí es donde estás cargando el fichero.</strong></td>
+            </tr>
+            <tr>
+              <td><code>Prepared</code></td>
+              <td>Listo para sonar, pero callado.</td>
+              <td><code>Paused</code></td>
+              <td>Cuando salta <code>onPrepared</code>. <strong>Ojo:</strong> tu app lo llama <code>Paused</code> porque
+                un reproductor preparado todavía no está sonando: está a punto de empezar.</td>
+            </tr>
+            <tr>
+              <td><code>Started</code></td>
+              <td>Sonando.</td>
+              <td><code>Playing</code></td>
+              <td>Tras <code>start()</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Paused</code></td>
+              <td>Preparado pero en pausa.</td>
+              <td><code>Paused</code></td>
+              <td>Tras <code>pause()</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Stopped</code></td>
+              <td>Parado en seco: hay que volver a preparar.</td>
+              <td><code>Preparing</code></td>
+              <td>Tras <code>stop()</code>. Por eso tu <code>stop()</code> vuelve a llamar a
+                <code>prepareAsync()</code>: si no, el reproductor se queda parado y ya no se puede reanudar.</td>
+            </tr>
+            <tr>
+              <td><code>PlaybackCompleted</code></td>
+              <td>Ha terminado el contenido.</td>
+              <td><code>Completed</code></td>
+              <td>Al final del fichero, con <code>onCompletion</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Error</code></td>
+              <td>Algo ha fallado.</td>
+              <td><code>Error</code></td>
+              <td>Con <code>onError</code>. Tu <code>Error</code> además lleva el mensaje, que el de Android
+                no.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>Dos estados que no están en tu <code>MediaState</code>:</strong> <code>Initialized</code> (el
+          fichero está puesto pero todavía no se está preparando) y <code>End</code> (el reproductor ya está
+          liberado). Los dos momentos son tan breves que no merece la pena un estado propio.</p>
+        <p><strong>El laboratorio de arriba es esta tabla, jugable.</strong> Cada celda es una llamada: verde si es legal
+          en ese estado, roja si el reproductor protestaría con <code>IllegalStateException</code>. Si lo ejecutas antes
+          de leer esto, lo que ves tiene nombre propio.</p>
+      </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span>
