@@ -1742,6 +1742,66 @@
           <code>when</code> <strong>ya contempla las cuatro variantes</strong> para no romper la exhaustividad al
           añadirlas después.</p>
       </div>
+
+      <div class="co e">
+        <p><strong>El foco de audio: por qué hay tres clases que no esperabas.</strong> De las ocho líneas de
+          configuración que tiene este fichero, la mitad son para el audio. No son adorno: sin ellas tu app
+          reproducción <strong>mal</strong> junto a la música del usuario.</p>
+        <p><strong>El problema que resuelven.</strong> Dos apps no pueden hablar a la vez. El sistema de Android lo
+          resuelve con el <strong>foco de audio</strong>: la app que quiere sonar <strong>pide el foco</strong> y el
+          sistema avisa a las demás para que <strong>bajen el volumen o se pausen</strong>. Si tú no lo pides, tu
+          música se mezcla con la del usuario. Si lo pides y no lo devuelves, la app queda <strong>silenciada
+          para siempre</strong> cuando tú la cierres.</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:34%">Clase</th>
+              <th style="width:30%">Qué declara</th>
+              <th>Para qué está aquí</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AudioAttributes</code></td>
+              <td>Para qué <strong>es</strong> el sonido</td>
+              <td><code>USAGE_MEDIA</code>: esto es contenido multimedia (una canción, un vídeo). Lo otro sería
+                <code>USAGE_NOTIFICATION</code> o <code>USAGE_ALARM</code>. El sistema lo usa para decidir si te
+                interrumpe con una notificación o te baja el volumen.</td>
+            </tr>
+            <tr>
+              <td><code>AudioAttributes</code> (segunda mitad)</td>
+              <td>De qué <strong>tipo</strong> es el sonido</td>
+              <td><code>CONTENT_TYPE_MUSIC</code>: es música. Lo otro sería
+                <code>CONTENT_TYPE_SPEECH</code> (un podcast) o <code>CONTENT_TYPE_MOVIE</code>.</td>
+            </tr>
+            <tr>
+              <td><code>AudioManager</code></td>
+              <td>El <strong>gestor</strong> del sistema</td>
+              <td>Se pide con <code>context.getSystemService(Context.AUDIO_SERVICE)</code>. De ahí salen
+                <code>requestAudioFocus()</code> (pedir el foco) y <code>abandonAudioFocus()</code> (devolverlo).</td>
+            </tr>
+            <tr>
+              <td><code>STREAM_MUSIC</code></td>
+              <td>Por qué <strong>canal</strong> de volumen</td>
+              <td>Android tiene varios canales (música, llamadas, notificaciones). <code>STREAM_MUSIC</code> es el
+                de la música: es el que controla el volumen que el usuario mueve con los botones del móvil.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>El ciclo completo, y dónde lo ves en el código:</strong></p>
+        <ul>
+          <li><strong>Al empezar a reproducir</strong> (<code>play()</code>): <code>requestAudioFocus()</code> con
+            <code>AUDIOFOCUS_GAIN</code> — «gana el foco», es decir, reproduces y las demás apps se apartan.</li>
+          <li><strong>Al pausar, parar o soltar</strong> (<code>pause()</code>, <code>stop()</code>,
+            <code>release()</code>): <code>abandonAudioFocus()</code> — devuelves el foco y las demás apps
+            recuperan su volumen. <strong>Si te olvidas de este paso en algún sitio, dejas el foco
+            cogido</strong> y la música del usuario se queda silenciada mientras tu app ya no suena.</li>
+        </ul>
+        <p><strong>Una nota:</strong> la firma <code>requestAudioFocus(null, STREAM_MUSIC, AUDIOFOCUS_GAIN)</code>
+          es la forma clásica. En Android moderno se prefiere
+          <code>AudioFocusRequest.Builder()</code>, que además te avisa mediante un listener cuando <em>otra</em> app
+          te quita el foco. Aquí usamos la forma clásica porque es la que cabe en un ejercicio.</p>
+      </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span>
