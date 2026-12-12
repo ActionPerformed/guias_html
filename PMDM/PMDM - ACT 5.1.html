@@ -2337,6 +2337,77 @@
           reproducimos con el mismo controlador. <strong>Obligatorio</strong>, no ampliación.</p>
       </div>
       <p><span class="bd c">Crear</span> <code>media/AudioRecorder.kt</code>:</p>
+
+      <div class="co e">
+        <p><strong>Grabar es escribir un fichero de audio, y eso son dos decisiones.</strong> En
+          <code>MediaRecorder</code> se configuran por separado:</p>
+        <ul>
+          <li><strong>El <em>contenedor</em></strong> (<code>setOutputFormat</code>): el formato del fichero, o
+            sea <strong>qué formato tiene el archivo</strong>. <code>MPEG_4</code> significa «un fichero
+            <code>.m4a</code>».</li>
+          <li><strong>El <em>códec</em></strong> (<code>setAudioEncoder</code>): <strong>cómo se codifica el
+            audio</strong> dentro de ese contenedor. <code>AAC</code> es un códec comprimido.</li>
+        </ul>
+        <p><strong>La analogía:</strong> el contenedor es la <strong>caja</strong> (un vídeo en un MP4, un audio
+          en un M4A) y el códec es <strong>cómo se comprime lo que va dentro</strong>. Un MP4 puede llevar vídeo
+          H.264 o AV1; un M4A puede llevar AAC u Opus. Por eso el código dice «MPEG_4 y AAC» y por eso el
+          fichero se llama <code>.m4a</code>: <strong>el contenedor decide la extensión</strong>.</p>
+        <p><strong>Las otras cuatro llamadas, en orden:</strong></p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32%">Llamada</th>
+              <th style="width:22%">Qué fija</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>setAudioSource(MIC)</code></td>
+              <td>De dónde sale el audio</td>
+              <td>El micrófono. Hay otras fuentes (la cámara, una llamada).</td>
+            </tr>
+            <tr>
+              <td><code>setOutputFormat(MPEG_4)</code></td>
+              <td>El contenedor</td>
+              <td>El formato del fichero: <code>.m4a</code>.</td>
+            </tr>
+            <tr>
+              <td><code>setAudioEncoder(AAC)</code></td>
+              <td>El códec</td>
+              <td>Cómo se codifica el audio dentro. AAC va bien con MPEG_4; otras combinaciones
+                <strong>no</strong> valen.</td>
+            </tr>
+            <tr>
+              <td><code>setOutputFile(f.absolutePath)</code></td>
+              <td>Dónde se escribe</td>
+              <td>La ruta <strong>completa</strong> del fichero que se va a crear.</td>
+            </tr>
+            <tr>
+              <td><code>prepare()</code> + <code>start()</code></td>
+              <td>Empezar</td>
+              <td><code>prepare()</code> abre el fichero y comprueba que se puede escribir;
+                <code>start()</code> empieza a grabar.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="co w">
+          <p><b>Cuidado con el <code>prepare()</code> de aquí:</b> es <strong>obligatorio</strong> y
+            <strong>no</strong> bloquea el hilo principal (graba en segundo plano por debajo). El
+            <code>prepare()</code> del <code>MediaPlayer</code> del bloque 3.2 es <strong>otra cosa</strong>: esa
+            sí bloquea el hilo, y por eso se usa <code>prepareAsync()</code>. <strong>Mismo nombre, cosas
+            distintas</strong>, y por eso el <code>MediaRecorder</code> no tiene versión asíncrona: su
+            <code>prepare()</code> no da problema.</p>
+        </div>
+        <div class="co w">
+          <p><b>Y ojo con la carpeta:</b> la grabación se guarda en <code>context.cacheDir</code>, que es la
+            carpeta <strong>de caché</strong> del sistema. Android <strong>la borra por su cuenta</strong> cuando le
+            hace falta espacio. Sirve para pruebas, <strong>pero no para guardar algo</strong>: si necesitas
+            conservar la grabación, usa
+            <code>context.getExternalFilesDir(null)</code> (la carpeta de la app en el almacenamiento
+            externo) o exporta a la galería como en el bloque 4.3.</p>
+        </div>
+      </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span>
