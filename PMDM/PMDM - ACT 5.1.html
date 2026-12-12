@@ -382,19 +382,19 @@
 
     .code pre {
       margin: 0;
-      padding: 12px 0;
+      padding: 12px 16px;
       overflow: auto;
       max-height: 560px;
       color: #e3e6f5;
       font: .84rem/1.55 var(--fm);
       tab-size: 4
+      white-space: pre
     }
 
     .code .l {
-      display: block;
-      padding: 0 16px;
       white-space: pre;
-      min-height: 1.55em
+      padding-top: 2px;
+      padding-bottom: 2px
     }
 
     .code .l.chg {
@@ -1515,7 +1515,11 @@
       <p>Añade dentro de <code>&lt;manifest&gt;</code>, antes de <code>&lt;application&gt;</code>:</p>
       <div class="code">
         <div class="hd"><span>xml</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.INTERNET"</span> /&gt;</span><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.ACCESS_NETWORK_STATE"</span> /&gt;</span><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.RECORD_AUDIO"</span> /&gt;</span><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.READ_MEDIA_AUDIO"</span> /&gt;</span><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.READ_MEDIA_IMAGES"</span> /&gt;</span></pre>
+        <pre><span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.INTERNET"</span> /&gt;</span>
+<span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.ACCESS_NETWORK_STATE"</span> /&gt;</span>
+<span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.RECORD_AUDIO"</span> /&gt;</span>
+<span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.READ_MEDIA_AUDIO"</span> /&gt;</span>
+<span class="l"><span class="t">&lt;uses</span>-permission <span class="a">android:name</span>=<span class="s">"android.permission.READ_MEDIA_IMAGES"</span> /&gt;</span></pre>
       </div>
       <details class="q" id="p1">
         <summary><span><b>P1</b> ¿Por qué <code>RECORD_AUDIO</code> es un permiso "peligroso" y los demás no?</span>
@@ -1541,7 +1545,25 @@
       <p>Crea <code>MEMORIA.md</code> en la raíz con esta sección y <strong>complétala</strong>:</p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="h">## Criterio a) Análisis de entornos y APIs multimedia</span></span><span class="l"></span><span class="l">| Aspecto | MediaPlayer | ExoPlayer (Media3) |</span><span class="l">|---|---|---|</span><span class="l">| Dependencias | Ninguna (API nativa) | androidx.media3:media3-exoplayer |</span><span class="l">| Formatos soportados | Según códecs del dispositivo | Amplio, extensible |</span><span class="l">| Streaming (HLS/DASH) | Limitado | Sí, nativo |</span><span class="l">| Gestión de estados | Manual (sealed class propia) | Player.Listener integrado |</span><span class="l">| Curva de aprendizaje | Baja | Media |</span><span class="l">| Cuándo usarlo | Apps simples, audio local | Reproductores profesionales, streaming |</span><span class="l"></span><span class="l">| Aspecto | Canvas (Compose) | OpenGL ES |</span><span class="l">|---|---|---|</span><span class="l">| Complejidad | Baja | Alta |</span><span class="l">| Animaciones 2D | Suficiente | Excelente |</span><span class="l">| 3D | No | Sí |</span><span class="l">| Cuándo usarlo | Dibujo, UI, animación simple | Juegos, 3D, filtros GPU |</span><span class="l"></span><span class="l"><span class="a">**Justificación de elección:**</span> uso MediaPlayer por ser nativo, sin dependencias, y suficiente para demostrar estados y excepciones. Canvas de Compose por integración directa con la UI. ExoPlayer y OpenGL quedan como ampliaciones.</span></pre>
+        <pre><span class="l"><span class="h">## Criterio a) Análisis de entornos y APIs multimedia</span></span>
+<span class="l"></span>
+<span class="l">| Aspecto | MediaPlayer | ExoPlayer (Media3) |</span>
+<span class="l">|---|---|---|</span>
+<span class="l">| Dependencias | Ninguna (API nativa) | androidx.media3:media3-exoplayer |</span>
+<span class="l">| Formatos soportados | Según códecs del dispositivo | Amplio, extensible |</span>
+<span class="l">| Streaming (HLS/DASH) | Limitado | Sí, nativo |</span>
+<span class="l">| Gestión de estados | Manual (sealed class propia) | Player.Listener integrado |</span>
+<span class="l">| Curva de aprendizaje | Baja | Media |</span>
+<span class="l">| Cuándo usarlo | Apps simples, audio local | Reproductores profesionales, streaming |</span>
+<span class="l"></span>
+<span class="l">| Aspecto | Canvas (Compose) | OpenGL ES |</span>
+<span class="l">|---|---|---|</span>
+<span class="l">| Complejidad | Baja | Alta |</span>
+<span class="l">| Animaciones 2D | Suficiente | Excelente |</span>
+<span class="l">| 3D | No | Sí |</span>
+<span class="l">| Cuándo usarlo | Dibujo, UI, animación simple | Juegos, 3D, filtros GPU |</span>
+<span class="l"></span>
+<span class="l"><span class="a">**Justificación de elección:**</span> uso MediaPlayer por ser nativo, sin dependencias, y suficiente para demostrar estados y excepciones. Canvas de Compose por integración directa con la UI. ExoPlayer y OpenGL quedan como ampliaciones.</span></pre>
       </div>
       <details class="q" id="p2">
         <summary><span><b>P2</b> ¿Qué criterio de decisión usarías para elegir ExoPlayer sobre MediaPlayer en un
@@ -1560,29 +1582,101 @@
           <code>navigation/AppNavigation.kt</code></span></h3>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.navigation</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span><span class="l"><span class="k">import</span> androidx.navigation.compose.<span class="t">NavHost</span></span><span class="l"><span class="k">import</span> androidx.navigation.compose.composable</span><span class="l"><span class="k">import</span> androidx.navigation.compose.rememberNavController</span><span class="l"><span class="k">import</span> com.example.multimediaapp.screens.pizarra.<span class="t">PizarraScreen</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.screens.procesamiento.<span class="t">ProcesamientoScreen</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.screens.reproductor.<span class="t">ReproductorScreen</span></span><span class="l"></span><span class="l"><span class="k">sealed</span> <span class="k">class</span> <span class="t">Screen</span>(<span class="k">val</span> route: <span class="t">String</span>) {</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Reproductor</span> : <span class="t">Screen</span>(<span class="s">"reproductor"</span>)</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Pizarra</span> : <span class="t">Screen</span>(<span class="s">"pizarra"</span>)</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Procesamiento</span> : <span class="t">Screen</span>(<span class="s">"procesamiento"</span>)</span><span class="l">}</span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">AppNavigation</span>() {</span><span class="l">    <span class="k">val</span> navController = rememberNavController()</span><span class="l">    <span class="t">NavHost</span>(navController = navController, startDestination = <span class="t">Screen</span>.<span class="t">Reproductor</span>.route) {</span><span class="l">        composable(<span class="t">Screen</span>.<span class="t">Reproductor</span>.route) {</span><span class="l">            <span class="t">ReproductorScreen</span>(onNavigate = { navController.navigate(<span class="k">it</span>) })</span><span class="l">        }</span><span class="l">        composable(<span class="t">Screen</span>.<span class="t">Pizarra</span>.route) {</span><span class="l">            <span class="t">PizarraScreen</span>(onNavigate = { navController.navigate(<span class="k">it</span>) })</span><span class="l">        }</span><span class="l">        composable(<span class="t">Screen</span>.<span class="t">Procesamiento</span>.route) {</span><span class="l">            <span class="t">ProcesamientoScreen</span>(onNavigate = { navController.navigate(<span class="k">it</span>) })</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.navigation</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span>
+<span class="l"><span class="k">import</span> androidx.navigation.compose.<span class="t">NavHost</span></span>
+<span class="l"><span class="k">import</span> androidx.navigation.compose.composable</span>
+<span class="l"><span class="k">import</span> androidx.navigation.compose.rememberNavController</span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.screens.pizarra.<span class="t">PizarraScreen</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.screens.procesamiento.<span class="t">ProcesamientoScreen</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.screens.reproductor.<span class="t">ReproductorScreen</span></span>
+<span class="l"></span>
+<span class="l"><span class="k">sealed</span> <span class="k">class</span> <span class="t">Screen</span>(<span class="k">val</span> route: <span class="t">String</span>) {</span>
+<span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Reproductor</span> : <span class="t">Screen</span>(<span class="s">"reproductor"</span>)</span>
+<span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Pizarra</span> : <span class="t">Screen</span>(<span class="s">"pizarra"</span>)</span>
+<span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Procesamiento</span> : <span class="t">Screen</span>(<span class="s">"procesamiento"</span>)</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l"><span class="a">@Composable</span></span>
+<span class="l"><span class="k">fun</span> <span class="t">AppNavigation</span>() {</span>
+<span class="l">    <span class="k">val</span> navController = rememberNavController()</span>
+<span class="l">    <span class="t">NavHost</span>(navController = navController, startDestination = <span class="t">Screen</span>.<span class="t">Reproductor</span>.route) {</span>
+<span class="l">        composable(<span class="t">Screen</span>.<span class="t">Reproductor</span>.route) {</span>
+<span class="l">            <span class="t">ReproductorScreen</span>(onNavigate = { navController.navigate(<span class="k">it</span>) })</span>
+<span class="l">        }</span>
+<span class="l">        composable(<span class="t">Screen</span>.<span class="t">Pizarra</span>.route) {</span>
+<span class="l">            <span class="t">PizarraScreen</span>(onNavigate = { navController.navigate(<span class="k">it</span>) })</span>
+<span class="l">        }</span>
+<span class="l">        composable(<span class="t">Screen</span>.<span class="t">Procesamiento</span>.route) {</span>
+<span class="l">            <span class="t">ProcesamientoScreen</span>(onNavigate = { navController.navigate(<span class="k">it</span>) })</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <h3 id="b2-2"><span class="n">B2.2</span><span><span class="bd m">Modificar</span> <code>MainActivity.kt</code>
           (resultante completo)</span></h3>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp</span><span class="l"></span><span class="l"><span class="k">import</span> android.os.<span class="t">Bundle</span></span><span class="l"><span class="k">import</span> androidx.activity.<span class="t">ComponentActivity</span></span><span class="l"><span class="k">import</span> androidx.activity.compose.setContent</span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">MaterialTheme</span></span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Surface</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">AppNavigation</span></span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">MainActivity</span> : <span class="t">ComponentActivity</span>() {</span><span class="l">    <span class="k">override</span> <span class="k">fun</span> onCreate(savedInstanceState: <span class="t">Bundle</span>?) {</span><span class="l">        <span class="k">super</span>.onCreate(savedInstanceState)</span><span class="l">        setContent {</span><span class="l">            <span class="t">MaterialTheme</span> {</span><span class="l">                <span class="t">Surface</span> { <span class="t">AppNavigation</span>() }</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.os.<span class="t">Bundle</span></span>
+<span class="l"><span class="k">import</span> androidx.activity.<span class="t">ComponentActivity</span></span>
+<span class="l"><span class="k">import</span> androidx.activity.compose.setContent</span>
+<span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">MaterialTheme</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Surface</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">AppNavigation</span></span>
+<span class="l"></span>
+<span class="l"><span class="k">class</span> <span class="t">MainActivity</span> : <span class="t">ComponentActivity</span>() {</span>
+<span class="l">    <span class="k">override</span> <span class="k">fun</span> onCreate(savedInstanceState: <span class="t">Bundle</span>?) {</span>
+<span class="l">        <span class="k">super</span>.onCreate(savedInstanceState)</span>
+<span class="l">        setContent {</span>
+<span class="l">            <span class="t">MaterialTheme</span> {</span>
+<span class="l">                <span class="t">Surface</span> { <span class="t">AppNavigation</span>() }</span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <h3 id="b2-3"><span class="n">B2.3</span><span><span class="bd c">Crear</span> pantallas provisionales</span></h3>
       <p><strong><code>screens/reproductor/ReproductorScreen.kt</code></strong></p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Text</span></span><span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">ReproductorScreen</span>(onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>) {</span><span class="l">    <span class="t">Text</span>(<span class="s">"Reproductor (en construcción)"</span>)</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Text</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span>
+<span class="l"></span>
+<span class="l"><span class="a">@Composable</span></span>
+<span class="l"><span class="k">fun</span> <span class="t">ReproductorScreen</span>(onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>) {</span>
+<span class="l">    <span class="t">Text</span>(<span class="s">"Reproductor (en construcción)"</span>)</span>
+<span class="l">}</span></pre>
       </div>
       <p><strong><code>screens/pizarra/PizarraScreen.kt</code></strong></p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Text</span></span><span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">PizarraScreen</span>(onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>) {</span><span class="l">    <span class="t">Text</span>(<span class="s">"Pizarra (en construcción)"</span>)</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Text</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span>
+<span class="l"></span>
+<span class="l"><span class="a">@Composable</span></span>
+<span class="l"><span class="k">fun</span> <span class="t">PizarraScreen</span>(onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>) {</span>
+<span class="l">    <span class="t">Text</span>(<span class="s">"Pizarra (en construcción)"</span>)</span>
+<span class="l">}</span></pre>
       </div>
       <p><strong><code>screens/procesamiento/ProcesamientoScreen.kt</code></strong></p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Text</span></span><span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">ProcesamientoScreen</span>(onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>) {</span><span class="l">    <span class="t">Text</span>(<span class="s">"Procesamiento (en construcción)"</span>)</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> androidx.compose.material3.<span class="t">Text</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.runtime.<span class="t">Composable</span></span>
+<span class="l"></span>
+<span class="l"><span class="a">@Composable</span></span>
+<span class="l"><span class="k">fun</span> <span class="t">ProcesamientoScreen</span>(onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>) {</span>
+<span class="l">    <span class="t">Text</span>(<span class="s">"Procesamiento (en construcción)"</span>)</span>
+<span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b2"><span><b>Verifica:</b> app arranca en "Reproductor (en
           construcción)".</span></label>
       <details class="q" id="p3">
@@ -1622,7 +1716,16 @@
           <code>media/MediaState.kt</code></span></h3>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span><span class="l"></span><span class="l"><span class="k">sealed</span> <span class="k">class</span> <span class="t">MediaState</span> {</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Idle</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Preparing</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Playing</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Paused</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Completed</span> : <span class="t">MediaState</span>()</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Error</span>(<span class="k">val</span> message: <span class="t">String</span>) : <span class="t">MediaState</span>()</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span>
+<span class="l"></span>
+<span class="l"><span class="k">sealed</span> <span class="k">class</span> <span class="t">MediaState</span> {</span>
+<span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Idle</span> : <span class="t">MediaState</span>()</span>
+<span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Preparing</span> : <span class="t">MediaState</span>()</span>
+<span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Playing</span> : <span class="t">MediaState</span>()</span>
+<span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Paused</span> : <span class="t">MediaState</span>()</span>
+<span class="l">    <span class="k">data</span> <span class="k">object</span> <span class="t">Completed</span> : <span class="t">MediaState</span>()</span>
+<span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Error</span>(<span class="k">val</span> message: <span class="t">String</span>) : <span class="t">MediaState</span>()</span>
+<span class="l">}</span></pre>
       </div>
       <details class="q" id="p4">
         <summary><span><b>P4</b> ¿Por qué <code>sealed class</code> y no <code>enum</code>?</span></summary>
@@ -1641,7 +1744,122 @@
       </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span><span class="l"></span><span class="l"><span class="k">import</span> android.content.<span class="t">Context</span></span><span class="l"><span class="k">import</span> android.media.<span class="t">AudioAttributes</span></span><span class="l"><span class="k">import</span> android.media.<span class="t">AudioManager</span></span><span class="l"><span class="k">import</span> android.media.<span class="t">MediaPlayer</span></span><span class="l"><span class="k">import</span> android.net.<span class="t">Uri</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"><span class="k">import</span> java.io.<span class="t">File</span></span><span class="l"><span class="k">import</span> java.io.<span class="t">IOException</span></span><span class="l"></span><span class="l"><span class="k">sealed</span> <span class="k">class</span> <span class="t">MediaSource</span> {</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Raw</span>(<span class="k">val</span> resId: <span class="t">Int</span>) : <span class="t">MediaSource</span>()</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Asset</span>(<span class="k">val</span> name: <span class="t">String</span>) : <span class="t">MediaSource</span>()</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Url</span>(<span class="k">val</span> url: <span class="t">String</span>) : <span class="t">MediaSource</span>()</span><span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Archivo</span>(<span class="k">val</span> ruta: <span class="t">String</span>) : <span class="t">MediaSource</span>()</span><span class="l">}</span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">MediaController</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">var</span> mediaPlayer: <span class="t">MediaPlayer</span>? = <span class="k">null</span></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _state = <span class="t">MutableStateFlow</span>&lt;<span class="t">MediaState</span>&gt;(<span class="t">MediaState</span>.<span class="t">Idle</span>)</span><span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = _state.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> audioManager: <span class="t">AudioManager</span> =</span><span class="l">        context.getSystemService(<span class="t">Context</span>.<span class="t">AUDIO_SERVICE</span>) <span class="k">as</span> <span class="t">AudioManager</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> load(source: <span class="t">MediaSource</span>) {</span><span class="l">        release()</span><span class="l">        _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span><span class="l">        mediaPlayer = <span class="t">MediaPlayer</span>().apply {</span><span class="l">            setAudioAttributes(</span><span class="l">                <span class="t">AudioAttributes</span>.<span class="t">Builder</span>()</span><span class="l">                    .setUsage(<span class="t">AudioAttributes</span>.<span class="t">USAGE_MEDIA</span>)</span><span class="l">                    .setContentType(<span class="t">AudioAttributes</span>.<span class="t">CONTENT_TYPE_MUSIC</span>)</span><span class="l">                    .build()</span><span class="l">            )</span><span class="l">            setOnPreparedListener { _state.value = <span class="t">MediaState</span>.<span class="t">Paused</span> }</span><span class="l">            setOnCompletionListener { _state.value = <span class="t">MediaState</span>.<span class="t">Completed</span> }</span><span class="l">            setOnErrorListener { _, what, extra -&gt;</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"MediaPlayer what=$what extra=$extra"</span>)</span><span class="l">                <span class="k">false</span>   <span class="cm">// false para ver la traza completa en Logcat</span></span><span class="l">            }</span><span class="l">            <span class="k">try</span> {</span><span class="l">                <span class="k">when</span> (source) {</span><span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Raw</span> -&gt; {</span><span class="l">                        <span class="k">val</span> uri = <span class="t">Uri</span>.parse(<span class="s">"android.resource://${context.packageName}/${source.resId}"</span>)</span><span class="l">                        setDataSource(context, uri)</span><span class="l">                    }</span><span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Asset</span> -&gt; {</span><span class="l">                        <span class="k">val</span> afd = context.assets.openFd(source.name)</span><span class="l">                        setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)</span><span class="l">                        <span class="cm">// NO cerrar afd aquí</span></span><span class="l">                    }</span><span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Url</span> -&gt; setDataSource(source.url)</span><span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Archivo</span> -&gt; setDataSource(</span><span class="l">                        context,</span><span class="l">                        <span class="t">Uri</span>.fromFile(<span class="t">File</span>(source.ruta))</span><span class="l">                    )</span><span class="l">                }</span><span class="l">                prepareAsync()</span><span class="l">            } <span class="k">catch</span> (e: <span class="t">IOException</span>) {</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"IOException: ${e.message}"</span>)</span><span class="l">            } <span class="k">catch</span> (e: <span class="t">IllegalStateException</span>) {</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"IllegalState: ${e.message}"</span>)</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> play() {</span><span class="l">        mediaPlayer?.let {</span><span class="l">            <span class="k">if</span> (_state.value <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Paused</span> || _state.value <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Completed</span>) {</span><span class="l">                <span class="k">it</span>.start()</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Playing</span></span><span class="l">                audioManager.requestAudioFocus(</span><span class="l">                    <span class="k">null</span>, <span class="t">AudioManager</span>.<span class="t">STREAM_MUSIC</span>, <span class="t">AudioManager</span>.<span class="t">AUDIOFOCUS_GAIN</span></span><span class="l">                )</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> pause() {</span><span class="l">        mediaPlayer?.let {</span><span class="l">            <span class="k">if</span> (<span class="k">it</span>.isPlaying) {</span><span class="l">                <span class="k">it</span>.pause()</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Paused</span></span><span class="l">                audioManager.abandonAudioFocus(<span class="k">null</span>)</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> stop() {</span><span class="l">        mediaPlayer?.let {</span><span class="l">            <span class="k">val</span> s = _state.value</span><span class="l">            <span class="k">if</span> (s <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Playing</span> || s <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Paused</span> || s <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Completed</span>) {</span><span class="l">                <span class="k">it</span>.stop()                                <span class="cm">// queda en estado Stopped...</span></span><span class="l">                audioManager.abandonAudioFocus(<span class="k">null</span>)</span><span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span><span class="l">                <span class="k">it</span>.prepareAsync()                        <span class="cm">// ...y se vuelve a preparar para poder dar a ▶</span></span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) { mediaPlayer?.seekTo(ms) }</span><span class="l">    <span class="k">fun</span> position(): <span class="t">Int</span> = mediaPlayer?.currentPosition ?: <span class="nu">0</span></span><span class="l">    <span class="k">fun</span> duration(): <span class="t">Int</span> = mediaPlayer?.duration ?: <span class="nu">0</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> release() {</span><span class="l">        mediaPlayer?.release()</span><span class="l">        mediaPlayer = <span class="k">null</span></span><span class="l">        audioManager.abandonAudioFocus(<span class="k">null</span>)</span><span class="l">        _state.value = <span class="t">MediaState</span>.<span class="t">Idle</span></span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.content.<span class="t">Context</span></span>
+<span class="l"><span class="k">import</span> android.media.<span class="t">AudioAttributes</span></span>
+<span class="l"><span class="k">import</span> android.media.<span class="t">AudioManager</span></span>
+<span class="l"><span class="k">import</span> android.media.<span class="t">MediaPlayer</span></span>
+<span class="l"><span class="k">import</span> android.net.<span class="t">Uri</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span>
+<span class="l"><span class="k">import</span> java.io.<span class="t">File</span></span>
+<span class="l"><span class="k">import</span> java.io.<span class="t">IOException</span></span>
+<span class="l"></span>
+<span class="l"><span class="k">sealed</span> <span class="k">class</span> <span class="t">MediaSource</span> {</span>
+<span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Raw</span>(<span class="k">val</span> resId: <span class="t">Int</span>) : <span class="t">MediaSource</span>()</span>
+<span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Asset</span>(<span class="k">val</span> name: <span class="t">String</span>) : <span class="t">MediaSource</span>()</span>
+<span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Url</span>(<span class="k">val</span> url: <span class="t">String</span>) : <span class="t">MediaSource</span>()</span>
+<span class="l">    <span class="k">data</span> <span class="k">class</span> <span class="t">Archivo</span>(<span class="k">val</span> ruta: <span class="t">String</span>) : <span class="t">MediaSource</span>()</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l"><span class="k">class</span> <span class="t">MediaController</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>) {</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">var</span> mediaPlayer: <span class="t">MediaPlayer</span>? = <span class="k">null</span></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> _state = <span class="t">MutableStateFlow</span>&lt;<span class="t">MediaState</span>&gt;(<span class="t">MediaState</span>.<span class="t">Idle</span>)</span>
+<span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = _state.asStateFlow()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> audioManager: <span class="t">AudioManager</span> =</span>
+<span class="l">        context.getSystemService(<span class="t">Context</span>.<span class="t">AUDIO_SERVICE</span>) <span class="k">as</span> <span class="t">AudioManager</span></span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> load(source: <span class="t">MediaSource</span>) {</span>
+<span class="l">        release()</span>
+<span class="l">        _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span>
+<span class="l">        mediaPlayer = <span class="t">MediaPlayer</span>().apply {</span>
+<span class="l">            setAudioAttributes(</span>
+<span class="l">                <span class="t">AudioAttributes</span>.<span class="t">Builder</span>()</span>
+<span class="l">                    .setUsage(<span class="t">AudioAttributes</span>.<span class="t">USAGE_MEDIA</span>)</span>
+<span class="l">                    .setContentType(<span class="t">AudioAttributes</span>.<span class="t">CONTENT_TYPE_MUSIC</span>)</span>
+<span class="l">                    .build()</span>
+<span class="l">            )</span>
+<span class="l">            setOnPreparedListener { _state.value = <span class="t">MediaState</span>.<span class="t">Paused</span> }</span>
+<span class="l">            setOnCompletionListener { _state.value = <span class="t">MediaState</span>.<span class="t">Completed</span> }</span>
+<span class="l">            setOnErrorListener { _, what, extra -&gt;</span>
+<span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"MediaPlayer what=$what extra=$extra"</span>)</span>
+<span class="l">                <span class="k">false</span>   <span class="cm">// false para ver la traza completa en Logcat</span></span>
+<span class="l">            }</span>
+<span class="l">            <span class="k">try</span> {</span>
+<span class="l">                <span class="k">when</span> (source) {</span>
+<span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Raw</span> -&gt; {</span>
+<span class="l">                        <span class="k">val</span> uri = <span class="t">Uri</span>.parse(<span class="s">"android.resource://${context.packageName}/${source.resId}"</span>)</span>
+<span class="l">                        setDataSource(context, uri)</span>
+<span class="l">                    }</span>
+<span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Asset</span> -&gt; {</span>
+<span class="l">                        <span class="k">val</span> afd = context.assets.openFd(source.name)</span>
+<span class="l">                        setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)</span>
+<span class="l">                        <span class="cm">// NO cerrar afd aquí</span></span>
+<span class="l">                    }</span>
+<span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Url</span> -&gt; setDataSource(source.url)</span>
+<span class="l">                    <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Archivo</span> -&gt; setDataSource(</span>
+<span class="l">                        context,</span>
+<span class="l">                        <span class="t">Uri</span>.fromFile(<span class="t">File</span>(source.ruta))</span>
+<span class="l">                    )</span>
+<span class="l">                }</span>
+<span class="l">                prepareAsync()</span>
+<span class="l">            } <span class="k">catch</span> (e: <span class="t">IOException</span>) {</span>
+<span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"IOException: ${e.message}"</span>)</span>
+<span class="l">            } <span class="k">catch</span> (e: <span class="t">IllegalStateException</span>) {</span>
+<span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"IllegalState: ${e.message}"</span>)</span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> play() {</span>
+<span class="l">        mediaPlayer?.let {</span>
+<span class="l">            <span class="k">if</span> (_state.value <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Paused</span> || _state.value <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Completed</span>) {</span>
+<span class="l">                <span class="k">it</span>.start()</span>
+<span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Playing</span></span>
+<span class="l">                audioManager.requestAudioFocus(</span>
+<span class="l">                    <span class="k">null</span>, <span class="t">AudioManager</span>.<span class="t">STREAM_MUSIC</span>, <span class="t">AudioManager</span>.<span class="t">AUDIOFOCUS_GAIN</span></span>
+<span class="l">                )</span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> pause() {</span>
+<span class="l">        mediaPlayer?.let {</span>
+<span class="l">            <span class="k">if</span> (<span class="k">it</span>.isPlaying) {</span>
+<span class="l">                <span class="k">it</span>.pause()</span>
+<span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Paused</span></span>
+<span class="l">                audioManager.abandonAudioFocus(<span class="k">null</span>)</span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> stop() {</span>
+<span class="l">        mediaPlayer?.let {</span>
+<span class="l">            <span class="k">val</span> s = _state.value</span>
+<span class="l">            <span class="k">if</span> (s <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Playing</span> || s <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Paused</span> || s <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Completed</span>) {</span>
+<span class="l">                <span class="k">it</span>.stop()                                <span class="cm">// queda en estado Stopped...</span></span>
+<span class="l">                audioManager.abandonAudioFocus(<span class="k">null</span>)</span>
+<span class="l">                _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span>
+<span class="l">                <span class="k">it</span>.prepareAsync()                        <span class="cm">// ...y se vuelve a preparar para poder dar a ▶</span></span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) { mediaPlayer?.seekTo(ms) }</span>
+<span class="l">    <span class="k">fun</span> position(): <span class="t">Int</span> = mediaPlayer?.currentPosition ?: <span class="nu">0</span></span>
+<span class="l">    <span class="k">fun</span> duration(): <span class="t">Int</span> = mediaPlayer?.duration ?: <span class="nu">0</span></span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> release() {</span>
+<span class="l">        mediaPlayer?.release()</span>
+<span class="l">        mediaPlayer = <span class="k">null</span></span>
+<span class="l">        audioManager.abandonAudioFocus(<span class="k">null</span>)</span>
+<span class="l">        _state.value = <span class="t">MediaState</span>.<span class="t">Idle</span></span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <details class="q" id="p5">
         <summary><span><b>P5</b> ¿Por qué <code>prepareAsync()</code> y no <code>prepare()</code>?</span></summary>
@@ -1671,7 +1889,39 @@
           <code>screens/reproductor/ReproductorViewModel.kt</code></span></h3>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> android.app.<span class="t">Application</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">AndroidViewModel</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.<span class="t">R</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaController</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaSource</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">ReproductorViewModel</span>(app: <span class="t">Application</span>) : <span class="t">AndroidViewModel</span>(app) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> controller = <span class="t">MediaController</span>(app.applicationContext)</span><span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = controller.state</span><span class="l"></span><span class="l">    <span class="k">fun</span> cargarLocal() = controller.load(<span class="t">MediaSource</span>.<span class="t">Raw</span>(<span class="t">R</span>.raw.media))</span><span class="l">    <span class="k">fun</span> cargarAsset() = controller.load(<span class="t">MediaSource</span>.<span class="t">Asset</span>(<span class="s">"otro.mp3"</span>))</span><span class="l">    <span class="k">fun</span> cargarRemoto() = controller.load(</span><span class="l">        <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"</span>)</span><span class="l">    )</span><span class="l"></span><span class="l">    <span class="k">fun</span> play() = controller.play()</span><span class="l">    <span class="k">fun</span> pause() = controller.pause()</span><span class="l">    <span class="k">fun</span> stop() = controller.stop()</span><span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) = controller.seekTo(ms)</span><span class="l">    <span class="k">fun</span> position() = controller.position()</span><span class="l">    <span class="k">fun</span> duration() = controller.duration()</span><span class="l"></span><span class="l">    <span class="k">override</span> <span class="k">fun</span> onCleared() {</span><span class="l">        <span class="k">super</span>.onCleared()</span><span class="l">        controller.release()</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.app.<span class="t">Application</span></span>
+<span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">AndroidViewModel</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.<span class="t">R</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaController</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaSource</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span>
+<span class="l"></span>
+<span class="l"><span class="k">class</span> <span class="t">ReproductorViewModel</span>(app: <span class="t">Application</span>) : <span class="t">AndroidViewModel</span>(app) {</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> controller = <span class="t">MediaController</span>(app.applicationContext)</span>
+<span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = controller.state</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> cargarLocal() = controller.load(<span class="t">MediaSource</span>.<span class="t">Raw</span>(<span class="t">R</span>.raw.media))</span>
+<span class="l">    <span class="k">fun</span> cargarAsset() = controller.load(<span class="t">MediaSource</span>.<span class="t">Asset</span>(<span class="s">"otro.mp3"</span>))</span>
+<span class="l">    <span class="k">fun</span> cargarRemoto() = controller.load(</span>
+<span class="l">        <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"</span>)</span>
+<span class="l">    )</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> play() = controller.play()</span>
+<span class="l">    <span class="k">fun</span> pause() = controller.pause()</span>
+<span class="l">    <span class="k">fun</span> stop() = controller.stop()</span>
+<span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) = controller.seekTo(ms)</span>
+<span class="l">    <span class="k">fun</span> position() = controller.position()</span>
+<span class="l">    <span class="k">fun</span> duration() = controller.duration()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">override</span> <span class="k">fun</span> onCleared() {</span>
+<span class="l">        <span class="k">super</span>.onCleared()</span>
+<span class="l">        controller.release()</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <div class="co w">
         <p>⚠️ <strong>Antes de compilar:</strong> crea <code>app/src/main/res/raw/media.mp3</code> y
@@ -1692,7 +1942,75 @@
           <code>screens/reproductor/ReproductorScreen.kt</code> (resultante completo)</span></h3>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> androidx.compose.foundation.layout.*</span><span class="l"><span class="k">import</span> androidx.compose.material3.*</span><span class="l"><span class="k">import</span> androidx.compose.runtime.*</span><span class="l"><span class="k">import</span> androidx.compose.ui.<span class="t">Modifier</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.unit.dp</span><span class="l"><span class="k">import</span> androidx.lifecycle.viewmodel.compose.viewModel</span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">Screen</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.delay</span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">ReproductorScreen</span>(</span><span class="l">    onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>,</span><span class="l">    vm: <span class="t">ReproductorViewModel</span> = viewModel()</span><span class="l">) {</span><span class="l">    <span class="k">val</span> state <span class="k">by</span> vm.state.collectAsState()</span><span class="l"></span><span class="l">    <span class="t">Column</span>(</span><span class="l">        modifier = <span class="t">Modifier</span>.fillMaxSize().padding(<span class="nu">16</span>.dp),</span><span class="l">        verticalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">12</span>.dp)</span><span class="l">    ) {</span><span class="l">        <span class="t">Text</span>(<span class="s">"Reproductor"</span>, style = <span class="t">MaterialTheme</span>.typography.headlineMedium)</span><span class="l">        <span class="t">Text</span>(<span class="s">"Estado: ${state::class.simpleName}"</span>)</span><span class="l"></span><span class="l">        <span class="k">when</span> (<span class="k">val</span> s = state) {</span><span class="l">            <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Error</span> -&gt; <span class="t">Text</span>(<span class="s">"⚠️ ${s.message}"</span>, color = <span class="t">MaterialTheme</span>.colorScheme.error)</span><span class="l">            <span class="k">else</span> -&gt; {}</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(onClick = { vm.cargarLocal() }) { <span class="t">Text</span>(<span class="s">"Local"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.cargarAsset() }) { <span class="t">Text</span>(<span class="s">"Asset"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.cargarRemoto() }) { <span class="t">Text</span>(<span class="s">"Remoto"</span>) }</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(onClick = { vm.play() }) { <span class="t">Text</span>(<span class="s">"▶"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.pause() }) { <span class="t">Text</span>(<span class="s">"⏸"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.stop() }) { <span class="t">Text</span>(<span class="s">"⏹"</span>) }</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="cm">// Barra de posición: se refresca cada 500 ms mientras suena</span></span><span class="l">        <span class="k">var</span> pos <span class="k">by</span> remember { mutableIntStateOf(<span class="nu">0</span>) }</span><span class="l">        <span class="k">var</span> dur <span class="k">by</span> remember { mutableIntStateOf(<span class="nu">1</span>) }</span><span class="l">        <span class="t">LaunchedEffect</span>(state) {</span><span class="l">            <span class="k">if</span> (state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Paused</span> || state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Playing</span>) {</span><span class="l">                dur = vm.duration().coerceAtLeast(<span class="nu">1</span>)</span><span class="l">            }</span><span class="l">            <span class="k">if</span> (state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Preparing</span> || state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Idle</span>) pos = <span class="nu">0</span></span><span class="l">            <span class="k">while</span> (state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Playing</span>) {</span><span class="l">                pos = vm.position()</span><span class="l">                delay(<span class="nu">500</span>)</span><span class="l">            }</span><span class="l">        }</span><span class="l">        <span class="t">Slider</span>(</span><span class="l">            value = pos.toFloat(),</span><span class="l">            onValueChange = { pos = <span class="k">it</span>.toInt(); vm.seekTo(<span class="k">it</span>.toInt()) },</span><span class="l">            valueRange = <span class="nu">0f</span>..dur.toFloat()</span><span class="l">        )</span><span class="l"></span><span class="l">        <span class="t">Spacer</span>(<span class="t">Modifier</span>.height(<span class="nu">16</span>.dp))</span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Pizarra</span>.route) }) { <span class="t">Text</span>(<span class="s">"Pizarra"</span>) }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Procesamiento</span>.route) }) { <span class="t">Text</span>(<span class="s">"Procesamiento"</span>) }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> androidx.compose.foundation.layout.*</span>
+<span class="l"><span class="k">import</span> androidx.compose.material3.*</span>
+<span class="l"><span class="k">import</span> androidx.compose.runtime.*</span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.<span class="t">Modifier</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.unit.dp</span>
+<span class="l"><span class="k">import</span> androidx.lifecycle.viewmodel.compose.viewModel</span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">Screen</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.delay</span>
+<span class="l"></span>
+<span class="l"><span class="a">@Composable</span></span>
+<span class="l"><span class="k">fun</span> <span class="t">ReproductorScreen</span>(</span>
+<span class="l">    onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>,</span>
+<span class="l">    vm: <span class="t">ReproductorViewModel</span> = viewModel()</span>
+<span class="l">) {</span>
+<span class="l">    <span class="k">val</span> state <span class="k">by</span> vm.state.collectAsState()</span>
+<span class="l"></span>
+<span class="l">    <span class="t">Column</span>(</span>
+<span class="l">        modifier = <span class="t">Modifier</span>.fillMaxSize().padding(<span class="nu">16</span>.dp),</span>
+<span class="l">        verticalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">12</span>.dp)</span>
+<span class="l">    ) {</span>
+<span class="l">        <span class="t">Text</span>(<span class="s">"Reproductor"</span>, style = <span class="t">MaterialTheme</span>.typography.headlineMedium)</span>
+<span class="l">        <span class="t">Text</span>(<span class="s">"Estado: ${state::class.simpleName}"</span>)</span>
+<span class="l"></span>
+<span class="l">        <span class="k">when</span> (<span class="k">val</span> s = state) {</span>
+<span class="l">            <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Error</span> -&gt; <span class="t">Text</span>(<span class="s">"⚠️ ${s.message}"</span>, color = <span class="t">MaterialTheme</span>.colorScheme.error)</span>
+<span class="l">            <span class="k">else</span> -&gt; {}</span>
+<span class="l">        }</span>
+<span class="l"></span>
+<span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.cargarLocal() }) { <span class="t">Text</span>(<span class="s">"Local"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.cargarAsset() }) { <span class="t">Text</span>(<span class="s">"Asset"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.cargarRemoto() }) { <span class="t">Text</span>(<span class="s">"Remoto"</span>) }</span>
+<span class="l">        }</span>
+<span class="l"></span>
+<span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.play() }) { <span class="t">Text</span>(<span class="s">"▶"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.pause() }) { <span class="t">Text</span>(<span class="s">"⏸"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.stop() }) { <span class="t">Text</span>(<span class="s">"⏹"</span>) }</span>
+<span class="l">        }</span>
+<span class="l"></span>
+<span class="l">        <span class="cm">// Barra de posición: se refresca cada 500 ms mientras suena</span></span>
+<span class="l">        <span class="k">var</span> pos <span class="k">by</span> remember { mutableIntStateOf(<span class="nu">0</span>) }</span>
+<span class="l">        <span class="k">var</span> dur <span class="k">by</span> remember { mutableIntStateOf(<span class="nu">1</span>) }</span>
+<span class="l">        <span class="t">LaunchedEffect</span>(state) {</span>
+<span class="l">            <span class="k">if</span> (state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Paused</span> || state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Playing</span>) {</span>
+<span class="l">                dur = vm.duration().coerceAtLeast(<span class="nu">1</span>)</span>
+<span class="l">            }</span>
+<span class="l">            <span class="k">if</span> (state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Preparing</span> || state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Idle</span>) pos = <span class="nu">0</span></span>
+<span class="l">            <span class="k">while</span> (state <span class="k">is</span> <span class="t">MediaState</span>.<span class="t">Playing</span>) {</span>
+<span class="l">                pos = vm.position()</span>
+<span class="l">                delay(<span class="nu">500</span>)</span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l">        <span class="t">Slider</span>(</span>
+<span class="l">            value = pos.toFloat(),</span>
+<span class="l">            onValueChange = { pos = <span class="k">it</span>.toInt(); vm.seekTo(<span class="k">it</span>.toInt()) },</span>
+<span class="l">            valueRange = <span class="nu">0f</span>..dur.toFloat()</span>
+<span class="l">        )</span>
+<span class="l"></span>
+<span class="l">        <span class="t">Spacer</span>(<span class="t">Modifier</span>.height(<span class="nu">16</span>.dp))</span>
+<span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Pizarra</span>.route) }) { <span class="t">Text</span>(<span class="s">"Pizarra"</span>) }</span>
+<span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Procesamiento</span>.route) }) { <span class="t">Text</span>(<span class="s">"Procesamiento"</span>) }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> las tres fuentes cargan y
           reproducen; el slider avanza al reproducir y permite saltar.</span></label>
       <details class="q" id="p9">
@@ -1713,18 +2031,82 @@
       <p><span class="bd c">Crear</span> <code>screens/reproductor/ListaReproduccion.kt</code>:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaSource</span></span><span class="l"></span><span class="l"><span class="k">data</span> <span class="k">class</span> <span class="t">Pista</span>(<span class="k">val</span> titulo: <span class="t">String</span>, <span class="k">val</span> fuente: <span class="t">MediaSource</span>)</span><span class="l"></span><span class="l"><span class="k">object</span> <span class="t">ListaReproduccion</span> {</span><span class="l">    <span class="k">val</span> pistas = listOf(</span><span class="l">        <span class="t">Pista</span>(<span class="s">"Local"</span>, <span class="t">MediaSource</span>.<span class="t">Raw</span>(com.example.multimediaapp.<span class="t">R</span>.raw.media)),</span><span class="l">        <span class="t">Pista</span>(<span class="s">"Asset"</span>, <span class="t">MediaSource</span>.<span class="t">Asset</span>(<span class="s">"otro.mp3"</span>)),</span><span class="l">        <span class="t">Pista</span>(<span class="s">"Remoto"</span>, <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"</span>))</span><span class="l">    )</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaSource</span></span>
+<span class="l"></span>
+<span class="l"><span class="k">data</span> <span class="k">class</span> <span class="t">Pista</span>(<span class="k">val</span> titulo: <span class="t">String</span>, <span class="k">val</span> fuente: <span class="t">MediaSource</span>)</span>
+<span class="l"></span>
+<span class="l"><span class="k">object</span> <span class="t">ListaReproduccion</span> {</span>
+<span class="l">    <span class="k">val</span> pistas = listOf(</span>
+<span class="l">        <span class="t">Pista</span>(<span class="s">"Local"</span>, <span class="t">MediaSource</span>.<span class="t">Raw</span>(com.example.multimediaapp.<span class="t">R</span>.raw.media)),</span>
+<span class="l">        <span class="t">Pista</span>(<span class="s">"Asset"</span>, <span class="t">MediaSource</span>.<span class="t">Asset</span>(<span class="s">"otro.mp3"</span>)),</span>
+<span class="l">        <span class="t">Pista</span>(<span class="s">"Remoto"</span>, <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"</span>))</span>
+<span class="l">    )</span>
+<span class="l">}</span></pre>
       </div>
       <p><span class="bd m">Modificar</span> <code>ReproductorViewModel</code> (resultante completo):</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> android.app.<span class="t">Application</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">AndroidViewModel</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaController</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">ReproductorViewModel</span>(app: <span class="t">Application</span>) : <span class="t">AndroidViewModel</span>(app) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> controller = <span class="t">MediaController</span>(app.applicationContext)</span><span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = controller.state</span><span class="l"></span><span class="l chg">    <span class="k">private</span> <span class="k">val</span> _indice = <span class="t">MutableStateFlow</span>(<span class="nu">0</span>)              <span class="cm">// ← NUEVO</span></span><span class="l chg">    <span class="k">val</span> indice: <span class="t">StateFlow</span>&lt;<span class="t">Int</span>&gt; = _indice.asStateFlow()    <span class="cm">// ← NUEVO</span></span><span class="l"></span><span class="l chg">    <span class="k">fun</span> cargarPista(i: <span class="t">Int</span>) {                              <span class="cm">// ← NUEVO</span></span><span class="l">        _indice.value = i</span><span class="l">        controller.load(<span class="t">ListaReproduccion</span>.pistas[i].fuente)</span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> siguiente() {                                      <span class="cm">// ← NUEVO</span></span><span class="l">        <span class="k">val</span> n = (_indice.value + <span class="nu">1</span>) % <span class="t">ListaReproduccion</span>.pistas.size</span><span class="l">        cargarPista(n)</span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> anterior() {                                       <span class="cm">// ← NUEVO</span></span><span class="l">        <span class="k">val</span> n = (_indice.value - <span class="nu">1</span> + <span class="t">ListaReproduccion</span>.pistas.size) % <span class="t">ListaReproduccion</span>.pistas.size</span><span class="l">        cargarPista(n)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> play() = controller.play()</span><span class="l">    <span class="k">fun</span> pause() = controller.pause()</span><span class="l">    <span class="k">fun</span> stop() = controller.stop()</span><span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) = controller.seekTo(ms)</span><span class="l">    <span class="k">fun</span> position() = controller.position()</span><span class="l">    <span class="k">fun</span> duration() = controller.duration()</span><span class="l"></span><span class="l">    <span class="k">override</span> <span class="k">fun</span> onCleared() {</span><span class="l">        <span class="k">super</span>.onCleared()</span><span class="l">        controller.release()</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.app.<span class="t">Application</span></span>
+<span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">AndroidViewModel</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaController</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span>
+<span class="l"></span>
+<span class="l"><span class="k">class</span> <span class="t">ReproductorViewModel</span>(app: <span class="t">Application</span>) : <span class="t">AndroidViewModel</span>(app) {</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> controller = <span class="t">MediaController</span>(app.applicationContext)</span>
+<span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = controller.state</span>
+<span class="l"></span>
+<span class="l chg">    <span class="k">private</span> <span class="k">val</span> _indice = <span class="t">MutableStateFlow</span>(<span class="nu">0</span>)              <span class="cm">// ← NUEVO</span></span>
+<span class="l chg">    <span class="k">val</span> indice: <span class="t">StateFlow</span>&lt;<span class="t">Int</span>&gt; = _indice.asStateFlow()    <span class="cm">// ← NUEVO</span></span>
+<span class="l"></span>
+<span class="l chg">    <span class="k">fun</span> cargarPista(i: <span class="t">Int</span>) {                              <span class="cm">// ← NUEVO</span></span>
+<span class="l">        _indice.value = i</span>
+<span class="l">        controller.load(<span class="t">ListaReproduccion</span>.pistas[i].fuente)</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l chg">    <span class="k">fun</span> siguiente() {                                      <span class="cm">// ← NUEVO</span></span>
+<span class="l">        <span class="k">val</span> n = (_indice.value + <span class="nu">1</span>) % <span class="t">ListaReproduccion</span>.pistas.size</span>
+<span class="l">        cargarPista(n)</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l chg">    <span class="k">fun</span> anterior() {                                       <span class="cm">// ← NUEVO</span></span>
+<span class="l">        <span class="k">val</span> n = (_indice.value - <span class="nu">1</span> + <span class="t">ListaReproduccion</span>.pistas.size) % <span class="t">ListaReproduccion</span>.pistas.size</span>
+<span class="l">        cargarPista(n)</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> play() = controller.play()</span>
+<span class="l">    <span class="k">fun</span> pause() = controller.pause()</span>
+<span class="l">    <span class="k">fun</span> stop() = controller.stop()</span>
+<span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) = controller.seekTo(ms)</span>
+<span class="l">    <span class="k">fun</span> position() = controller.position()</span>
+<span class="l">    <span class="k">fun</span> duration() = controller.duration()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">override</span> <span class="k">fun</span> onCleared() {</span>
+<span class="l">        <span class="k">super</span>.onCleared()</span>
+<span class="l">        controller.release()</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: sustituye la fila de las tres fuentes por
         una lista navegable:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">val</span> indice <span class="k">by</span> vm.indice.collectAsState()</span><span class="l"><span class="t">Text</span>(<span class="s">"Pista: ${ListaReproduccion.pistas[indice].titulo}"</span>)</span><span class="l"><span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">    <span class="t">Button</span>(onClick = { vm.anterior() }) { <span class="t">Text</span>(<span class="s">"⏮"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.play() }) { <span class="t">Text</span>(<span class="s">"▶"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.pause() }) { <span class="t">Text</span>(<span class="s">"⏸"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.siguiente() }) { <span class="t">Text</span>(<span class="s">"⏭"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.stop() }) { <span class="t">Text</span>(<span class="s">"⏹"</span>) }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">val</span> indice <span class="k">by</span> vm.indice.collectAsState()</span>
+<span class="l"><span class="t">Text</span>(<span class="s">"Pista: ${ListaReproduccion.pistas[indice].titulo}"</span>)</span>
+<span class="l"><span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">    <span class="t">Button</span>(onClick = { vm.anterior() }) { <span class="t">Text</span>(<span class="s">"⏮"</span>) }</span>
+<span class="l">    <span class="t">Button</span>(onClick = { vm.play() }) { <span class="t">Text</span>(<span class="s">"▶"</span>) }</span>
+<span class="l">    <span class="t">Button</span>(onClick = { vm.pause() }) { <span class="t">Text</span>(<span class="s">"⏸"</span>) }</span>
+<span class="l">    <span class="t">Button</span>(onClick = { vm.siguiente() }) { <span class="t">Text</span>(<span class="s">"⏭"</span>) }</span>
+<span class="l">    <span class="t">Button</span>(onClick = { vm.stop() }) { <span class="t">Text</span>(<span class="s">"⏹"</span>) }</span>
+<span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> "⏭" y "⏮" cambian de pista (el
           estado pasa por <code>Preparing</code> y queda en <code>Paused</code>); pulsa ▶ para oírla.</span></label>
       <details class="q" id="p10">
@@ -1742,12 +2124,25 @@
       <p><strong>Añade</strong> al final de la clase <code>MediaController</code>:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">private</span> <span class="k">fun</span> hasInternet(): <span class="t">Boolean</span> {</span><span class="l">    <span class="k">val</span> cm = context.getSystemService(<span class="t">Context</span>.<span class="t">CONNECTIVITY_SERVICE</span>) <span class="k">as</span> android.net.<span class="t">ConnectivityManager</span></span><span class="l">    <span class="k">val</span> network = cm.activeNetwork ?: <span class="k">return</span> <span class="k">false</span></span><span class="l">    <span class="k">val</span> caps = cm.getNetworkCapabilities(network) ?: <span class="k">return</span> <span class="k">false</span></span><span class="l">    <span class="k">return</span> caps.hasCapability(android.net.<span class="t">NetworkCapabilities</span>.<span class="t">NET_CAPABILITY_INTERNET</span>)</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">private</span> <span class="k">fun</span> hasInternet(): <span class="t">Boolean</span> {</span>
+<span class="l">    <span class="k">val</span> cm = context.getSystemService(<span class="t">Context</span>.<span class="t">CONNECTIVITY_SERVICE</span>) <span class="k">as</span> android.net.<span class="t">ConnectivityManager</span></span>
+<span class="l">    <span class="k">val</span> network = cm.activeNetwork ?: <span class="k">return</span> <span class="k">false</span></span>
+<span class="l">    <span class="k">val</span> caps = cm.getNetworkCapabilities(network) ?: <span class="k">return</span> <span class="k">false</span></span>
+<span class="l">    <span class="k">return</span> caps.hasCapability(android.net.<span class="t">NetworkCapabilities</span>.<span class="t">NET_CAPABILITY_INTERNET</span>)</span>
+<span class="l">}</span></pre>
       </div>
       <p><strong>Modifica</strong> el inicio de <code>load()</code> (resultante del método):</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">fun</span> load(source: <span class="t">MediaSource</span>) {</span><span class="l chg">    <span class="k">if</span> (source <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Url</span> &amp;&amp; !hasInternet()) {   <span class="cm">// ← NUEVO</span></span><span class="l">        _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"Sin conexión a Internet"</span>)</span><span class="l">        <span class="k">return</span></span><span class="l">    }</span><span class="l">    release()</span><span class="l">    _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span><span class="l">    <span class="cm">// ... resto igual</span></span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">fun</span> load(source: <span class="t">MediaSource</span>) {</span>
+<span class="l chg">    <span class="k">if</span> (source <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Url</span> &amp;&amp; !hasInternet()) {   <span class="cm">// ← NUEVO</span></span>
+<span class="l">        _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"Sin conexión a Internet"</span>)</span>
+<span class="l">        <span class="k">return</span></span>
+<span class="l">    }</span>
+<span class="l">    release()</span>
+<span class="l">    _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span>
+<span class="l">    <span class="cm">// ... resto igual</span></span>
+<span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> activa modo avión, pulsa
           "Remoto". Aparece error rojo <strong>sin crash</strong>.</span></label>
       <div class="co e">
@@ -1771,18 +2166,146 @@
       <p><span class="bd c">Crear</span> <code>media/AudioRecorder.kt</code>:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span><span class="l"></span><span class="l"><span class="k">import</span> android.content.<span class="t">Context</span></span><span class="l"><span class="k">import</span> android.media.<span class="t">MediaRecorder</span></span><span class="l"><span class="k">import</span> android.os.<span class="t">Build</span></span><span class="l"><span class="k">import</span> java.io.<span class="t">File</span></span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">AudioRecorder</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">var</span> recorder: <span class="t">MediaRecorder</span>? = <span class="k">null</span></span><span class="l">    <span class="k">private</span> <span class="k">var</span> archivo: <span class="t">File</span>? = <span class="k">null</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> start(): <span class="t">File</span> {</span><span class="l">        <span class="k">val</span> f = <span class="t">File</span>(context.cacheDir, <span class="s">"grabacion_${System.currentTimeMillis()}.m4a"</span>)</span><span class="l">        archivo = f</span><span class="l">        recorder = <span class="k">if</span> (<span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="t">Build</span>.<span class="t">VERSION_CODES</span>.<span class="t">S</span>) {</span><span class="l">            <span class="t">MediaRecorder</span>(context)</span><span class="l">        } <span class="k">else</span> {</span><span class="l">            <span class="a">@Suppress</span>(<span class="s">"DEPRECATION"</span>)</span><span class="l">            <span class="t">MediaRecorder</span>()</span><span class="l">        }.apply {</span><span class="l">            setAudioSource(<span class="t">MediaRecorder</span>.<span class="t">AudioSource</span>.<span class="t">MIC</span>)</span><span class="l">            setOutputFormat(<span class="t">MediaRecorder</span>.<span class="t">OutputFormat</span>.<span class="t">MPEG_4</span>)</span><span class="l">            setAudioEncoder(<span class="t">MediaRecorder</span>.<span class="t">AudioEncoder</span>.<span class="t">AAC</span>)</span><span class="l">            setOutputFile(f.absolutePath)</span><span class="l">            prepare()</span><span class="l">            start()</span><span class="l">        }</span><span class="l">        <span class="k">return</span> f</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> stop(): <span class="t">File</span>? {</span><span class="l">        recorder?.let {</span><span class="l">            <span class="k">it</span>.stop()</span><span class="l">            <span class="k">it</span>.release()</span><span class="l">        }</span><span class="l">        recorder = <span class="k">null</span></span><span class="l">        <span class="k">return</span> archivo</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.media</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.content.<span class="t">Context</span></span>
+<span class="l"><span class="k">import</span> android.media.<span class="t">MediaRecorder</span></span>
+<span class="l"><span class="k">import</span> android.os.<span class="t">Build</span></span>
+<span class="l"><span class="k">import</span> java.io.<span class="t">File</span></span>
+<span class="l"></span>
+<span class="l"><span class="k">class</span> <span class="t">AudioRecorder</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>) {</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">var</span> recorder: <span class="t">MediaRecorder</span>? = <span class="k">null</span></span>
+<span class="l">    <span class="k">private</span> <span class="k">var</span> archivo: <span class="t">File</span>? = <span class="k">null</span></span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> start(): <span class="t">File</span> {</span>
+<span class="l">        <span class="k">val</span> f = <span class="t">File</span>(context.cacheDir, <span class="s">"grabacion_${System.currentTimeMillis()}.m4a"</span>)</span>
+<span class="l">        archivo = f</span>
+<span class="l">        recorder = <span class="k">if</span> (<span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="t">Build</span>.<span class="t">VERSION_CODES</span>.<span class="t">S</span>) {</span>
+<span class="l">            <span class="t">MediaRecorder</span>(context)</span>
+<span class="l">        } <span class="k">else</span> {</span>
+<span class="l">            <span class="a">@Suppress</span>(<span class="s">"DEPRECATION"</span>)</span>
+<span class="l">            <span class="t">MediaRecorder</span>()</span>
+<span class="l">        }.apply {</span>
+<span class="l">            setAudioSource(<span class="t">MediaRecorder</span>.<span class="t">AudioSource</span>.<span class="t">MIC</span>)</span>
+<span class="l">            setOutputFormat(<span class="t">MediaRecorder</span>.<span class="t">OutputFormat</span>.<span class="t">MPEG_4</span>)</span>
+<span class="l">            setAudioEncoder(<span class="t">MediaRecorder</span>.<span class="t">AudioEncoder</span>.<span class="t">AAC</span>)</span>
+<span class="l">            setOutputFile(f.absolutePath)</span>
+<span class="l">            prepare()</span>
+<span class="l">            start()</span>
+<span class="l">        }</span>
+<span class="l">        <span class="k">return</span> f</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> stop(): <span class="t">File</span>? {</span>
+<span class="l">        recorder?.let {</span>
+<span class="l">            <span class="k">it</span>.stop()</span>
+<span class="l">            <span class="k">it</span>.release()</span>
+<span class="l">        }</span>
+<span class="l">        recorder = <span class="k">null</span></span>
+<span class="l">        <span class="k">return</span> archivo</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <p><span class="bd m">Modificar</span> <code>ReproductorViewModel</code> (resultante completo, con grabación):</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span><span class="l"></span><span class="l"><span class="k">import</span> android.app.<span class="t">Application</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">AndroidViewModel</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">AudioRecorder</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaController</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaSource</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"><span class="k">import</span> java.io.<span class="t">File</span></span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">ReproductorViewModel</span>(app: <span class="t">Application</span>) : <span class="t">AndroidViewModel</span>(app) {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> controller = <span class="t">MediaController</span>(app.applicationContext)</span><span class="l chg">    <span class="k">private</span> <span class="k">val</span> recorder = <span class="t">AudioRecorder</span>(app.applicationContext)   <span class="cm">// ← NUEVO</span></span><span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = controller.state</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _indice = <span class="t">MutableStateFlow</span>(<span class="nu">0</span>)</span><span class="l">    <span class="k">val</span> indice: <span class="t">StateFlow</span>&lt;<span class="t">Int</span>&gt; = _indice.asStateFlow()</span><span class="l"></span><span class="l chg">    <span class="k">private</span> <span class="k">val</span> _grabando = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)               <span class="cm">// ← NUEVO</span></span><span class="l chg">    <span class="k">val</span> grabando: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _grabando.asStateFlow()    <span class="cm">// ← NUEVO</span></span><span class="l"></span><span class="l chg">    <span class="k">private</span> <span class="k">var</span> ultimaGrabacion: <span class="t">File</span>? = <span class="k">null</span>                     <span class="cm">// ← NUEVO</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> cargarPista(i: <span class="t">Int</span>) {</span><span class="l">        _indice.value = i</span><span class="l">        controller.load(<span class="t">ListaReproduccion</span>.pistas[i].fuente)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> siguiente() {</span><span class="l">        cargarPista((_indice.value + <span class="nu">1</span>) % <span class="t">ListaReproduccion</span>.pistas.size)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> anterior() {</span><span class="l">        cargarPista((_indice.value - <span class="nu">1</span> + <span class="t">ListaReproduccion</span>.pistas.size) % <span class="t">ListaReproduccion</span>.pistas.size)</span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> iniciarGrabacion() {                                      <span class="cm">// ← NUEVO</span></span><span class="l">        recorder.start()</span><span class="l">        _grabando.value = <span class="k">true</span></span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> detenerGrabacion() {                                      <span class="cm">// ← NUEVO</span></span><span class="l">        ultimaGrabacion = recorder.stop()</span><span class="l">        _grabando.value = <span class="k">false</span></span><span class="l">    }</span><span class="l"></span><span class="l chg">    <span class="k">fun</span> reproducirGrabacion() {                                   <span class="cm">// ← NUEVO</span></span><span class="l">        ultimaGrabacion?.let { controller.load(<span class="t">MediaSource</span>.<span class="t">Archivo</span>(<span class="k">it</span>.absolutePath)) }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> play() = controller.play()</span><span class="l">    <span class="k">fun</span> pause() = controller.pause()</span><span class="l">    <span class="k">fun</span> stop() = controller.stop()</span><span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) = controller.seekTo(ms)</span><span class="l">    <span class="k">fun</span> position() = controller.position()</span><span class="l">    <span class="k">fun</span> duration() = controller.duration()</span><span class="l"></span><span class="l">    <span class="k">override</span> <span class="k">fun</span> onCleared() {</span><span class="l">        <span class="k">super</span>.onCleared()</span><span class="l">        <span class="k">if</span> (_grabando.value) recorder.stop()</span><span class="l">        controller.release()</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.reproductor</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.app.<span class="t">Application</span></span>
+<span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">AndroidViewModel</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">AudioRecorder</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaController</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaSource</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.media.<span class="t">MediaState</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span>
+<span class="l"><span class="k">import</span> java.io.<span class="t">File</span></span>
+<span class="l"></span>
+<span class="l"><span class="k">class</span> <span class="t">ReproductorViewModel</span>(app: <span class="t">Application</span>) : <span class="t">AndroidViewModel</span>(app) {</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> controller = <span class="t">MediaController</span>(app.applicationContext)</span>
+<span class="l chg">    <span class="k">private</span> <span class="k">val</span> recorder = <span class="t">AudioRecorder</span>(app.applicationContext)   <span class="cm">// ← NUEVO</span></span>
+<span class="l">    <span class="k">val</span> state: <span class="t">StateFlow</span>&lt;<span class="t">MediaState</span>&gt; = controller.state</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> _indice = <span class="t">MutableStateFlow</span>(<span class="nu">0</span>)</span>
+<span class="l">    <span class="k">val</span> indice: <span class="t">StateFlow</span>&lt;<span class="t">Int</span>&gt; = _indice.asStateFlow()</span>
+<span class="l"></span>
+<span class="l chg">    <span class="k">private</span> <span class="k">val</span> _grabando = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)               <span class="cm">// ← NUEVO</span></span>
+<span class="l chg">    <span class="k">val</span> grabando: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _grabando.asStateFlow()    <span class="cm">// ← NUEVO</span></span>
+<span class="l"></span>
+<span class="l chg">    <span class="k">private</span> <span class="k">var</span> ultimaGrabacion: <span class="t">File</span>? = <span class="k">null</span>                     <span class="cm">// ← NUEVO</span></span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> cargarPista(i: <span class="t">Int</span>) {</span>
+<span class="l">        _indice.value = i</span>
+<span class="l">        controller.load(<span class="t">ListaReproduccion</span>.pistas[i].fuente)</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> siguiente() {</span>
+<span class="l">        cargarPista((_indice.value + <span class="nu">1</span>) % <span class="t">ListaReproduccion</span>.pistas.size)</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> anterior() {</span>
+<span class="l">        cargarPista((_indice.value - <span class="nu">1</span> + <span class="t">ListaReproduccion</span>.pistas.size) % <span class="t">ListaReproduccion</span>.pistas.size)</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l chg">    <span class="k">fun</span> iniciarGrabacion() {                                      <span class="cm">// ← NUEVO</span></span>
+<span class="l">        recorder.start()</span>
+<span class="l">        _grabando.value = <span class="k">true</span></span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l chg">    <span class="k">fun</span> detenerGrabacion() {                                      <span class="cm">// ← NUEVO</span></span>
+<span class="l">        ultimaGrabacion = recorder.stop()</span>
+<span class="l">        _grabando.value = <span class="k">false</span></span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l chg">    <span class="k">fun</span> reproducirGrabacion() {                                   <span class="cm">// ← NUEVO</span></span>
+<span class="l">        ultimaGrabacion?.let { controller.load(<span class="t">MediaSource</span>.<span class="t">Archivo</span>(<span class="k">it</span>.absolutePath)) }</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> play() = controller.play()</span>
+<span class="l">    <span class="k">fun</span> pause() = controller.pause()</span>
+<span class="l">    <span class="k">fun</span> stop() = controller.stop()</span>
+<span class="l">    <span class="k">fun</span> seekTo(ms: <span class="t">Int</span>) = controller.seekTo(ms)</span>
+<span class="l">    <span class="k">fun</span> position() = controller.position()</span>
+<span class="l">    <span class="k">fun</span> duration() = controller.duration()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">override</span> <span class="k">fun</span> onCleared() {</span>
+<span class="l">        <span class="k">super</span>.onCleared()</span>
+<span class="l">        <span class="k">if</span> (_grabando.value) recorder.stop()</span>
+<span class="l">        controller.release()</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: añade una fila de grabación y el permiso en
         runtime:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">import</span> androidx.activity.compose.rememberLauncherForActivityResult</span><span class="l"><span class="k">import</span> androidx.activity.result.contract.<span class="t">ActivityResultContracts</span></span><span class="l"><span class="k">import</span> android.<span class="t">Manifest</span></span><span class="l"><span class="k">import</span> android.content.pm.<span class="t">PackageManager</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span><span class="l"><span class="k">import</span> androidx.core.content.<span class="t">ContextCompat</span></span><span class="l"></span><span class="l"><span class="cm">// dentro de ReproductorScreen:</span></span><span class="l"><span class="k">val</span> context = <span class="t">LocalContext</span>.current</span><span class="l"><span class="k">val</span> grabando <span class="k">by</span> vm.grabando.collectAsState()</span><span class="l"><span class="k">val</span> permisoLauncher = rememberLauncherForActivityResult(</span><span class="l">    <span class="t">ActivityResultContracts</span>.<span class="t">RequestPermission</span>()</span><span class="l">) { concedido -&gt; <span class="k">if</span> (concedido) vm.iniciarGrabacion() }</span><span class="l"></span><span class="l"><span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">    <span class="t">Button</span>(onClick = {</span><span class="l">        <span class="k">val</span> ok = <span class="t">ContextCompat</span>.checkSelfPermission(context, <span class="t">Manifest</span>.permission.<span class="t">RECORD_AUDIO</span>) ==</span><span class="l">                <span class="t">PackageManager</span>.<span class="t">PERMISSION_GRANTED</span></span><span class="l">        <span class="k">if</span> (ok) vm.iniciarGrabacion() <span class="k">else</span> permisoLauncher.launch(<span class="t">Manifest</span>.permission.<span class="t">RECORD_AUDIO</span>)</span><span class="l">    }, enabled = !grabando) { <span class="t">Text</span>(<span class="s">"🎙 Grabar"</span>) }</span><span class="l"></span><span class="l">    <span class="t">Button</span>(onClick = { vm.detenerGrabacion() }, enabled = grabando) { <span class="t">Text</span>(<span class="s">"⏹ Parar"</span>) }</span><span class="l">    <span class="t">Button</span>(onClick = { vm.reproducirGrabacion() }) { <span class="t">Text</span>(<span class="s">"▶ Reproducir grabación"</span>) }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">import</span> androidx.activity.compose.rememberLauncherForActivityResult</span>
+<span class="l"><span class="k">import</span> androidx.activity.result.contract.<span class="t">ActivityResultContracts</span></span>
+<span class="l"><span class="k">import</span> android.<span class="t">Manifest</span></span>
+<span class="l"><span class="k">import</span> android.content.pm.<span class="t">PackageManager</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span>
+<span class="l"><span class="k">import</span> androidx.core.content.<span class="t">ContextCompat</span></span>
+<span class="l"></span>
+<span class="l"><span class="cm">// dentro de ReproductorScreen:</span></span>
+<span class="l"><span class="k">val</span> context = <span class="t">LocalContext</span>.current</span>
+<span class="l"><span class="k">val</span> grabando <span class="k">by</span> vm.grabando.collectAsState()</span>
+<span class="l"><span class="k">val</span> permisoLauncher = rememberLauncherForActivityResult(</span>
+<span class="l">    <span class="t">ActivityResultContracts</span>.<span class="t">RequestPermission</span>()</span>
+<span class="l">) { concedido -&gt; <span class="k">if</span> (concedido) vm.iniciarGrabacion() }</span>
+<span class="l"></span>
+<span class="l"><span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">    <span class="t">Button</span>(onClick = {</span>
+<span class="l">        <span class="k">val</span> ok = <span class="t">ContextCompat</span>.checkSelfPermission(context, <span class="t">Manifest</span>.permission.<span class="t">RECORD_AUDIO</span>) ==</span>
+<span class="l">                <span class="t">PackageManager</span>.<span class="t">PERMISSION_GRANTED</span></span>
+<span class="l">        <span class="k">if</span> (ok) vm.iniciarGrabacion() <span class="k">else</span> permisoLauncher.launch(<span class="t">Manifest</span>.permission.<span class="t">RECORD_AUDIO</span>)</span>
+<span class="l">    }, enabled = !grabando) { <span class="t">Text</span>(<span class="s">"🎙 Grabar"</span>) }</span>
+<span class="l"></span>
+<span class="l">    <span class="t">Button</span>(onClick = { vm.detenerGrabacion() }, enabled = grabando) { <span class="t">Text</span>(<span class="s">"⏹ Parar"</span>) }</span>
+<span class="l">    <span class="t">Button</span>(onClick = { vm.reproducirGrabacion() }) { <span class="t">Text</span>(<span class="s">"▶ Reproducir grabación"</span>) }</span>
+<span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> graba 3 s, para, reproduce. Se
           oye la grabación.</span></label>
       <div class="co e">
@@ -1808,19 +2331,39 @@
         finalización observable.</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="cm">// Añade al inicio de la clase:</span></span><span class="l"><span class="k">private</span> <span class="k">val</span> _completado = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)</span><span class="l"><span class="k">val</span> completado: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _completado.asStateFlow()</span><span class="l"></span><span class="l"><span class="cm">// En setOnCompletionListener:</span></span><span class="l">setOnCompletionListener {</span><span class="l">    _state.value = <span class="t">MediaState</span>.<span class="t">Completed</span></span><span class="l">    _completado.value = <span class="k">true</span></span><span class="l">}</span><span class="l"></span><span class="l"><span class="cm">// En load(), tras release():</span></span><span class="l">_completado.value = <span class="k">false</span></span><span class="l"></span><span class="l"><span class="cm">// En play(), justo antes de it.start():</span></span><span class="l">_completado.value = <span class="k">false</span></span></pre>
+        <pre><span class="l"><span class="cm">// Añade al inicio de la clase:</span></span>
+<span class="l"><span class="k">private</span> <span class="k">val</span> _completado = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)</span>
+<span class="l"><span class="k">val</span> completado: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _completado.asStateFlow()</span>
+<span class="l"></span>
+<span class="l"><span class="cm">// En setOnCompletionListener:</span></span>
+<span class="l">setOnCompletionListener {</span>
+<span class="l">    _state.value = <span class="t">MediaState</span>.<span class="t">Completed</span></span>
+<span class="l">    _completado.value = <span class="k">true</span></span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l"><span class="cm">// En load(), tras release():</span></span>
+<span class="l">_completado.value = <span class="k">false</span></span>
+<span class="l"></span>
+<span class="l"><span class="cm">// En play(), justo antes de it.start():</span></span>
+<span class="l">_completado.value = <span class="k">false</span></span></pre>
       </div>
       <p><span class="bd m">Modificar</span> <code>ReproductorViewModel</code>: expón <code>completado</code> y añade
         una fuente de vídeo.</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">val</span> completado: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = controller.completado</span><span class="l"></span><span class="l"><span class="k">fun</span> cargarVideo() = controller.load(</span><span class="l">    <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://samplelib.com/mp4/sample-5s.mp4"</span>)</span><span class="l">)</span></pre>
+        <pre><span class="l"><span class="k">val</span> completado: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = controller.completado</span>
+<span class="l"></span>
+<span class="l"><span class="k">fun</span> cargarVideo() = controller.load(</span>
+<span class="l">    <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://samplelib.com/mp4/sample-5s.mp4"</span>)</span>
+<span class="l">)</span></pre>
       </div>
       <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: añade botón de vídeo y feedback de
         finalización.</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">val</span> completado <span class="k">by</span> vm.completado.collectAsState()</span><span class="l"><span class="k">if</span> (completado) <span class="t">Text</span>(<span class="s">"✅ Reproducción completada"</span>, color = <span class="t">MaterialTheme</span>.colorScheme.primary)</span><span class="l"><span class="t">Button</span>(onClick = { vm.cargarVideo() }) { <span class="t">Text</span>(<span class="s">"Vídeo"</span>) }</span></pre>
+        <pre><span class="l"><span class="k">val</span> completado <span class="k">by</span> vm.completado.collectAsState()</span>
+<span class="l"><span class="k">if</span> (completado) <span class="t">Text</span>(<span class="s">"✅ Reproducción completada"</span>, color = <span class="t">MaterialTheme</span>.colorScheme.primary)</span>
+<span class="l"><span class="t">Button</span>(onClick = { vm.cargarVideo() }) { <span class="t">Text</span>(<span class="s">"Vídeo"</span>) }</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> pulsa "Vídeo"; al terminar,
           aparece "✅ Reproducción completada". El audio sigue funcionando.</span></label>
       <details class="q" id="p13">
@@ -1882,7 +2425,70 @@
           <code>screens/pizarra/PizarraViewModel.kt</code></span></h3>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span><span class="l"></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Canvas</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Color</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Paint</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Path</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">ViewModel</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"></span><span class="l"><span class="k">data</span> <span class="k">class</span> <span class="t">Trazo</span>(<span class="k">val</span> path: <span class="t">Path</span>, <span class="k">val</span> color: <span class="t">Int</span>, <span class="k">val</span> grosor: <span class="t">Float</span>, <span class="k">val</span> <span class="k">version</span>: <span class="t">Int</span> = <span class="nu">0</span>)</span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">PizarraViewModel</span> : <span class="t">ViewModel</span>() {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _trazos = <span class="t">MutableStateFlow</span>&lt;<span class="t">List</span>&lt;<span class="t">Trazo</span>&gt;&gt;(emptyList())</span><span class="l">    <span class="k">val</span> trazos: <span class="t">StateFlow</span>&lt;<span class="t">List</span>&lt;<span class="t">Trazo</span>&gt;&gt; = _trazos.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _colorActual = <span class="t">MutableStateFlow</span>(<span class="t">Color</span>.<span class="t">BLACK</span>)</span><span class="l">    <span class="k">val</span> colorActual: <span class="t">StateFlow</span>&lt;<span class="t">Int</span>&gt; = _colorActual.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _animar = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)              <span class="cm">// ← para B4.4</span></span><span class="l">    <span class="k">val</span> animar: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _animar.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">var</span> pathActual: <span class="t">Path</span>? = <span class="k">null</span></span><span class="l">    <span class="k">private</span> <span class="k">var</span> <span class="k">version</span> = <span class="nu">0</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> cambiarColor(color: <span class="t">Int</span>) { _colorActual.value = color }</span><span class="l"></span><span class="l">    <span class="k">fun</span> iniciarTrazo(x: <span class="t">Float</span>, y: <span class="t">Float</span>) {</span><span class="l">        pathActual = <span class="t">Path</span>().apply { moveTo(x, y) }</span><span class="l">        <span class="k">version</span> = <span class="nu">0</span></span><span class="l">        _trazos.value = _trazos.value + <span class="t">Trazo</span>(pathActual!!, _colorActual.value, <span class="nu">8f</span>)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> continuarTrazo(x: <span class="t">Float</span>, y: <span class="t">Float</span>) {</span><span class="l">        <span class="k">val</span> p = pathActual ?: <span class="k">return</span></span><span class="l">        p.lineTo(x, y)</span><span class="l">        <span class="k">version</span>++   <span class="cm">// el Path es siempre el mismo objeto: sin un dato que cambie, StateFlow no emitiría</span></span><span class="l">        <span class="cm">// Reemplaza el último trazo con la versión actualizada</span></span><span class="l">        _trazos.value = _trazos.value.dropLast(<span class="nu">1</span>) + <span class="t">Trazo</span>(p, _colorActual.value, <span class="nu">8f</span>, <span class="k">version</span>)</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="k">fun</span> finalizarTrazo() { pathActual = <span class="k">null</span> }</span><span class="l"></span><span class="l">    <span class="k">fun</span> limpiar() { _trazos.value = emptyList() }</span><span class="l"></span><span class="l">    <span class="k">fun</span> toggleAnimar() { _animar.value = !_animar.value }     <span class="cm">// ← para B4.4</span></span><span class="l"></span><span class="l">    <span class="k">fun</span> exportarBitmap(ancho: <span class="t">Int</span>, alto: <span class="t">Int</span>): <span class="t">Bitmap</span> {</span><span class="l">        <span class="k">val</span> bmp = <span class="t">Bitmap</span>.createBitmap(ancho.coerceAtLeast(<span class="nu">1</span>), alto.coerceAtLeast(<span class="nu">1</span>), <span class="t">Bitmap</span>.<span class="t">Config</span>.<span class="t">ARGB_8888</span>)</span><span class="l">        <span class="k">val</span> canvas = <span class="t">Canvas</span>(bmp)</span><span class="l">        canvas.drawColor(<span class="t">Color</span>.<span class="t">WHITE</span>)</span><span class="l">        _trazos.value.forEach { t -&gt;</span><span class="l">            <span class="k">val</span> paint = <span class="t">Paint</span>().apply {</span><span class="l">                this.color = t.color; strokeWidth = t.grosor</span><span class="l">                style = <span class="t">Paint</span>.<span class="t">Style</span>.<span class="t">STROKE</span>; isAntiAlias = <span class="k">true</span></span><span class="l">            }</span><span class="l">            canvas.drawPath(t.path, paint)</span><span class="l">        }</span><span class="l">        <span class="k">return</span> bmp</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Canvas</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Color</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Paint</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Path</span></span>
+<span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">ViewModel</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span>
+<span class="l"></span>
+<span class="l"><span class="k">data</span> <span class="k">class</span> <span class="t">Trazo</span>(<span class="k">val</span> path: <span class="t">Path</span>, <span class="k">val</span> color: <span class="t">Int</span>, <span class="k">val</span> grosor: <span class="t">Float</span>, <span class="k">val</span> <span class="k">version</span>: <span class="t">Int</span> = <span class="nu">0</span>)</span>
+<span class="l"></span>
+<span class="l"><span class="k">class</span> <span class="t">PizarraViewModel</span> : <span class="t">ViewModel</span>() {</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> _trazos = <span class="t">MutableStateFlow</span>&lt;<span class="t">List</span>&lt;<span class="t">Trazo</span>&gt;&gt;(emptyList())</span>
+<span class="l">    <span class="k">val</span> trazos: <span class="t">StateFlow</span>&lt;<span class="t">List</span>&lt;<span class="t">Trazo</span>&gt;&gt; = _trazos.asStateFlow()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> _colorActual = <span class="t">MutableStateFlow</span>(<span class="t">Color</span>.<span class="t">BLACK</span>)</span>
+<span class="l">    <span class="k">val</span> colorActual: <span class="t">StateFlow</span>&lt;<span class="t">Int</span>&gt; = _colorActual.asStateFlow()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> _animar = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)              <span class="cm">// ← para B4.4</span></span>
+<span class="l">    <span class="k">val</span> animar: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _animar.asStateFlow()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">var</span> pathActual: <span class="t">Path</span>? = <span class="k">null</span></span>
+<span class="l">    <span class="k">private</span> <span class="k">var</span> <span class="k">version</span> = <span class="nu">0</span></span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> cambiarColor(color: <span class="t">Int</span>) { _colorActual.value = color }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> iniciarTrazo(x: <span class="t">Float</span>, y: <span class="t">Float</span>) {</span>
+<span class="l">        pathActual = <span class="t">Path</span>().apply { moveTo(x, y) }</span>
+<span class="l">        <span class="k">version</span> = <span class="nu">0</span></span>
+<span class="l">        _trazos.value = _trazos.value + <span class="t">Trazo</span>(pathActual!!, _colorActual.value, <span class="nu">8f</span>)</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> continuarTrazo(x: <span class="t">Float</span>, y: <span class="t">Float</span>) {</span>
+<span class="l">        <span class="k">val</span> p = pathActual ?: <span class="k">return</span></span>
+<span class="l">        p.lineTo(x, y)</span>
+<span class="l">        <span class="k">version</span>++   <span class="cm">// el Path es siempre el mismo objeto: sin un dato que cambie, StateFlow no emitiría</span></span>
+<span class="l">        <span class="cm">// Reemplaza el último trazo con la versión actualizada</span></span>
+<span class="l">        _trazos.value = _trazos.value.dropLast(<span class="nu">1</span>) + <span class="t">Trazo</span>(p, _colorActual.value, <span class="nu">8f</span>, <span class="k">version</span>)</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> finalizarTrazo() { pathActual = <span class="k">null</span> }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> limpiar() { _trazos.value = emptyList() }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> toggleAnimar() { _animar.value = !_animar.value }     <span class="cm">// ← para B4.4</span></span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> exportarBitmap(ancho: <span class="t">Int</span>, alto: <span class="t">Int</span>): <span class="t">Bitmap</span> {</span>
+<span class="l">        <span class="k">val</span> bmp = <span class="t">Bitmap</span>.createBitmap(ancho.coerceAtLeast(<span class="nu">1</span>), alto.coerceAtLeast(<span class="nu">1</span>), <span class="t">Bitmap</span>.<span class="t">Config</span>.<span class="t">ARGB_8888</span>)</span>
+<span class="l">        <span class="k">val</span> canvas = <span class="t">Canvas</span>(bmp)</span>
+<span class="l">        canvas.drawColor(<span class="t">Color</span>.<span class="t">WHITE</span>)</span>
+<span class="l">        _trazos.value.forEach { t -&gt;</span>
+<span class="l">            <span class="k">val</span> paint = <span class="t">Paint</span>().apply {</span>
+<span class="l">                this.color = t.color; strokeWidth = t.grosor</span>
+<span class="l">                style = <span class="t">Paint</span>.<span class="t">Style</span>.<span class="t">STROKE</span>; isAntiAlias = <span class="k">true</span></span>
+<span class="l">            }</span>
+<span class="l">            canvas.drawPath(t.path, paint)</span>
+<span class="l">        }</span>
+<span class="l">        <span class="k">return</span> bmp</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <details class="q" id="p14">
         <summary><span><b>P14</b> ¿Por qué <code>dropLast(1) + Trazo(...)</code> en <code>continuarTrazo</code>?</span>
@@ -1906,7 +2512,101 @@
       </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span><span class="l"></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Paint</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">PathMeasure</span></span><span class="l"><span class="k">import</span> androidx.compose.foundation.<span class="t">Canvas</span></span><span class="l"><span class="k">import</span> androidx.compose.foundation.gestures.detectDragGestures</span><span class="l"><span class="k">import</span> androidx.compose.foundation.layout.*</span><span class="l"><span class="k">import</span> androidx.compose.material3.*</span><span class="l"><span class="k">import</span> androidx.compose.runtime.*</span><span class="l"><span class="k">import</span> androidx.compose.ui.<span class="t">Modifier</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.geometry.<span class="t">Offset</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.graphics.<span class="t">Color</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.graphics.drawscope.drawIntoCanvas</span><span class="l"><span class="k">import</span> androidx.compose.ui.graphics.nativeCanvas</span><span class="l"><span class="k">import</span> androidx.compose.ui.input.pointer.pointerInput</span><span class="l"><span class="k">import</span> androidx.compose.ui.layout.onSizeChanged</span><span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.unit.dp</span><span class="l"><span class="k">import</span> androidx.lifecycle.viewmodel.compose.viewModel</span><span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">Screen</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.utils.<span class="t">ImageExporter</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">PizarraScreen</span>(</span><span class="l">    onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>,</span><span class="l">    vm: <span class="t">PizarraViewModel</span> = viewModel()</span><span class="l">) {</span><span class="l">    <span class="k">val</span> trazos <span class="k">by</span> vm.trazos.collectAsState()</span><span class="l">    <span class="k">val</span> color <span class="k">by</span> vm.colorActual.collectAsState()</span><span class="l">    <span class="k">val</span> animar <span class="k">by</span> vm.animar.collectAsState()</span><span class="l">    <span class="k">val</span> context = <span class="t">LocalContext</span>.current</span><span class="l">    <span class="k">var</span> tamaño <span class="k">by</span> remember { mutableStateOf(<span class="nu">0</span> to <span class="nu">0</span>) }</span><span class="l">    <span class="k">var</span> frame <span class="k">by</span> remember { mutableLongStateOf(<span class="nu">0L</span>) }</span><span class="l"></span><span class="l">    <span class="cm">// Bucle de animación: solo corre cuando "animar" es true</span></span><span class="l">    <span class="t">LaunchedEffect</span>(animar) {</span><span class="l">        <span class="k">while</span> (animar) {</span><span class="l">            withFrameNanos { frame = <span class="k">it</span> }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="t">Column</span>(<span class="t">Modifier</span>.fillMaxSize().padding(<span class="nu">16</span>.dp)) {</span><span class="l">        <span class="t">Text</span>(<span class="s">"Pizarra"</span>, style = <span class="t">MaterialTheme</span>.typography.headlineMedium)</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            listOf(android.graphics.<span class="t">Color</span>.<span class="t">BLACK</span>, android.graphics.<span class="t">Color</span>.<span class="t">RED</span>, android.graphics.<span class="t">Color</span>.<span class="t">BLUE</span>)</span><span class="l">                .forEach { c -&gt; <span class="t">Button</span>(onClick = { vm.cambiarColor(c) }) { <span class="t">Text</span>(<span class="k">if</span> (c == color) <span class="s">"●"</span> <span class="k">else</span> <span class="s">"○"</span>) } }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { vm.limpiar() }) { <span class="t">Text</span>(<span class="s">"Limpiar"</span>) }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { vm.toggleAnimar() }) { <span class="t">Text</span>(<span class="k">if</span> (animar) <span class="s">"Parar"</span> <span class="k">else</span> <span class="s">"Animar"</span>) }</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Canvas</span>(</span><span class="l">            modifier = <span class="t">Modifier</span></span><span class="l">                .fillMaxWidth().weight(<span class="nu">1f</span>).padding(<span class="nu">8</span>.dp)</span><span class="l">                .onSizeChanged { tamaño = <span class="k">it</span>.width to <span class="k">it</span>.height }</span><span class="l">                .pointerInput(<span class="t">Unit</span>) {</span><span class="l">                    detectDragGestures(</span><span class="l">                        onDragStart = { vm.iniciarTrazo(<span class="k">it</span>.x, <span class="k">it</span>.y) },</span><span class="l">                        onDrag = { change, _ -&gt;</span><span class="l">                            change.consume()</span><span class="l">                            vm.continuarTrazo(change.position.x, change.position.y)</span><span class="l">                        },</span><span class="l">                        onDragEnd = { vm.finalizarTrazo() }</span><span class="l">                    )</span><span class="l">                }</span><span class="l">        ) {</span><span class="l">            drawIntoCanvas { canvas -&gt;</span><span class="l">                trazos.forEach { t -&gt;</span><span class="l">                    <span class="k">val</span> paint = <span class="t">Paint</span>().apply {</span><span class="l">                        this.color = t.color; strokeWidth = t.grosor</span><span class="l">                        style = <span class="t">Paint</span>.<span class="t">Style</span>.<span class="t">STROKE</span>; isAntiAlias = <span class="k">true</span></span><span class="l">                    }</span><span class="l">                    canvas.nativeCanvas.drawPath(t.path, paint)</span><span class="l">                }</span><span class="l">            }</span><span class="l">            <span class="cm">// Punto animado sobre el último trazo</span></span><span class="l">            <span class="k">if</span> (animar &amp;&amp; trazos.isNotEmpty()) {</span><span class="l">                frame <span class="cm">// fuerza recomposición al cambiar frame</span></span><span class="l">                <span class="k">val</span> t = (frame % <span class="nu">2_000_000_000L</span>) / <span class="nu">2_000_000_000f</span></span><span class="l">                <span class="k">val</span> pm = <span class="t">PathMeasure</span>(trazos.last().path, <span class="k">false</span>)</span><span class="l">                <span class="k">val</span> pos = <span class="t">FloatArray</span>(<span class="nu">2</span>)</span><span class="l">                pm.getPosTan(t * pm.length, pos, null)</span><span class="l">                drawCircle(<span class="t">Color</span>.<span class="t">Magenta</span>, radius = <span class="nu">12f</span>, center = <span class="t">Offset</span>(pos[<span class="nu">0</span>], pos[<span class="nu">1</span>]))</span><span class="l">            }</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(onClick = {</span><span class="l">                <span class="k">val</span> bmp = vm.exportarBitmap(tamaño.first, tamaño.second)</span><span class="l">                <span class="t">ImageExporter</span>.guardarEnGaleria(context, bmp, <span class="s">"pizarra_${System.currentTimeMillis()}.png"</span>)</span><span class="l">            }) { <span class="t">Text</span>(<span class="s">"Exportar PNG"</span>) }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Reproductor</span>.route) }) { <span class="t">Text</span>(<span class="s">"Volver"</span>) }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.pizarra</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Paint</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">PathMeasure</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.foundation.<span class="t">Canvas</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.foundation.gestures.detectDragGestures</span>
+<span class="l"><span class="k">import</span> androidx.compose.foundation.layout.*</span>
+<span class="l"><span class="k">import</span> androidx.compose.material3.*</span>
+<span class="l"><span class="k">import</span> androidx.compose.runtime.*</span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.<span class="t">Modifier</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.geometry.<span class="t">Offset</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.graphics.<span class="t">Color</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.graphics.drawscope.drawIntoCanvas</span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.graphics.nativeCanvas</span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.input.pointer.pointerInput</span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.layout.onSizeChanged</span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.unit.dp</span>
+<span class="l"><span class="k">import</span> androidx.lifecycle.viewmodel.compose.viewModel</span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">Screen</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.utils.<span class="t">ImageExporter</span></span>
+<span class="l"></span>
+<span class="l"><span class="a">@Composable</span></span>
+<span class="l"><span class="k">fun</span> <span class="t">PizarraScreen</span>(</span>
+<span class="l">    onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>,</span>
+<span class="l">    vm: <span class="t">PizarraViewModel</span> = viewModel()</span>
+<span class="l">) {</span>
+<span class="l">    <span class="k">val</span> trazos <span class="k">by</span> vm.trazos.collectAsState()</span>
+<span class="l">    <span class="k">val</span> color <span class="k">by</span> vm.colorActual.collectAsState()</span>
+<span class="l">    <span class="k">val</span> animar <span class="k">by</span> vm.animar.collectAsState()</span>
+<span class="l">    <span class="k">val</span> context = <span class="t">LocalContext</span>.current</span>
+<span class="l">    <span class="k">var</span> tamaño <span class="k">by</span> remember { mutableStateOf(<span class="nu">0</span> to <span class="nu">0</span>) }</span>
+<span class="l">    <span class="k">var</span> frame <span class="k">by</span> remember { mutableLongStateOf(<span class="nu">0L</span>) }</span>
+<span class="l"></span>
+<span class="l">    <span class="cm">// Bucle de animación: solo corre cuando "animar" es true</span></span>
+<span class="l">    <span class="t">LaunchedEffect</span>(animar) {</span>
+<span class="l">        <span class="k">while</span> (animar) {</span>
+<span class="l">            withFrameNanos { frame = <span class="k">it</span> }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="t">Column</span>(<span class="t">Modifier</span>.fillMaxSize().padding(<span class="nu">16</span>.dp)) {</span>
+<span class="l">        <span class="t">Text</span>(<span class="s">"Pizarra"</span>, style = <span class="t">MaterialTheme</span>.typography.headlineMedium)</span>
+<span class="l"></span>
+<span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">            listOf(android.graphics.<span class="t">Color</span>.<span class="t">BLACK</span>, android.graphics.<span class="t">Color</span>.<span class="t">RED</span>, android.graphics.<span class="t">Color</span>.<span class="t">BLUE</span>)</span>
+<span class="l">                .forEach { c -&gt; <span class="t">Button</span>(onClick = { vm.cambiarColor(c) }) { <span class="t">Text</span>(<span class="k">if</span> (c == color) <span class="s">"●"</span> <span class="k">else</span> <span class="s">"○"</span>) } }</span>
+<span class="l">            <span class="t">OutlinedButton</span>(onClick = { vm.limpiar() }) { <span class="t">Text</span>(<span class="s">"Limpiar"</span>) }</span>
+<span class="l">            <span class="t">OutlinedButton</span>(onClick = { vm.toggleAnimar() }) { <span class="t">Text</span>(<span class="k">if</span> (animar) <span class="s">"Parar"</span> <span class="k">else</span> <span class="s">"Animar"</span>) }</span>
+<span class="l">        }</span>
+<span class="l"></span>
+<span class="l">        <span class="t">Canvas</span>(</span>
+<span class="l">            modifier = <span class="t">Modifier</span></span>
+<span class="l">                .fillMaxWidth().weight(<span class="nu">1f</span>).padding(<span class="nu">8</span>.dp)</span>
+<span class="l">                .onSizeChanged { tamaño = <span class="k">it</span>.width to <span class="k">it</span>.height }</span>
+<span class="l">                .pointerInput(<span class="t">Unit</span>) {</span>
+<span class="l">                    detectDragGestures(</span>
+<span class="l">                        onDragStart = { vm.iniciarTrazo(<span class="k">it</span>.x, <span class="k">it</span>.y) },</span>
+<span class="l">                        onDrag = { change, _ -&gt;</span>
+<span class="l">                            change.consume()</span>
+<span class="l">                            vm.continuarTrazo(change.position.x, change.position.y)</span>
+<span class="l">                        },</span>
+<span class="l">                        onDragEnd = { vm.finalizarTrazo() }</span>
+<span class="l">                    )</span>
+<span class="l">                }</span>
+<span class="l">        ) {</span>
+<span class="l">            drawIntoCanvas { canvas -&gt;</span>
+<span class="l">                trazos.forEach { t -&gt;</span>
+<span class="l">                    <span class="k">val</span> paint = <span class="t">Paint</span>().apply {</span>
+<span class="l">                        this.color = t.color; strokeWidth = t.grosor</span>
+<span class="l">                        style = <span class="t">Paint</span>.<span class="t">Style</span>.<span class="t">STROKE</span>; isAntiAlias = <span class="k">true</span></span>
+<span class="l">                    }</span>
+<span class="l">                    canvas.nativeCanvas.drawPath(t.path, paint)</span>
+<span class="l">                }</span>
+<span class="l">            }</span>
+<span class="l">            <span class="cm">// Punto animado sobre el último trazo</span></span>
+<span class="l">            <span class="k">if</span> (animar &amp;&amp; trazos.isNotEmpty()) {</span>
+<span class="l">                frame <span class="cm">// fuerza recomposición al cambiar frame</span></span>
+<span class="l">                <span class="k">val</span> t = (frame % <span class="nu">2_000_000_000L</span>) / <span class="nu">2_000_000_000f</span></span>
+<span class="l">                <span class="k">val</span> pm = <span class="t">PathMeasure</span>(trazos.last().path, <span class="k">false</span>)</span>
+<span class="l">                <span class="k">val</span> pos = <span class="t">FloatArray</span>(<span class="nu">2</span>)</span>
+<span class="l">                pm.getPosTan(t * pm.length, pos, null)</span>
+<span class="l">                drawCircle(<span class="t">Color</span>.<span class="t">Magenta</span>, radius = <span class="nu">12f</span>, center = <span class="t">Offset</span>(pos[<span class="nu">0</span>], pos[<span class="nu">1</span>]))</span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l"></span>
+<span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">            <span class="t">Button</span>(onClick = {</span>
+<span class="l">                <span class="k">val</span> bmp = vm.exportarBitmap(tamaño.first, tamaño.second)</span>
+<span class="l">                <span class="t">ImageExporter</span>.guardarEnGaleria(context, bmp, <span class="s">"pizarra_${System.currentTimeMillis()}.png"</span>)</span>
+<span class="l">            }) { <span class="t">Text</span>(<span class="s">"Exportar PNG"</span>) }</span>
+<span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Reproductor</span>.route) }) { <span class="t">Text</span>(<span class="s">"Volver"</span>) }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <details class="q" id="p15">
         <summary><span><b>P15</b> ¿Por qué <code>withFrameNanos</code> dentro de
@@ -1932,7 +2632,43 @@
       </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.utils</span><span class="l"></span><span class="l"><span class="k">import</span> android.content.<span class="t">ContentValues</span></span><span class="l"><span class="k">import</span> android.content.<span class="t">Context</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span><span class="l"><span class="k">import</span> android.os.<span class="t">Build</span></span><span class="l"><span class="k">import</span> android.os.<span class="t">Environment</span></span><span class="l"><span class="k">import</span> android.provider.<span class="t">MediaStore</span></span><span class="l"></span><span class="l"><span class="k">object</span> <span class="t">ImageExporter</span> {</span><span class="l">    <span class="k">fun</span> guardarEnGaleria(</span><span class="l">        context: <span class="t">Context</span>,</span><span class="l">        bitmap: <span class="t">Bitmap</span>,</span><span class="l">        nombre: <span class="t">String</span>,</span><span class="l">        formato: <span class="t">Bitmap</span>.<span class="t">CompressFormat</span> = <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">PNG</span>,</span><span class="l">        calidad: <span class="t">Int</span> = <span class="nu">100</span></span><span class="l">    ) {</span><span class="l">        <span class="k">val</span> mime = <span class="k">when</span> (formato) {</span><span class="l">            <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">JPEG</span> -&gt; <span class="s">"image/jpeg"</span></span><span class="l">            <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">WEBP_LOSSY</span>, <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">WEBP_LOSSLESS</span> -&gt; <span class="s">"image/webp"</span></span><span class="l">            <span class="k">else</span> -&gt; <span class="s">"image/png"</span></span><span class="l">        }</span><span class="l">        <span class="k">val</span> valores = <span class="t">ContentValues</span>().apply {</span><span class="l">            put(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">DISPLAY_NAME</span>, nombre)</span><span class="l">            put(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">MIME_TYPE</span>, mime)</span><span class="l">            <span class="k">if</span> (<span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="t">Build</span>.<span class="t">VERSION_CODES</span>.<span class="t">Q</span>) {</span><span class="l">                put(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">RELATIVE_PATH</span>, <span class="t">Environment</span>.<span class="t">DIRECTORY_PICTURES</span>)</span><span class="l">            }</span><span class="l">        }</span><span class="l">        <span class="k">val</span> uri = context.contentResolver.insert(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">EXTERNAL_CONTENT_URI</span>, valores)</span><span class="l">        uri?.let {</span><span class="l">            context.contentResolver.openOutputStream(<span class="k">it</span>)?.use { out -&gt;</span><span class="l">                bitmap.compress(formato, calidad, out)</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.utils</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.content.<span class="t">ContentValues</span></span>
+<span class="l"><span class="k">import</span> android.content.<span class="t">Context</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span>
+<span class="l"><span class="k">import</span> android.os.<span class="t">Build</span></span>
+<span class="l"><span class="k">import</span> android.os.<span class="t">Environment</span></span>
+<span class="l"><span class="k">import</span> android.provider.<span class="t">MediaStore</span></span>
+<span class="l"></span>
+<span class="l"><span class="k">object</span> <span class="t">ImageExporter</span> {</span>
+<span class="l">    <span class="k">fun</span> guardarEnGaleria(</span>
+<span class="l">        context: <span class="t">Context</span>,</span>
+<span class="l">        bitmap: <span class="t">Bitmap</span>,</span>
+<span class="l">        nombre: <span class="t">String</span>,</span>
+<span class="l">        formato: <span class="t">Bitmap</span>.<span class="t">CompressFormat</span> = <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">PNG</span>,</span>
+<span class="l">        calidad: <span class="t">Int</span> = <span class="nu">100</span></span>
+<span class="l">    ) {</span>
+<span class="l">        <span class="k">val</span> mime = <span class="k">when</span> (formato) {</span>
+<span class="l">            <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">JPEG</span> -&gt; <span class="s">"image/jpeg"</span></span>
+<span class="l">            <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">WEBP_LOSSY</span>, <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">WEBP_LOSSLESS</span> -&gt; <span class="s">"image/webp"</span></span>
+<span class="l">            <span class="k">else</span> -&gt; <span class="s">"image/png"</span></span>
+<span class="l">        }</span>
+<span class="l">        <span class="k">val</span> valores = <span class="t">ContentValues</span>().apply {</span>
+<span class="l">            put(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">DISPLAY_NAME</span>, nombre)</span>
+<span class="l">            put(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">MIME_TYPE</span>, mime)</span>
+<span class="l">            <span class="k">if</span> (<span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="t">Build</span>.<span class="t">VERSION_CODES</span>.<span class="t">Q</span>) {</span>
+<span class="l">                put(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">RELATIVE_PATH</span>, <span class="t">Environment</span>.<span class="t">DIRECTORY_PICTURES</span>)</span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l">        <span class="k">val</span> uri = context.contentResolver.insert(<span class="t">MediaStore</span>.<span class="t">Images</span>.<span class="t">Media</span>.<span class="t">EXTERNAL_CONTENT_URI</span>, valores)</span>
+<span class="l">        uri?.let {</span>
+<span class="l">            context.contentResolver.openOutputStream(<span class="k">it</span>)?.use { out -&gt;</span>
+<span class="l">                bitmap.compress(formato, calidad, out)</span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b4"><span><b>Verifica:</b> dibuja, pulsa "Animar" (punto
           magenta recorre el trazo), "Parar", "Exportar PNG" (imagen en galería).</span></label>
       <div class="co e">
@@ -1955,7 +2691,10 @@
       <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="h">## Criterio f) Animación</span></span><span class="l">- Implementación: <span class="s">`PathMeasure`</span> recorre el último trazo; <span class="s">`withFrameNanos`</span> redibuja.</span><span class="l">- Evidencia: gif del punto magenta + fragmento de código del <span class="s">`LaunchedEffect`</span> y del bloque <span class="s">`if (animar)`</span>.</span><span class="l">- Explicación: el punto avanza en 2 s sobre la longitud del path; al llegar al final, reinicia.</span></pre>
+        <pre><span class="l"><span class="h">## Criterio f) Animación</span></span>
+<span class="l">- Implementación: <span class="s">`PathMeasure`</span> recorre el último trazo; <span class="s">`withFrameNanos`</span> redibuja.</span>
+<span class="l">- Evidencia: gif del punto magenta + fragmento de código del <span class="s">`LaunchedEffect`</span> y del bloque <span class="s">`if (animar)`</span>.</span>
+<span class="l">- Explicación: el punto avanza en 2 s sobre la longitud del path; al llegar al final, reinicia.</span></pre>
       </div>
       <h3 id="b4-5"><span class="n">B4.5</span><span>Ampliaciones — Pizarra</span></h3>
       <div class="amps">
@@ -2007,7 +2746,59 @@
           <code>screens/procesamiento/ProcesamientoViewModel.kt</code></span></h3>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span><span class="l"></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Canvas</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">ColorMatrix</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">ColorMatrixColorFilter</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Paint</span></span><span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">ViewModel</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span><span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span><span class="l"></span><span class="l"><span class="k">enum</span> <span class="k">class</span> <span class="t">Filtro</span> { <span class="t">NINGUNO</span>, <span class="t">GRIS</span>, <span class="t">SEPIA</span>, <span class="t">INVERTIDO</span> }</span><span class="l"></span><span class="l"><span class="k">class</span> <span class="t">ProcesamientoViewModel</span> : <span class="t">ViewModel</span>() {</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _original = <span class="t">MutableStateFlow</span>&lt;<span class="t">Bitmap</span>?&gt;(<span class="k">null</span>)</span><span class="l">    <span class="k">val</span> original: <span class="t">StateFlow</span>&lt;<span class="t">Bitmap</span>?&gt; = _original.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _procesada = <span class="t">MutableStateFlow</span>&lt;<span class="t">Bitmap</span>?&gt;(<span class="k">null</span>)</span><span class="l">    <span class="k">val</span> procesada: <span class="t">StateFlow</span>&lt;<span class="t">Bitmap</span>?&gt; = _procesada.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">private</span> <span class="k">val</span> _filtro = <span class="t">MutableStateFlow</span>(<span class="t">Filtro</span>.<span class="t">NINGUNO</span>)</span><span class="l">    <span class="k">val</span> filtro: <span class="t">StateFlow</span>&lt;<span class="t">Filtro</span>&gt; = _filtro.asStateFlow()</span><span class="l"></span><span class="l">    <span class="k">fun</span> cargar(bitmap: <span class="t">Bitmap</span>) { _original.value = bitmap; aplicar(_filtro.value) }</span><span class="l"></span><span class="l">    <span class="k">fun</span> aplicar(filtro: <span class="t">Filtro</span>) {</span><span class="l">        _filtro.value = filtro</span><span class="l">        <span class="k">val</span> src = _original.value ?: <span class="k">return</span></span><span class="l">        <span class="k">val</span> matriz = <span class="k">when</span> (filtro) {</span><span class="l">            <span class="t">Filtro</span>.<span class="t">NINGUNO</span> -&gt; <span class="k">null</span></span><span class="l">            <span class="t">Filtro</span>.<span class="t">GRIS</span> -&gt; <span class="t">ColorMatrix</span>().apply { setSaturation(<span class="nu">0f</span>) }</span><span class="l">            <span class="t">Filtro</span>.<span class="t">SEPIA</span> -&gt; <span class="t">ColorMatrix</span>(floatArrayOf(</span><span class="l">                <span class="nu">0.393f</span>, <span class="nu">0.769f</span>, <span class="nu">0.189f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>,</span><span class="l">                <span class="nu">0.349f</span>, <span class="nu">0.686f</span>, <span class="nu">0.168f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>,</span><span class="l">                <span class="nu">0.272f</span>, <span class="nu">0.534f</span>, <span class="nu">0.131f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>,</span><span class="l">                <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">1f</span>, <span class="nu">0f</span></span><span class="l">            ))</span><span class="l">            <span class="t">Filtro</span>.<span class="t">INVERTIDO</span> -&gt; <span class="t">ColorMatrix</span>(floatArrayOf(</span><span class="l">                -<span class="nu">1f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">255f</span>,</span><span class="l">                <span class="nu">0f</span>, -<span class="nu">1f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">255f</span>,</span><span class="l">                <span class="nu">0f</span>, <span class="nu">0f</span>, -<span class="nu">1f</span>, <span class="nu">0f</span>, <span class="nu">255f</span>,</span><span class="l">                <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">1f</span>, <span class="nu">0f</span></span><span class="l">            ))</span><span class="l">        }</span><span class="l">        <span class="k">val</span> salida = <span class="t">Bitmap</span>.createBitmap(src.width, src.height, src.config ?: <span class="t">Bitmap</span>.<span class="t">Config</span>.<span class="t">ARGB_8888</span>)</span><span class="l">        <span class="k">val</span> canvas = <span class="t">Canvas</span>(salida)</span><span class="l">        <span class="k">val</span> paint = <span class="t">Paint</span>().apply { matriz?.let { colorFilter = <span class="t">ColorMatrixColorFilter</span>(<span class="k">it</span>) } }</span><span class="l">        canvas.drawBitmap(src, <span class="nu">0f</span>, <span class="nu">0f</span>, paint)</span><span class="l">        _procesada.value = salida</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Canvas</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">ColorMatrix</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">ColorMatrixColorFilter</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Paint</span></span>
+<span class="l"><span class="k">import</span> androidx.lifecycle.<span class="t">ViewModel</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">MutableStateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.<span class="t">StateFlow</span></span>
+<span class="l"><span class="k">import</span> kotlinx.coroutines.flow.asStateFlow</span>
+<span class="l"></span>
+<span class="l"><span class="k">enum</span> <span class="k">class</span> <span class="t">Filtro</span> { <span class="t">NINGUNO</span>, <span class="t">GRIS</span>, <span class="t">SEPIA</span>, <span class="t">INVERTIDO</span> }</span>
+<span class="l"></span>
+<span class="l"><span class="k">class</span> <span class="t">ProcesamientoViewModel</span> : <span class="t">ViewModel</span>() {</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> _original = <span class="t">MutableStateFlow</span>&lt;<span class="t">Bitmap</span>?&gt;(<span class="k">null</span>)</span>
+<span class="l">    <span class="k">val</span> original: <span class="t">StateFlow</span>&lt;<span class="t">Bitmap</span>?&gt; = _original.asStateFlow()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> _procesada = <span class="t">MutableStateFlow</span>&lt;<span class="t">Bitmap</span>?&gt;(<span class="k">null</span>)</span>
+<span class="l">    <span class="k">val</span> procesada: <span class="t">StateFlow</span>&lt;<span class="t">Bitmap</span>?&gt; = _procesada.asStateFlow()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">private</span> <span class="k">val</span> _filtro = <span class="t">MutableStateFlow</span>(<span class="t">Filtro</span>.<span class="t">NINGUNO</span>)</span>
+<span class="l">    <span class="k">val</span> filtro: <span class="t">StateFlow</span>&lt;<span class="t">Filtro</span>&gt; = _filtro.asStateFlow()</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> cargar(bitmap: <span class="t">Bitmap</span>) { _original.value = bitmap; aplicar(_filtro.value) }</span>
+<span class="l"></span>
+<span class="l">    <span class="k">fun</span> aplicar(filtro: <span class="t">Filtro</span>) {</span>
+<span class="l">        _filtro.value = filtro</span>
+<span class="l">        <span class="k">val</span> src = _original.value ?: <span class="k">return</span></span>
+<span class="l">        <span class="k">val</span> matriz = <span class="k">when</span> (filtro) {</span>
+<span class="l">            <span class="t">Filtro</span>.<span class="t">NINGUNO</span> -&gt; <span class="k">null</span></span>
+<span class="l">            <span class="t">Filtro</span>.<span class="t">GRIS</span> -&gt; <span class="t">ColorMatrix</span>().apply { setSaturation(<span class="nu">0f</span>) }</span>
+<span class="l">            <span class="t">Filtro</span>.<span class="t">SEPIA</span> -&gt; <span class="t">ColorMatrix</span>(floatArrayOf(</span>
+<span class="l">                <span class="nu">0.393f</span>, <span class="nu">0.769f</span>, <span class="nu">0.189f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>,</span>
+<span class="l">                <span class="nu">0.349f</span>, <span class="nu">0.686f</span>, <span class="nu">0.168f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>,</span>
+<span class="l">                <span class="nu">0.272f</span>, <span class="nu">0.534f</span>, <span class="nu">0.131f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>,</span>
+<span class="l">                <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">1f</span>, <span class="nu">0f</span></span>
+<span class="l">            ))</span>
+<span class="l">            <span class="t">Filtro</span>.<span class="t">INVERTIDO</span> -&gt; <span class="t">ColorMatrix</span>(floatArrayOf(</span>
+<span class="l">                -<span class="nu">1f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">255f</span>,</span>
+<span class="l">                <span class="nu">0f</span>, -<span class="nu">1f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">255f</span>,</span>
+<span class="l">                <span class="nu">0f</span>, <span class="nu">0f</span>, -<span class="nu">1f</span>, <span class="nu">0f</span>, <span class="nu">255f</span>,</span>
+<span class="l">                <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">0f</span>, <span class="nu">1f</span>, <span class="nu">0f</span></span>
+<span class="l">            ))</span>
+<span class="l">        }</span>
+<span class="l">        <span class="k">val</span> salida = <span class="t">Bitmap</span>.createBitmap(src.width, src.height, src.config ?: <span class="t">Bitmap</span>.<span class="t">Config</span>.<span class="t">ARGB_8888</span>)</span>
+<span class="l">        <span class="k">val</span> canvas = <span class="t">Canvas</span>(salida)</span>
+<span class="l">        <span class="k">val</span> paint = <span class="t">Paint</span>().apply { matriz?.let { colorFilter = <span class="t">ColorMatrixColorFilter</span>(<span class="k">it</span>) } }</span>
+<span class="l">        canvas.drawBitmap(src, <span class="nu">0f</span>, <span class="nu">0f</span>, paint)</span>
+<span class="l">        _procesada.value = salida</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div>
       <details class="q" id="p18">
         <summary><span><b>P18</b> ¿Por qué creamos un <code>Bitmap</code> nuevo en lugar de modificar el
@@ -2030,7 +2821,71 @@
           <code>screens/procesamiento/ProcesamientoScreen.kt</code> (resultante completo)</span></h3>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span><span class="l"></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span><span class="l"><span class="k">import</span> android.graphics.<span class="t">BitmapFactory</span></span><span class="l"><span class="k">import</span> android.os.<span class="t">Build</span></span><span class="l"><span class="k">import</span> androidx.activity.compose.rememberLauncherForActivityResult</span><span class="l"><span class="k">import</span> androidx.activity.result.contract.<span class="t">ActivityResultContracts</span></span><span class="l"><span class="k">import</span> androidx.compose.foundation.<span class="t">Image</span></span><span class="l"><span class="k">import</span> androidx.compose.foundation.layout.*</span><span class="l"><span class="k">import</span> androidx.compose.material3.*</span><span class="l"><span class="k">import</span> androidx.compose.runtime.*</span><span class="l"><span class="k">import</span> androidx.compose.ui.<span class="t">Modifier</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.graphics.asImageBitmap</span><span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span><span class="l"><span class="k">import</span> androidx.compose.ui.unit.dp</span><span class="l"><span class="k">import</span> androidx.lifecycle.viewmodel.compose.viewModel</span><span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">Screen</span></span><span class="l"><span class="k">import</span> com.example.multimediaapp.utils.<span class="t">ImageExporter</span></span><span class="l"></span><span class="l"><span class="a">@Composable</span></span><span class="l"><span class="k">fun</span> <span class="t">ProcesamientoScreen</span>(</span><span class="l">    onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>,</span><span class="l">    vm: <span class="t">ProcesamientoViewModel</span> = viewModel()</span><span class="l">) {</span><span class="l">    <span class="k">val</span> procesada <span class="k">by</span> vm.procesada.collectAsState()</span><span class="l">    <span class="k">val</span> filtro <span class="k">by</span> vm.filtro.collectAsState()</span><span class="l">    <span class="k">val</span> context = <span class="t">LocalContext</span>.current</span><span class="l"></span><span class="l">    <span class="k">val</span> picker = rememberLauncherForActivityResult(<span class="t">ActivityResultContracts</span>.<span class="t">GetContent</span>()) { uri -&gt;</span><span class="l">        uri?.let {</span><span class="l">            context.contentResolver.openInputStream(<span class="k">it</span>)?.use { stream -&gt;</span><span class="l">                <span class="t">BitmapFactory</span>.decodeStream(stream)?.let(vm::cargar)</span><span class="l">            }</span><span class="l">        }</span><span class="l">    }</span><span class="l"></span><span class="l">    <span class="t">Column</span>(<span class="t">Modifier</span>.fillMaxSize().padding(<span class="nu">16</span>.dp), verticalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">        <span class="t">Text</span>(<span class="s">"Procesamiento"</span>, style = <span class="t">MaterialTheme</span>.typography.headlineMedium)</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(onClick = { picker.launch(<span class="s">"image/*"</span>) }) { <span class="t">Text</span>(<span class="s">"Elegir"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">NINGUNO</span>) }) { <span class="t">Text</span>(<span class="s">"Original"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">GRIS</span>) }) { <span class="t">Text</span>(<span class="s">"Gris"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">SEPIA</span>) }) { <span class="t">Text</span>(<span class="s">"Sepia"</span>) }</span><span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">INVERTIDO</span>) }) { <span class="t">Text</span>(<span class="s">"Invertir"</span>) }</span><span class="l">        }</span><span class="l"></span><span class="l">        procesada?.let {</span><span class="l">            <span class="t">Image</span>(<span class="k">it</span>.asImageBitmap(), <span class="s">"Procesada"</span>, <span class="t">Modifier</span>.fillMaxWidth().weight(<span class="nu">1f</span>))</span><span class="l">        }</span><span class="l"></span><span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span><span class="l">            <span class="t">Button</span>(enabled = procesada != <span class="k">null</span>, onClick = {</span><span class="l">                procesada?.let { <span class="t">ImageExporter</span>.guardarEnGaleria(context, <span class="k">it</span>, <span class="s">"filtro_${filtro.name}.png"</span>) }</span><span class="l">            }) { <span class="t">Text</span>(<span class="s">"PNG"</span>) }</span><span class="l">            <span class="t">Button</span>(enabled = procesada != <span class="k">null</span>, onClick = {</span><span class="l">                procesada?.let { <span class="t">ImageExporter</span>.guardarEnGaleria(context, <span class="k">it</span>, <span class="s">"filtro_${filtro.name}.jpg"</span>, <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">JPEG</span>, <span class="nu">90</span>) }</span><span class="l">            }) { <span class="t">Text</span>(<span class="s">"JPG 90"</span>) }</span><span class="l">            <span class="t">Button</span>(enabled = procesada != <span class="k">null</span> &amp;&amp; <span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="nu">30</span>, onClick = {</span><span class="l">                procesada?.let { <span class="t">ImageExporter</span>.guardarEnGaleria(context, <span class="k">it</span>, <span class="s">"filtro_${filtro.name}.webp"</span>, <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">WEBP_LOSSY</span>, <span class="nu">80</span>) }</span><span class="l">            }) { <span class="t">Text</span>(<span class="s">"WebP 80"</span>) }</span><span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Reproductor</span>.route) }) { <span class="t">Text</span>(<span class="s">"Volver"</span>) }</span><span class="l">        }</span><span class="l">    }</span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">package</span> com.example.multimediaapp.screens.procesamiento</span>
+<span class="l"></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">Bitmap</span></span>
+<span class="l"><span class="k">import</span> android.graphics.<span class="t">BitmapFactory</span></span>
+<span class="l"><span class="k">import</span> android.os.<span class="t">Build</span></span>
+<span class="l"><span class="k">import</span> androidx.activity.compose.rememberLauncherForActivityResult</span>
+<span class="l"><span class="k">import</span> androidx.activity.result.contract.<span class="t">ActivityResultContracts</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.foundation.<span class="t">Image</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.foundation.layout.*</span>
+<span class="l"><span class="k">import</span> androidx.compose.material3.*</span>
+<span class="l"><span class="k">import</span> androidx.compose.runtime.*</span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.<span class="t">Modifier</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.graphics.asImageBitmap</span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span>
+<span class="l"><span class="k">import</span> androidx.compose.ui.unit.dp</span>
+<span class="l"><span class="k">import</span> androidx.lifecycle.viewmodel.compose.viewModel</span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.navigation.<span class="t">Screen</span></span>
+<span class="l"><span class="k">import</span> com.example.multimediaapp.utils.<span class="t">ImageExporter</span></span>
+<span class="l"></span>
+<span class="l"><span class="a">@Composable</span></span>
+<span class="l"><span class="k">fun</span> <span class="t">ProcesamientoScreen</span>(</span>
+<span class="l">    onNavigate: (<span class="t">String</span>) -&gt; <span class="t">Unit</span>,</span>
+<span class="l">    vm: <span class="t">ProcesamientoViewModel</span> = viewModel()</span>
+<span class="l">) {</span>
+<span class="l">    <span class="k">val</span> procesada <span class="k">by</span> vm.procesada.collectAsState()</span>
+<span class="l">    <span class="k">val</span> filtro <span class="k">by</span> vm.filtro.collectAsState()</span>
+<span class="l">    <span class="k">val</span> context = <span class="t">LocalContext</span>.current</span>
+<span class="l"></span>
+<span class="l">    <span class="k">val</span> picker = rememberLauncherForActivityResult(<span class="t">ActivityResultContracts</span>.<span class="t">GetContent</span>()) { uri -&gt;</span>
+<span class="l">        uri?.let {</span>
+<span class="l">            context.contentResolver.openInputStream(<span class="k">it</span>)?.use { stream -&gt;</span>
+<span class="l">                <span class="t">BitmapFactory</span>.decodeStream(stream)?.let(vm::cargar)</span>
+<span class="l">            }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l"></span>
+<span class="l">    <span class="t">Column</span>(<span class="t">Modifier</span>.fillMaxSize().padding(<span class="nu">16</span>.dp), verticalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">        <span class="t">Text</span>(<span class="s">"Procesamiento"</span>, style = <span class="t">MaterialTheme</span>.typography.headlineMedium)</span>
+<span class="l"></span>
+<span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">            <span class="t">Button</span>(onClick = { picker.launch(<span class="s">"image/*"</span>) }) { <span class="t">Text</span>(<span class="s">"Elegir"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">NINGUNO</span>) }) { <span class="t">Text</span>(<span class="s">"Original"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">GRIS</span>) }) { <span class="t">Text</span>(<span class="s">"Gris"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">SEPIA</span>) }) { <span class="t">Text</span>(<span class="s">"Sepia"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(onClick = { vm.aplicar(<span class="t">Filtro</span>.<span class="t">INVERTIDO</span>) }) { <span class="t">Text</span>(<span class="s">"Invertir"</span>) }</span>
+<span class="l">        }</span>
+<span class="l"></span>
+<span class="l">        procesada?.let {</span>
+<span class="l">            <span class="t">Image</span>(<span class="k">it</span>.asImageBitmap(), <span class="s">"Procesada"</span>, <span class="t">Modifier</span>.fillMaxWidth().weight(<span class="nu">1f</span>))</span>
+<span class="l">        }</span>
+<span class="l"></span>
+<span class="l">        <span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">            <span class="t">Button</span>(enabled = procesada != <span class="k">null</span>, onClick = {</span>
+<span class="l">                procesada?.let { <span class="t">ImageExporter</span>.guardarEnGaleria(context, <span class="k">it</span>, <span class="s">"filtro_${filtro.name}.png"</span>) }</span>
+<span class="l">            }) { <span class="t">Text</span>(<span class="s">"PNG"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(enabled = procesada != <span class="k">null</span>, onClick = {</span>
+<span class="l">                procesada?.let { <span class="t">ImageExporter</span>.guardarEnGaleria(context, <span class="k">it</span>, <span class="s">"filtro_${filtro.name}.jpg"</span>, <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">JPEG</span>, <span class="nu">90</span>) }</span>
+<span class="l">            }) { <span class="t">Text</span>(<span class="s">"JPG 90"</span>) }</span>
+<span class="l">            <span class="t">Button</span>(enabled = procesada != <span class="k">null</span> &amp;&amp; <span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="nu">30</span>, onClick = {</span>
+<span class="l">                procesada?.let { <span class="t">ImageExporter</span>.guardarEnGaleria(context, <span class="k">it</span>, <span class="s">"filtro_${filtro.name}.webp"</span>, <span class="t">Bitmap</span>.<span class="t">CompressFormat</span>.<span class="t">WEBP_LOSSY</span>, <span class="nu">80</span>) }</span>
+<span class="l">            }) { <span class="t">Text</span>(<span class="s">"WebP 80"</span>) }</span>
+<span class="l">            <span class="t">OutlinedButton</span>(onClick = { onNavigate(<span class="t">Screen</span>.<span class="t">Reproductor</span>.route) }) { <span class="t">Text</span>(<span class="s">"Volver"</span>) }</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
+<span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b5"><span><b>Verifica:</b> elige imagen, prueba los 4
           filtros, exporta PNG/JPG/WebP. Compara tamaños en galería.</span></label>
       <div class="co e">
@@ -2040,7 +2895,10 @@
       <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="h">## Criterio c) Conversión de formatos</span></span><span class="l">- Implementación: <span class="s">`Bitmap.compress`</span> con PNG (sin pérdida), JPEG 90 (con pérdida), WebP 80 (con pérdida, API 30+).</span><span class="l">- Evidencia: captura de los 3 archivos con tamaños. Ejemplo: foto 1920x1080 → PNG 2.1 MB, JPG 180 KB, WebP 120 KB.</span><span class="l">- Explicación: JPG/WebP descartan información visual poco perceptible; PNG comprime patrones sin pérdida.</span></pre>
+        <pre><span class="l"><span class="h">## Criterio c) Conversión de formatos</span></span>
+<span class="l">- Implementación: <span class="s">`Bitmap.compress`</span> con PNG (sin pérdida), JPEG 90 (con pérdida), WebP 80 (con pérdida, API 30+).</span>
+<span class="l">- Evidencia: captura de los 3 archivos con tamaños. Ejemplo: foto 1920x1080 → PNG 2.1 MB, JPG 180 KB, WebP 120 KB.</span>
+<span class="l">- Explicación: JPG/WebP descartan información visual poco perceptible; PNG comprime patrones sin pérdida.</span></pre>
       </div>
       <details class="q" id="p20">
         <summary><span><b>P20</b> ¿Por qué JPG 90 ocupa menos que PNG 100 para una foto, pero PNG puede ocupar menos
@@ -2058,7 +2916,10 @@
       <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="h">## Criterio d) Procesadores/filtros</span></span><span class="l">- Implementación: <span class="s">`ColorMatrix`</span> con 3 filtros (gris, sepia, invertido). El invertido niega R,G,B y suma 255.</span><span class="l">- Evidencia: captura del negativo + matriz usada.</span><span class="l">- Limitación: <span class="s">`ColorMatrix`</span> no hace desenfoque (operación de vecindad); ver ampliación A6.</span></pre>
+        <pre><span class="l"><span class="h">## Criterio d) Procesadores/filtros</span></span>
+<span class="l">- Implementación: <span class="s">`ColorMatrix`</span> con 3 filtros (gris, sepia, invertido). El invertido niega R,G,B y suma 255.</span>
+<span class="l">- Evidencia: captura del negativo + matriz usada.</span>
+<span class="l">- Limitación: <span class="s">`ColorMatrix`</span> no hace desenfoque (operación de vecindad); ver ampliación A6.</span></pre>
       </div>
       <h3 id="b5-5"><span class="n">B5.5</span><span>Ampliaciones — Procesamiento</span></h3>
       <div class="amps">
@@ -2094,13 +2955,24 @@
         <code>MediaController</code>:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l">/**</span><span class="l"> * <span class="t">Controlador</span> de reproducción multimedia basado en [<span class="t">MediaPlayer</span>].</span><span class="l"> *</span><span class="l"> * <span class="t">Gestiona</span> estados ([<span class="t">MediaState</span>]) y expone un [<span class="t">StateFlow</span>] observable desde <span class="t">Compose</span>.</span><span class="l"> * <span class="t">Soporta</span> fuentes locales ([<span class="t">MediaSource</span>.<span class="t">Raw</span>]), en assets ([<span class="t">MediaSource</span>.<span class="t">Asset</span>])</span><span class="l"> * y remotas ([<span class="t">MediaSource</span>.<span class="t">Url</span>]), con comprobación de red previa.</span><span class="l"> *</span><span class="l"> * <span class="t">Debe</span> llamarse a [release] en [onCleared] del <span class="t">ViewModel</span> para liberar códecs.</span><span class="l"> */</span><span class="l"><span class="k">class</span> <span class="t">MediaController</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>)</span></pre>
+        <pre><span class="l">/**</span>
+<span class="l"> * <span class="t">Controlador</span> de reproducción multimedia basado en [<span class="t">MediaPlayer</span>].</span>
+<span class="l"> *</span>
+<span class="l"> * <span class="t">Gestiona</span> estados ([<span class="t">MediaState</span>]) y expone un [<span class="t">StateFlow</span>] observable desde <span class="t">Compose</span>.</span>
+<span class="l"> * <span class="t">Soporta</span> fuentes locales ([<span class="t">MediaSource</span>.<span class="t">Raw</span>]), en assets ([<span class="t">MediaSource</span>.<span class="t">Asset</span>])</span>
+<span class="l"> * y remotas ([<span class="t">MediaSource</span>.<span class="t">Url</span>]), con comprobación de red previa.</span>
+<span class="l"> *</span>
+<span class="l"> * <span class="t">Debe</span> llamarse a [release] en [onCleared] del <span class="t">ViewModel</span> para liberar códecs.</span>
+<span class="l"> */</span>
+<span class="l"><span class="k">class</span> <span class="t">MediaController</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>)</span></pre>
       </div>
       <h3 id="b6-2"><span class="n">B6.2</span><span>Generar Javadoc HTML</span></h3>
       <p>Añade al <code>build.gradle.kts</code> del módulo <code>app</code> el plugin <strong>Dokka</strong>:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">plugins</span> {</span><span class="l">    <span class="k">id</span>(<span class="s">"org.jetbrains.dokka"</span>) <span class="k">version</span> <span class="s">"1.9.20"</span></span><span class="l">}</span></pre>
+        <pre><span class="l"><span class="k">plugins</span> {</span>
+<span class="l">    <span class="k">id</span>(<span class="s">"org.jetbrains.dokka"</span>) <span class="k">version</span> <span class="s">"1.9.20"</span></span>
+<span class="l">}</span></pre>
       </div>
       <p>Ejecuta en terminal:</p>
       <div class="code">
@@ -2122,7 +2994,27 @@
       <p>Añade las secciones de <strong>b, e, g, h</strong> que falten (a, c, d, f ya las añadiste en sus bloques):</p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="h">## Criterio b) Captura, procesamiento y almacenamiento A/V</span></span><span class="l">- Captura: <span class="s">`AudioRecorder`</span> (MediaRecorder, AAC, MPEG_4).</span><span class="l">- Procesamiento: <span class="s">`MediaController`</span> (estados, AudioManager, foco).</span><span class="l">- Almacenamiento: <span class="s">`cacheDir`</span> para grabaciones; <span class="s">`res/raw`</span> y <span class="s">`assets`</span> para fuentes.</span><span class="l">- Evidencia: captura del flujo grabar → parar → reproducir + código.</span><span class="l"></span><span class="l"><span class="h">## Criterio e) Eventos, tipos de media y excepciones</span></span><span class="l">- Eventos: <span class="s">`OnPrepared`</span>, <span class="s">`OnCompletion`</span> (con flag <span class="s">`completado`</span>), <span class="s">`OnError`</span>.</span><span class="l">- Tipos de media: audio (mp3, m4a) y vídeo (mp4) con el mismo controlador.</span><span class="l">- Excepciones: <span class="s">`IOException`</span>, <span class="s">`IllegalStateException`</span>, comprobación de red.</span><span class="l">- Evidencia: captura de error en modo avión + captura de "Reproducción completada" tras vídeo.</span><span class="l"></span><span class="l"><span class="h">## Criterio g) Reproductor integral</span></span><span class="l">- Lista circular (<span class="s">`ListaReproduccion`</span> + <span class="s">`siguiente`</span>/<span class="s">`anterior`</span>).</span><span class="l">- Controles: play, pause, stop, seek, siguiente, anterior.</span><span class="l">- Evidencia: gif de la lista navegando + slider.</span><span class="l"></span><span class="l"><span class="h">## Criterio h) Depuración y documentación</span></span><span class="l">- KDoc en clases modificadas.</span><span class="l">- <span class="s">`docs/`</span> con HTML de Dokka.</span><span class="l">- Este documento.</span></pre>
+        <pre><span class="l"><span class="h">## Criterio b) Captura, procesamiento y almacenamiento A/V</span></span>
+<span class="l">- Captura: <span class="s">`AudioRecorder`</span> (MediaRecorder, AAC, MPEG_4).</span>
+<span class="l">- Procesamiento: <span class="s">`MediaController`</span> (estados, AudioManager, foco).</span>
+<span class="l">- Almacenamiento: <span class="s">`cacheDir`</span> para grabaciones; <span class="s">`res/raw`</span> y <span class="s">`assets`</span> para fuentes.</span>
+<span class="l">- Evidencia: captura del flujo grabar → parar → reproducir + código.</span>
+<span class="l"></span>
+<span class="l"><span class="h">## Criterio e) Eventos, tipos de media y excepciones</span></span>
+<span class="l">- Eventos: <span class="s">`OnPrepared`</span>, <span class="s">`OnCompletion`</span> (con flag <span class="s">`completado`</span>), <span class="s">`OnError`</span>.</span>
+<span class="l">- Tipos de media: audio (mp3, m4a) y vídeo (mp4) con el mismo controlador.</span>
+<span class="l">- Excepciones: <span class="s">`IOException`</span>, <span class="s">`IllegalStateException`</span>, comprobación de red.</span>
+<span class="l">- Evidencia: captura de error en modo avión + captura de "Reproducción completada" tras vídeo.</span>
+<span class="l"></span>
+<span class="l"><span class="h">## Criterio g) Reproductor integral</span></span>
+<span class="l">- Lista circular (<span class="s">`ListaReproduccion`</span> + <span class="s">`siguiente`</span>/<span class="s">`anterior`</span>).</span>
+<span class="l">- Controles: play, pause, stop, seek, siguiente, anterior.</span>
+<span class="l">- Evidencia: gif de la lista navegando + slider.</span>
+<span class="l"></span>
+<span class="l"><span class="h">## Criterio h) Depuración y documentación</span></span>
+<span class="l">- KDoc en clases modificadas.</span>
+<span class="l">- <span class="s">`docs/`</span> con HTML de Dokka.</span>
+<span class="l">- Este documento.</span></pre>
       </div>
       <h3 id="b6-4"><span class="n">B6.4</span><span>Cuestionario (autoevaluación)</span></h3>
       <p>Responde en <code>MEMORIA.md</code> (las respuestas están en las preguntas P1–P21; este cuestionario verifica
