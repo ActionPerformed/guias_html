@@ -2425,6 +2425,62 @@
       </div>
       <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: añade una fila de grabación y el permiso en
         runtime:</p>
+
+      <div class="co e">
+        <p><strong>Pedir un permiso no es lo mismo que declararlo.</strong> En el bloque 0 declaraste
+          <code>RECORD_AUDIO</code> en el <code>AndroidManifest.xml</code>. Eso solo dice «esta app <em>quiere</em>
+          usar el micrófono»: <strong>no concede nada</strong>. El permiso lo concede <strong>la persona</strong>, en
+          una pantalla del sistema, y solo si se lo pides en el momento.</p>
+        <p><strong>Por qué hay dos tipos de permiso:</strong></p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:26%">Tipo</th>
+              <th style="width:30%">Cómo se concede</th>
+              <th>Ejemplos en esta guía</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Normal</strong></td>
+              <td>Se conceden <strong>al instalar</strong>. No hay ninguna pantalla que decidir.</td>
+              <td><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Peligroso</strong></td>
+              <td>Se conceden <strong>en runtime</strong>: el sistema muestra un diálogo y la persona decide.</td>
+              <td><code>RECORD_AUDIO</code> (el micrófono), y los de fotos y vídeos a partir de Android 13.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>El flujo completo, que son cuatro pasos:</strong></p>
+        <ol>
+          <li><strong>Comprobar</strong> si ya lo tienes, con
+            <code>ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)</code>. Si lo tienes
+            granted, vas directo a grabar: <strong>pedirlo dos veces molesta</strong>, y el sistema no vuelve a
+            mostrar el diálogo.</li>
+          <li>Si no lo tienes, <strong>lo pides</strong> con el <em>launcher</em>:
+            <code>permisoLauncher.launch(Manifest.permission.RECORD_AUDIO)</code>. Aquí
+            <code>rememberLauncherForActivityResult</code> es el objeto que sabe lanzar esa pantalla y devolverte la
+            respuesta.</li>
+          <li><strong>La respuesta</strong> llega al callback: <code>{ concedido -&gt; if (concedido)
+            vm.iniciarGrabacion() }</code>. Fíjate en que solo grabas <strong>si lo han concedido</strong>.</li>
+          <li><strong>Y si dicen que no</strong>: el callback recibe <code>concedido = false</code> y no se graba nada.
+            <strong>Tu app debe seguir funcionando</strong>: el reproductor, la lista y el resto siguen igual, solo se
+            pierde la grabación. Por eso el botón se llama «🎙 Grabar» y no es el centro de la app.</li>
+        </ol>
+        <div class="co w">
+          <p><b>Dos detalles que suelen dar error:</b></p>
+          <ul>
+            <li><strong>El permiso hay que pedirlo con la cadena de
+                <code>Manifest.permission.RECORD_AUDIO</code></strong>, no escribiendo
+                <code>"android.permission.RECORD_AUDIO"</code> a mano: es más fácil equivocarse y el error no lo
+                avisa.</li>
+            <li><strong>El launcher se crea con <code>remember</code>, no con <code>by remember</code></strong>: es un
+                objeto, no un valor, y su estado ya se gestiona solo.</li>
+          </ul>
+        </div>
+      </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">import</span> androidx.activity.compose.rememberLauncherForActivityResult</span>
