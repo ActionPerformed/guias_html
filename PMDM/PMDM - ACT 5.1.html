@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>MultimediaApp: audio, vídeo, dibujo y filtros en Compose</title>
+  <title>MultimediaApp: audio, vídeo, pizarra y filtros de imagen en Compose</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -1219,8 +1219,12 @@
       <ol>
         <li><strong>Reproductor</strong> — audio y vídeo, lista, controles, estados, errores.</li>
         <li><strong>Pizarra</strong> — dibujo, animación, exportación.</li>
-        <li><strong>Procesamiento</strong> — filtros de imagen y conversión de formatos.</li>
+        <li><strong>Procesamiento</strong> — filtros de imagen y conversión entre formatos de imagen (PNG, JPG,
+          WebP).</li>
       </ol>
+      <p><strong>Alcance de la app:</strong> la conversión es <strong>entre formatos de imagen</strong>. El audio se
+        <strong>graba</strong> (bloque 3.7) y se <strong>reproduce</strong>, pero <strong>no se convierte</strong>: en
+        esta guía no hay ningún conversor de audio.</p>
       <p>Partes de un proyecto Android con Activity vacía (Compose, Material 3, NavHost). <strong>La app funciona tras
           cada bloque.</strong></p>
       <p>Cada pantalla tiene su ViewModel y este delega en clases que hablan con las APIs del sistema. Pulsa un nodo
@@ -1299,7 +1303,7 @@
               <td>Audio grabado y reproducido</td>
             </tr>
             <tr>
-              <td>c) Conversión entre formatos</td>
+              <td>c) Conversión entre formatos de imagen</td>
               <td><span class="pw"><i style="width:50%"></i></span>10%</td>
               <td><strong><a href="#b5-2">B5.2</a> + <a href="#b5-3">B5.3</a></strong></td>
               <td>PNG + JPG + WebP con tamaños</td>
@@ -1351,7 +1355,7 @@
         <div style="flex:0.5;background:var(--mag)" title="NavHost + pantallas vacías">B2<span>0,5 h</span></div>
         <div style="flex:4.0;background:var(--blue)" title="Controlador, ViewModel, UI, mods">B3<span>4 h</span></div>
         <div style="flex:2.5;background:#b07d00" title="Canvas, gestos, animación, export">B4<span>2,5 h</span></div>
-        <div style="flex:2.0;background:var(--green)" title="Filtros, conversión">B5<span>2 h</span></div>
+        <div style="flex:2.0;background:var(--green)" title="Filtros, conversión de imagen">B5<span>2 h</span></div>
         <div style="flex:1.0;background:var(--ink)" title="KDoc, memoria, Javadoc">B6<span>1 h</span></div>
       </div>
       <div class="tw">
@@ -1392,7 +1396,7 @@
             <tr>
               <td>B5. Procesamiento (c, d)</td>
               <td>2 h</td>
-              <td>Filtros, conversión</td>
+              <td>Filtros, conversión de imagen</td>
             </tr>
             <tr>
               <td>B6. Documentación (h)</td>
@@ -3752,7 +3756,7 @@
       <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="h">## Criterio c) Conversión de formatos</span></span>
+        <pre><span class="l"><span class="h">## Criterio c) Conversión de formatos de imagen</span></span>
 <span class="l">- Implementación: <span class="s">`Bitmap.compress`</span> con PNG (sin pérdida), JPEG 90 (con pérdida), WebP 80 (con pérdida, API 30+).</span>
 <span class="l">- Evidencia: captura de los 3 archivos con tamaños. Ejemplo: foto 1920x1080 → PNG 2.1 MB, JPG 180 KB, WebP 120 KB.</span>
 <span class="l">- Explicación: JPG/WebP descartan información visual poco perceptible; PNG comprime patrones sin pérdida.</span></pre>
