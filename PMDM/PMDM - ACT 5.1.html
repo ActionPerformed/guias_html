@@ -1265,8 +1265,9 @@
       <ul>
         <li><strong>Código base + modificaciones guiadas</strong>: copias ficheros completos y haces modificaciones
           <strong>señaladas y acotadas</strong>.</li>
-        <li><strong>Cada modificación muestra el fichero resultante completo</strong> (no solo el diff) para que no haya
-          ambigüedad.</li>
+        <li><strong>Nada de «añade esto aquí» sin decir dónde.</strong> Cada modificación dice <strong>qué fichero</strong>
+          toca, <strong>en qué punto exacto</strong> se pega (o qué líneas sustituye) y que <strong>el resto del fichero
+          no cambia</strong>. Cuando el fichero cambia entero, se muestra el resultante completo.</li>
         <li><strong>Preguntas resueltas</strong> antes de cada concepto y <strong>preguntas de verificación</strong>
           tras cada bloque.</li>
         <li><strong>Ampliaciones graduadas</strong> (fácil / media / avanzada) con pistas y coste estimado.</li>
@@ -1494,8 +1495,11 @@
         <p><strong>Convención de la guía:</strong></p>
         <ul>
           <li><span class="bd c">Crear</span> → fichero nuevo, se pega completo.</li>
-          <li><span class="bd m">Modificar</span> → se muestra el <strong>fichero resultante completo</strong> y se
-            resaltan las líneas cambiadas con comentarios <code>// ← NUEVO</code> o <code>// ← CAMBIA</code>.</li>
+          <li><span class="bd m">Modificar</span> → o el <strong>fichero resultante completo</strong> (con las líneas
+            cambiadas marcadas <code>// ← NUEVO</code> o <code>// ← CAMBIA</code>), o el <strong>fragmento
+            exacto</strong> con su <strong>punto de inserción</strong> marcado
+            (<code>// ← aquí</code>, <code>// ← sustituye a …</code>) y la nota de que <strong>el resto del fichero no
+            cambia</strong>.</li>
           <li>✅ <strong>VERIFICAR</strong> → ejecuta y comprueba.</li>
           <li>🔎 <strong>PREGUNTA</strong> → <code>&lt;details&gt;</code> desplegable.</li>
           <li>🚀 <strong>AMPLIACIÓN</strong> → con nivel y tiempo estimado.</li>
@@ -2286,11 +2290,25 @@
 <span class="l">    }</span>
 <span class="l">}</span></pre>
       </div>
-      <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: sustituye la fila de las tres fuentes por
-        una lista navegable:</p>
+      <p><span class="bd m">Modificar</span> <code>screens/reproductor/ReproductorScreen.kt</code>. Son
+        <strong>tres cambios puntuales</strong> sobre el fichero que ya tienes del bloque 3.4:</p>
+      <ol>
+        <li><strong>Sustituye el <code>Row</code> de las tres fuentes</strong> (el que tiene «Local», «Asset» y
+          «Remoto») por el bloque de abajo. Ese <code>Row</code> <strong>desaparece entero</strong>: en la versión
+          nueva las pistas se eligen con «⏮» y «⏭», así que esos tres botones ya no se usan.</li>
+        <li>La línea <code>val indice by …</code> va <strong>justo debajo</strong> de
+          <code>val state by vm.state.collectAsState()</code>, al principio de la función.</li>
+        <li>El <code>Text("Pista: …")</code> va <strong>donde estaba</strong> el <code>Row</code> que quitas, justo
+          encima de la fila de navegación.</li>
+      </ol>
+      <p><strong>El resto del fichero no cambia</strong>: el texto del estado, la barra de posición y los botones de
+        «Pizarra» y «Procesamiento» se quedan como están.</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="k">val</span> indice <span class="k">by</span> vm.indice.collectAsState()</span>
+        <pre><span class="l"><span class="cm">// ← NUEVO: justo debajo de "val state by vm.state.collectAsState()"</span></span>
+<span class="l"><span class="k">val</span> indice <span class="k">by</span> vm.indice.collectAsState()</span>
+<span class="l"></span>
+<span class="l"><span class="cm">// ← SUSTITUYE al Row con los botones "Local", "Asset" y "Remoto"</span></span>
 <span class="l"><span class="t">Text</span>(<span class="s">"Pista: ${ListaReproduccion.pistas[indice].titulo}"</span>)</span>
 <span class="l"><span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
 <span class="l">    <span class="t">Button</span>(onClick = { vm.anterior() }) { <span class="t">Text</span>(<span class="s">"⏮"</span>) }</span>
@@ -2341,7 +2359,8 @@
             ejercicio.</p>
         </div>
       </div>
-      <p><strong>Añade</strong> al final de la clase <code>MediaController</code>:</p>
+      <p><strong>Añade</strong> al final de la clase <code>MediaController</code> (justo después del método
+        <code>release()</code>, que es el último de la clase):</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">private</span> <span class="k">fun</span> hasInternet(): <span class="t">Boolean</span> {</span>
@@ -2351,7 +2370,10 @@
 <span class="l">    <span class="k">return</span> caps.hasCapability(android.net.<span class="t">NetworkCapabilities</span>.<span class="t">NET_CAPABILITY_INTERNET</span>)</span>
 <span class="l">}</span></pre>
       </div>
-      <p><strong>Modifica</strong> el inicio de <code>load()</code> (resultante del método):</p>
+      <p><strong>Modifica</strong> el método <code>load()</code> de <code>MediaController</code> (resultante completo
+        del método). <strong>El resto de <code>MediaController</code> no cambia</strong>: ni los imports (el
+        <code>ConnectivityManager</code> va con el nombre completo, así que no hace falta importarlo) ni el resto de
+        métodos.</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">fun</span> load(source: <span class="t">MediaSource</span>) {</span>
@@ -2361,7 +2383,43 @@
 <span class="l">    }</span>
 <span class="l">    release()</span>
 <span class="l">    _state.value = <span class="t">MediaState</span>.<span class="t">Preparing</span></span>
-<span class="l">    <span class="cm">// ... resto igual</span></span>
+<span class="l">    mediaPlayer = <span class="t">MediaPlayer</span>().apply {</span>
+<span class="l">        setAudioAttributes(</span>
+<span class="l">            <span class="t">AudioAttributes</span>.<span class="t">Builder</span>()</span>
+<span class="l">                    .setUsage(<span class="t">AudioAttributes</span>.<span class="t">USAGE_MEDIA</span>)</span>
+<span class="l">                    .setContentType(<span class="t">AudioAttributes</span>.<span class="t">CONTENT_TYPE_MUSIC</span>)</span>
+<span class="l">                    .build()</span>
+<span class="l">        )</span>
+<span class="l">        setOnPreparedListener { _state.value = <span class="t">MediaState</span>.<span class="t">Paused</span> }</span>
+<span class="l">        setOnCompletionListener { _state.value = <span class="t">MediaState</span>.<span class="t">Completed</span> }</span>
+<span class="l">        setOnErrorListener { _, what, extra -&gt;</span>
+<span class="l">            _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"MediaPlayer what=$what extra=$extra"</span>)</span>
+<span class="l">            <span class="k">false</span>   <span class="cm">// false para ver la traza completa en Logcat</span></span>
+<span class="l">        }</span>
+<span class="l">        <span class="k">try</span> {</span>
+<span class="l">            <span class="k">when</span> (source) {</span>
+<span class="l">                <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Raw</span> -&gt; {</span>
+<span class="l">                    <span class="k">val</span> uri = <span class="t">Uri</span>.parse(<span class="s">"android.resource://${context.packageName}/${source.resId}"</span>)</span>
+<span class="l">                    setDataSource(context, uri)</span>
+<span class="l">                }</span>
+<span class="l">                <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Asset</span> -&gt; {</span>
+<span class="l">                    <span class="k">val</span> afd = context.assets.openFd(source.name)</span>
+<span class="l">                    setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)</span>
+<span class="l">                    <span class="cm">// NO cerrar afd aquí</span></span>
+<span class="l">                }</span>
+<span class="l">                <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Url</span> -&gt; setDataSource(source.url)</span>
+<span class="l">                <span class="k">is</span> <span class="t">MediaSource</span>.<span class="t">Archivo</span> -&gt; setDataSource(</span>
+<span class="l">                    context,</span>
+<span class="l">                    <span class="t">Uri</span>.fromFile(<span class="t">File</span>(source.ruta))</span>
+<span class="l">                )</span>
+<span class="l">            }</span>
+<span class="l">            prepareAsync()</span>
+<span class="l">        } <span class="k">catch</span> (e: <span class="t">IOException</span>) {</span>
+<span class="l">            _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"IOException: ${e.message}"</span>)</span>
+<span class="l">        } <span class="k">catch</span> (e: <span class="t">IllegalStateException</span>) {</span>
+<span class="l">            _state.value = <span class="t">MediaState</span>.<span class="t">Error</span>(<span class="s">"IllegalState: ${e.message}"</span>)</span>
+<span class="l">        }</span>
+<span class="l">    }</span>
 <span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> activa modo avión, pulsa
           "Remoto". Aparece error rojo <strong>sin crash</strong>.</span></label>
@@ -2569,8 +2627,9 @@
 <span class="l">    }</span>
 <span class="l">}</span></pre>
       </div>
-      <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: añade una fila de grabación y el permiso en
-        runtime:</p>
+      <p><span class="bd m">Modificar</span> <code>screens/reproductor/ReproductorScreen.kt</code>: añade una fila de
+        grabación y el permiso en runtime. Son <strong>tres cambios puntuales</strong> sobre el fichero que tienes del
+        bloque 3.5; <strong>el resto del fichero no cambia</strong>.</p>
 
       <div class="co e">
         <p><strong>Pedir un permiso no es lo mismo que declararlo.</strong> En el bloque 0 declaraste
@@ -2627,6 +2686,8 @@
           </ul>
         </div>
       </div>
+      <p><strong>1) Los imports.</strong> Añádelos al principio del fichero, con los demás que empiezan por
+        <code>import</code>:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">import</span> androidx.activity.compose.rememberLauncherForActivityResult</span>
@@ -2634,16 +2695,23 @@
 <span class="l"><span class="k">import</span> android.<span class="t">Manifest</span></span>
 <span class="l"><span class="k">import</span> android.content.pm.<span class="t">PackageManager</span></span>
 <span class="l"><span class="k">import</span> androidx.compose.ui.platform.<span class="t">LocalContext</span></span>
-<span class="l"><span class="k">import</span> androidx.core.content.<span class="t">ContextCompat</span></span>
-<span class="l"></span>
-<span class="l"><span class="cm">// dentro de ReproductorScreen:</span></span>
-<span class="l"><span class="k">val</span> context = <span class="t">LocalContext</span>.current</span>
+<span class="l"><span class="k">import</span> androidx.core.content.<span class="t">ContextCompat</span></span></pre>
+      </div>
+      <p><strong>2) El launcher y el estado de grabación.</strong> Van <strong>dentro</strong> de
+        <code>ReproductorScreen</code>, justo debajo de <code>val indice by vm.indice.collectAsState()</code>:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="k">val</span> context = <span class="t">LocalContext</span>.current</span>
 <span class="l"><span class="k">val</span> grabando <span class="k">by</span> vm.grabando.collectAsState()</span>
 <span class="l"><span class="k">val</span> permisoLauncher = rememberLauncherForActivityResult(</span>
 <span class="l">    <span class="t">ActivityResultContracts</span>.<span class="t">RequestPermission</span>()</span>
-<span class="l">) { concedido -&gt; <span class="k">if</span> (concedido) vm.iniciarGrabacion() }</span>
-<span class="l"></span>
-<span class="l"><span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
+<span class="l">) { concedido -&gt; <span class="k">if</span> (concedido) vm.iniciarGrabacion() }</span></pre>
+      </div>
+      <p><strong>3) La fila de botones.</strong> Añade este <code>Row</code> justo <strong>debajo</strong> del
+        <code>Row</code> de navegación (el de «⏮ ▶ ⏸ ⏭ ⏹») y <strong>por encima</strong> de la barra de posición:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l"><span class="t">Row</span>(horizontalArrangement = <span class="t">Arrangement</span>.spacedBy(<span class="nu">8</span>.dp)) {</span>
 <span class="l">    <span class="t">Button</span>(onClick = {</span>
 <span class="l">        <span class="k">val</span> ok = <span class="t">ContextCompat</span>.checkSelfPermission(context, <span class="t">Manifest</span>.permission.<span class="t">RECORD_AUDIO</span>) ==</span>
 <span class="l">                <span class="t">PackageManager</span>.<span class="t">PERMISSION_GRANTED</span></span>
@@ -2700,28 +2768,42 @@
             funciona igual y cumple su objetivo, pero sabiendo que lo que oyes es el audio del MP4.</p>
         </div>
       </div>
-      <p><span class="bd m">Modificar</span> <code>MediaController</code>: añade un flag de tipo y un callback de
-        finalización observable.</p>
+      <p><span class="bd m">Modificar</span> <code>media/MediaController.kt</code>: añade un flag de tipo y un callback de
+        finalización observable. Son <strong>cuatro cambios puntuales</strong> sobre el fichero del bloque 3.6 (el que
+        ya tiene <code>hasInternet()</code> y la comprobación de red); <strong>el resto del fichero no cambia</strong>.</p>
+      <p><strong>1) El flag.</strong> Al principio de la clase <code>MediaController</code>, justo encima de
+        <code>private var mediaPlayer: MediaPlayer? = null</code>:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="cm">// Añade al inicio de la clase:</span></span>
-<span class="l"><span class="k">private</span> <span class="k">val</span> _completado = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)</span>
-<span class="l"><span class="k">val</span> completado: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _completado.asStateFlow()</span>
-<span class="l"></span>
-<span class="l"><span class="cm">// En setOnCompletionListener:</span></span>
-<span class="l">setOnCompletionListener {</span>
+        <pre><span class="l"><span class="k">private</span> <span class="k">val</span> _completado = <span class="t">MutableStateFlow</span>(<span class="k">false</span>)</span>
+<span class="l"><span class="k">val</span> completado: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = _completado.asStateFlow()</span></pre>
+      </div>
+      <p><strong>2) El listener.</strong> Dentro de <code>load()</code>, sustituye la línea
+        <code>setOnCompletionListener { _state.value = MediaState.Completed }</code> por estas dos:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l">setOnCompletionListener {</span>
 <span class="l">    _state.value = <span class="t">MediaState</span>.<span class="t">Completed</span></span>
 <span class="l">    _completado.value = <span class="k">true</span></span>
-<span class="l">}</span>
-<span class="l"></span>
-<span class="l"><span class="cm">// En load(), tras release():</span></span>
-<span class="l">_completado.value = <span class="k">false</span></span>
-<span class="l"></span>
-<span class="l"><span class="cm">// En play(), justo antes de it.start():</span></span>
-<span class="l">_completado.value = <span class="k">false</span></span></pre>
+<span class="l">}</span></pre>
       </div>
-      <p><span class="bd m">Modificar</span> <code>ReproductorViewModel</code>: expón <code>completado</code> y añade
-        una fuente de vídeo.</p>
+      <p><strong>3) Al cargar una pista.</strong> Dentro de <code>load()</code>, justo <strong>debajo</strong> de la
+        línea <code>release()</code>:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l">_completado.value = <span class="k">false</span></span></pre>
+      </div>
+      <p><strong>4) Al pulsar «▶».</strong> Dentro de <code>play()</code>, justo <strong>antes</strong> de la línea
+        <code>it.start()</code>:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l">_completado.value = <span class="k">false</span></span></pre>
+      </div>
+      <p><span class="bd m">Modificar</span> <code>screens/reproductor/ReproductorViewModel.kt</code>: expón
+        <code>completado</code> y añade una fuente de vídeo. La línea <code>val completado …</code> va
+        <strong>justo debajo</strong> de <code>val state: StateFlow&lt;MediaState&gt; = controller.state</code>; la
+        función <code>cargarVideo()</code> va <strong>al final de la clase</strong>, después de
+        <code>anterior()</code>. <strong>El resto del fichero no cambia</strong>.</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">val</span> completado: <span class="t">StateFlow</span>&lt;<span class="t">Boolean</span>&gt; = controller.completado</span>
@@ -2730,8 +2812,12 @@
 <span class="l">    <span class="t">MediaSource</span>.<span class="t">Url</span>(<span class="s">"https://samplelib.com/mp4/sample-5s.mp4"</span>)</span>
 <span class="l">)</span></pre>
       </div>
-      <p><span class="bd m">Modificar</span> <code>ReproductorScreen</code>: añade botón de vídeo y feedback de
-        finalización.</p>
+      <p><span class="bd m">Modificar</span> <code>screens/reproductor/ReproductorScreen.kt</code>: añade el botón de
+        vídeo y el aviso de finalización. La línea <code>val completado by …</code> va <strong>junto a las demás
+        <code>collectAsState()</code></strong> (debajo de <code>val grabando by …</code>); el
+        <code>if (completado) Text(…)</code> va <strong>justo debajo</strong> del <code>Text("Pista: …")</code>; y el
+        botón «Vídeo» va <strong>dentro del <code>Row</code> de navegación</strong> (el de «⏮ ▶ ⏸ ⏭ ⏹»), al lado de
+        «⏭». <strong>El resto del fichero no cambia</strong>.</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">val</span> completado <span class="k">by</span> vm.completado.collectAsState()</span>
