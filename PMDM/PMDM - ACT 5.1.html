@@ -2739,8 +2739,10 @@
       <h3 id="b3-8"><span class="n">B3.8</span><span><span class="bd m">Modificar</span> <code>MediaController</code>:
           vídeo y <code>onCompletion</code> explícito (criterio e completo)</span></h3>
       <div class="co ">
-        <p>El criterio e pide "tipos de media". Añadimos <strong>vídeo</strong> y un <strong>evento explícito</strong>
-          (<code>onCompletion</code>) con feedback.</p>
+        <p>El criterio e pide «eventos multimedia, <strong>tipos de media</strong> y excepciones». Los <strong>tipos de
+          media</strong> aquí son <strong>audio y vídeo</strong>: el mismo controlador reproduce los dos. Las
+          <strong>excepciones</strong> las cubre el bloque 3.6 (el error de red). Y este bloque añade el
+          <strong>evento explícito</strong>: <code>onCompletion</code>, con feedback en pantalla.</p>
       </div>
 
       <div class="co e">
@@ -2768,9 +2770,10 @@
             funciona igual y cumple su objetivo, pero sabiendo que lo que oyes es el audio del MP4.</p>
         </div>
       </div>
-      <p><span class="bd m">Modificar</span> <code>media/MediaController.kt</code>: añade un flag de tipo y un callback de
-        finalización observable. Son <strong>cuatro cambios puntuales</strong> sobre el fichero del bloque 3.6 (el que
-        ya tiene <code>hasInternet()</code> y la comprobación de red); <strong>el resto del fichero no cambia</strong>.</p>
+      <p><span class="bd m">Modificar</span> <code>media/MediaController.kt</code>: añade un <strong>flag de
+        finalización</strong> (una variable booleana que dice «sí o no») y un callback de finalización observable. Son
+        <strong>cuatro cambios puntuales</strong> sobre el fichero del bloque 3.6 (el que ya tiene
+        <code>hasInternet()</code> y la comprobación de red); <strong>el resto del fichero no cambia</strong>.</p>
       <p><strong>1) El flag.</strong> Al principio de la clase <code>MediaController</code>, justo encima de
         <code>private var mediaPlayer: MediaPlayer? = null</code>:</p>
       <div class="code">
