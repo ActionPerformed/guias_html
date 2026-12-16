@@ -1459,6 +1459,17 @@
               <td>B3.7</td>
             </tr>
             <tr>
+              <td><code>res/raw/media.mp3</code></td>
+              <td>Crear (binario) — <strong>bloqueante</strong>: sin él no compila
+                (<code>R.raw.media</code> no existe)</td>
+              <td>B3.3</td>
+            </tr>
+            <tr>
+              <td><code>assets/otro.mp3</code></td>
+              <td>Crear (binario) — <strong>bloqueante</strong>: es la fuente «Asset»</td>
+              <td>B3.3</td>
+            </tr>
+            <tr>
               <td><code>screens/reproductor/ReproductorViewModel.kt</code></td>
               <td>Crear → <strong>modificar en B3.5, B3.7, B3.8</strong></td>
               <td>B3.3, B3.5, B3.7, B3.8</td>
@@ -1482,6 +1493,11 @@
               <td><code>screens/procesamiento/ProcesamientoViewModel.kt</code></td>
               <td><span class="bd c">Crear</span></td>
               <td>B5.1</td>
+            </tr>
+            <tr>
+              <td><code>build.gradle.kts</code> (módulo <code>app</code>)</td>
+              <td><span class="bd m">Modificar</span> — <strong>bloqueante</strong> para B6.2</td>
+              <td>B6.2</td>
             </tr>
             <tr>
               <td><code>MEMORIA.md</code></td>
@@ -3784,13 +3800,20 @@
 <span class="l"><span class="k">class</span> <span class="t">MediaController</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>)</span></pre>
       </div>
       <h3 id="b6-2"><span class="n">B6.2</span><span>Generar Javadoc HTML</span></h3>
-      <p>Añade al <code>build.gradle.kts</code> del módulo <code>app</code> el plugin <strong>Dokka</strong>:</p>
+      <p>En el <code>build.gradle.kts</code> del módulo <code>app</code>, <strong>añade una línea más</strong> al
+        bloque <code>plugins { … }</code> que ya tienes. Este es el <strong>resultante completo</strong> del bloque:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="k">plugins</span> {</span>
-<span class="l">    <span class="k">id</span>(<span class="s">"org.jetbrains.dokka"</span>) <span class="k">version</span> <span class="s">"1.9.20"</span></span>
+<span class="l">    <span class="k">id</span>(<span class="s">"com.android.application"</span>)</span>
+<span class="l">    <span class="k">id</span>(<span class="s">"org.jetbrains.kotlin.android"</span>)</span>
+<span class="l">    <span class="k">id</span>(<span class="s">"org.jetbrains.kotlin.plugin.compose"</span>)</span>
+<span class="l chg">    <span class="k">id</span>(<span class="s">"org.jetbrains.dokka"</span>) <span class="k">version</span> <span class="s">"1.9.20"</span>   <span class="cm">// ← NUEVO</span></span>
 <span class="l">}</span></pre>
       </div>
+      <p>El resto del <code>build.gradle.kts</code> (<code>android { … }</code>, <code>kotlin { … }</code>,
+        <code>dependencies { … }</code>) <strong>no cambia</strong>: no lo toques. Lo único que se añade es la línea de
+        Dokka, y <strong>sin ella la tarea <code>./gradlew dokkaHtml</code> no existe</strong>.</p>
       <p>Ejecuta en terminal:</p>
       <div class="code">
         <div class="hd"><span>bash</span><button type="button">Copiar</button></div>
