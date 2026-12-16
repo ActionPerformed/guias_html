@@ -2955,10 +2955,38 @@
         </div>
         <div class="amp">
           <div class="ah"><span class="id">A2</span>Notificación persistente con <code>MediaSession</code><span
-              class="lv mm">media</span><span class="chip">2 h</span></div><button type="button" class="mini">Ver
+              class="lv a2">avanzada</span><span class="chip">3-4 h</span></div><button type="button" class="mini">Ver
             pista</button>
           <div class="hint" hidden><code>MediaSessionCompat</code> + <code>NotificationCompat.MediaStyle</code>. Expón
-            play/pause/stop a la notificación con <code>setMediaButtonReceiver</code>.</div>
+            play/pause/stop a la notificación con <code>setMediaButtonReceiver</code>.
+            <p><b>Lo que necesitas saber antes de empezar (esto no está en ningún bloque de la guía):</b></p>
+            <ul>
+              <li><b>Un <code>MediaSession</code> es el puente entre tu app y el <em>sistema de medios</em> de
+                Android.</b> Hay un servicio central que sabe «qué se está reproduciendo ahora mismo en este
+                dispositivo». Quien quiera controlar la reproducción —la <strong>pantalla de bloqueo</strong>, los
+                <strong>botones de los auriculares</strong>, el <strong>Bluetooth</strong>, el
+                <strong>Asistente</strong>— no habla contigo: habla con el sistema de medios. Tu app publica ahí su
+                estado mediante una <em>sesión</em>.</li>
+              <li><b><code>MediaSessionCompat</code></b> es ese objeto. Le dices «estoy reproduciendo esto, estoy en
+                pausa» y recibes las órdenes que llegan de fuera («pausa», «siguiente»). Necesita la dependencia
+                <code>androidx.media:media</code>.</li>
+              <li><b><code>NotificationCompat.MediaStyle</code></b> es la <strong>plantilla</strong> de la notificación
+                de medios: la que sale con la carátula, el título y la barra de progreso, en lugar de una
+                notificación normal con un texto. Se le pasa el <code>sessionToken</code> de la sesión para que el
+                sistema relacione una cosa con la otra.</li>
+              <li><b><code>setMediaButtonReceiver</code></b> es el otro extremo: el <code>PendingIntent</code> que hace
+                que los botones de la notificación (▶, ⏸, ⏹) acaben en un <code>BroadcastReceiver</code> tuyo, que es
+                quien traduce esa pulsación en una llamada a tu <code>MediaController</code>.</li>
+            </ul>
+            <p><b>Lo que ya sabes y no hay que repetir:</b> el canal de notificación y el permiso
+              <code>POST_NOTIFICATIONS</code> los hiciste en la <strong>3.1</strong> (Paso 6, «Notificaciones y
+              permisos», con <code>NotificationHelper.kt</code>). Esta ampliación solo añade la <em>sesión</em> encima:
+              la notificación en sí ya la sabes hacer.</p>
+            <p><b>Tiempo realista: 3-4 h</b>, no 2. Hay <strong>tres conceptos que no aparecen en ningún otro sitio de
+              la guía</strong> (sesión, estilo de medios y botones externos) y además hay que recuperar de memoria lo
+              de las notificaciones de la 3.1. <strong>Es la ampliación más pesada de la guía</strong>: hazla solo si te
+              sobra tiempo después de los criterios b, e y g.</p>
+          </div>
         </div>
         <div class="amp">
           <div class="ah"><span class="id">A3</span>Migrar a ExoPlayer/Media3<span class="lv a2">avanzada</span><span
@@ -4089,8 +4117,8 @@
             <tr>
               <td>A2</td>
               <td>Notificación persistente <code>MediaSession</code></td>
-              <td><span class="lv mm">Media</span></td>
-              <td>2 h</td>
+              <td><span class="lv a2">Avanzada</span></td>
+              <td>3-4 h</td>
               <td>g</td>
             </tr>
             <tr>
