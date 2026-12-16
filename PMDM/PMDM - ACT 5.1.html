@@ -1542,7 +1542,8 @@
           <code>MEMORIA.md</code>. Es obligatorio.</p>
       </div>
       <h3 id="b1-1"><span class="n">B1.1</span><span>Tarea</span></h3>
-      <p>Crea <code>MEMORIA.md</code> en la raíz con esta sección y <strong>complétala</strong>:</p>
+      <p>Crea <code>MEMORIA.md</code> en la raíz con esta sección y <strong>complétala</strong>: las dos tablas
+        se copian, pero <strong>la justificación la escribes tú</strong>.</p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="h">## Criterio a) Análisis de entornos y APIs multimedia</span></span>
@@ -1563,7 +1564,51 @@
 <span class="l">| 3D | No | Sí |</span>
 <span class="l">| Cuándo usarlo | Dibujo, UI, animación simple | Juegos, 3D, filtros GPU |</span>
 <span class="l"></span>
-<span class="l"><span class="a">**Justificación de elección:**</span> uso MediaPlayer por ser nativo, sin dependencias, y suficiente para demostrar estados y excepciones. Canvas de Compose por integración directa con la UI. ExoPlayer y OpenGL quedan como ampliaciones.</span></pre>
+<span class="l"><span class="a">**Justificación de elección** (escríbela tú, con tus palabras):</span></span>
+<span class="l"></span>
+<span class="l">- Qué has elegido para el reproductor y por qué, en esta práctica concreta.</span>
+<span class="l">- Qué has elegido para el dibujo y por qué.</span>
+<span class="l">- En qué caso concreto de un proyecto real te decidas por la otra opción.</span></pre>
+      </div>
+
+      <div class="co e">
+        <p><strong>Para poder justificar tu elección necesitas tener los criterios delante.</strong> Comparar dos
+          tecnologías no es decir cuál es mejor: es decir <strong>cuál encaja con lo que tú tienes que
+          hacer</strong>. Estos son los cuatro criterios que se usan en un análisis de este tipo:</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%">Criterio</th>
+              <th>La pregunta que te tienes que hacer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Funcionalidad</strong></td>
+              <td>¿Hace falta algo que la opción más simple <strong>no</strong> da? Por ejemplo: streaming
+                adaptativo, subtítulos, DRM, varios pistas de audio…</td>
+            </tr>
+            <tr>
+              <td><strong>Complejidad</strong></td>
+              <td>¿Cuánto cuesta aprender y mantener cada opción? Una API con tres mil métodos de los que
+                necesitas dos no es más buena: es más pesada.</td>
+            </tr>
+            <tr>
+              <td><strong>Dependencias</strong></td>
+              <td>¿Qué arrastra cada una? Una librería externa son <strong>más líneas de configuración</strong>,
+                más versiones que actualizar y más que puede fallar.</td>
+            </tr>
+            <tr>
+              <td><strong>Curva de aprendizaje</strong></td>
+              <td>¿Qué necesitas saber <strong>ya</strong> y qué tendrías que aprender <strong>ahora</strong>?</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>Un truco para no escribir una tontería:</strong> una justificación buena no dice «MediaPlayer es
+          mejor» (eso no se puede comprobar), sino <strong>«MediaPlayer porque en esta práctica solo necesito
+          reproducir audio y vídeo locales, y me da los estados y los errores sin meter dependencias»</strong>. Es
+          una frase que se puede <strong>refutar</strong>: si alguien te dice «¿y si tuvieras que hacer
+          streaming?», tu respuesta cambiaría, y eso demuestra que has analizado y no copiado.</p>
       </div>
       <details class="q" id="p2">
         <summary><span><b>P2</b> ¿Qué criterio de decisión usarías para elegir ExoPlayer sobre MediaPlayer en un
@@ -1574,7 +1619,9 @@
             delega en el reproductor del sistema y no expone esas capacidades de forma portable.</p>
         </div>
       </details><label class="ver"><input type="checkbox" data-s="b1"><span><b>Verifica:</b> <code>MEMORIA.md</code>
-          existe con la tabla completa.</span></label>
+          existe con las dos tablas <strong>y la justificación escrita por ti</strong>, con tus palabras: si
+          alguien puede refutarla (diciéndote «¿y si tuvieras que hacer streaming?»), es que está
+          razonada.</span></label>
     </section>
     <section class="blk" id="b2" data-k="">
       <h2 data-t="B2 Navegación base"><span class="tag">B2</span>Navegación base<span class="meta">0,5 h</span></h2>
