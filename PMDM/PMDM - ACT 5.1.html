@@ -2081,6 +2081,26 @@
             convivencia entre apps.</p>
         </div>
       </details>
+      <details class="q" id="p8">
+        <summary><span><b>P8</b> ¿Qué diferencia hay entre <code>OnErrorListener</code> y una excepción en
+            <code>prepare()</code>?</span></summary>
+        <div class="ans">
+          <p>Son <strong>dos momentos distintos</strong>, y por eso hay que vigilar los dos.</p>
+          <ul>
+            <li>La <strong>excepción</strong> (<code>IOException</code>,
+              <code>IllegalStateException</code>) es <strong>síncrona</strong>: salta <strong>en la línea que falla</strong>,
+              mientras se ejecuta el <code>try</code>. Por eso la rodeas con <code>try/catch</code>. Ejemplos: el
+              fichero no existe, la URL está mal escrita, o llamas a <code>prepare()</code> en un estado que no
+              toca.</li>
+            <li>El <code>OnErrorListener</code> es <strong>asíncrono</strong>: el error ocurre <strong>después</strong>,
+              cuando el reproductor ya está leyendo el fichero, y el sistema te lo notifica por callback. No hay
+              ninguna línea que «salte», así que <strong>no puedes rodearlo con un <code>try/catch</code></strong>.</li>
+          </ul>
+          <p>Por eso <code>setOnErrorListener</code> devuelve <code>false</code>: el error <strong>no</strong> está
+            gestionado por ti, así que <code>MediaPlayer</code> hace su comportamiento por defecto (dejar la traza en
+            el Logcat). Si devolvieras <code>true</code>, el sistema lo daría por resuelto.</p>
+        </div>
+      </details>
       <h3 id="b3-3"><span class="n">B3.3</span><span><span class="bd c">Crear</span>
           <code>screens/reproductor/ReproductorViewModel.kt</code></span></h3>
       <div class="code">
@@ -2125,8 +2145,8 @@
             href="https://www.soundhelix.com/audio-examples" target="_blank" rel="noopener">SoundHelix</a>). Sin ellos,
           <code>R.raw.media</code> no existe y no compila.</p>
       </div>
-      <details class="q" id="p8">
-        <summary><span><b>P8</b> ¿Por qué <code>R.raw.media</code> y no <code>android.R.raw.media</code>?</span>
+      <details class="q" id="p9">
+        <summary><span><b>P9</b> ¿Por qué <code>R.raw.media</code> y no <code>android.R.raw.media</code>?</span>
         </summary>
         <div class="ans">
           <p><code>android.R</code> es la clase de recursos <strong>del sistema Android</strong>, no de tu app. Tus
@@ -2209,8 +2229,8 @@
 <span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> las tres fuentes cargan y
           reproducen; el slider avanza al reproducir y permite saltar.</span></label>
-      <details class="q" id="p9">
-        <summary><span><b>P9</b> ¿Qué ocurre si pulsas "▶" antes de que termine <code>Preparing</code>?</span></summary>
+      <details class="q" id="p10">
+        <summary><span><b>P10</b> ¿Qué ocurre si pulsas "▶" antes de que termine <code>Preparing</code>?</span></summary>
         <div class="ans">
           <p><code>play()</code> solo actúa en <code>Paused</code> o <code>Completed</code>. En <code>Preparing</code>
             el <code>MediaPlayer</code> aún no está listo y <code>start()</code> lanzaría
@@ -2319,8 +2339,8 @@
 <span class="l">}</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> "⏭" y "⏮" cambian de pista (el
           estado pasa por <code>Preparing</code> y queda en <code>Paused</code>); pulsa ▶ para oírla.</span></label>
-      <details class="q" id="p10">
-        <summary><span><b>P10</b> ¿Por qué <code>% pistas.size</code> en
+      <details class="q" id="p11">
+        <summary><span><b>P11</b> ¿Por qué <code>% pistas.size</code> en
             <code>siguiente</code>/<code>anterior</code>?</span></summary>
         <div class="ans">
           <p>Para hacer la lista <strong>circular</strong>: al llegar al final, vuelve al principio sin
@@ -2426,8 +2446,8 @@
       <div class="co e">
         <p>📸 <strong>Evidencia para memoria:</strong> captura del error + fragmento del método.</p>
       </div>
-      <details class="q" id="p11">
-        <summary><span><b>P11</b> ¿Por qué comprobamos red antes de <code>release()</code> y no después?</span>
+      <details class="q" id="p12">
+        <summary><span><b>P12</b> ¿Por qué comprobamos red antes de <code>release()</code> y no después?</span>
         </summary>
         <div class="ans">
           <p>Porque si no hay red, <strong>no tiene sentido liberar</strong> el reproductor actual (podría estar
@@ -2727,8 +2747,8 @@
         <p>📸 <strong>Evidencia:</strong> captura del flujo + fragmento de <code>AudioRecorder</code> +
           <code>onCleared</code>.</p>
       </div>
-      <details class="q" id="p12">
-        <summary><span><b>P12</b> ¿Por qué <code>MediaRecorder(context)</code> en API 31+ y <code>MediaRecorder()</code>
+      <details class="q" id="p13">
+        <summary><span><b>P13</b> ¿Por qué <code>MediaRecorder(context)</code> en API 31+ y <code>MediaRecorder()</code>
             en versiones anteriores?</span></summary>
         <div class="ans">
           <p>El constructor sin argumentos está <strong>deprecado</strong> en API 31+. El nuevo recibe
@@ -2828,8 +2848,8 @@
 <span class="l"><span class="t">Button</span>(onClick = { vm.cargarVideo() }) { <span class="t">Text</span>(<span class="s">"Vídeo"</span>) }</span></pre>
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> pulsa "Vídeo"; al terminar,
           aparece "✅ Reproducción completada". El audio sigue funcionando.</span></label>
-      <details class="q" id="p13">
-        <summary><span><b>P13</b> ¿Por qué <code>MediaPlayer</code> sirve para audio y vídeo con el mismo
+      <details class="q" id="p14">
+        <summary><span><b>P14</b> ¿Por qué <code>MediaPlayer</code> sirve para audio y vídeo con el mismo
             controlador?</span></summary>
         <div class="ans">
           <p>Porque <code>MediaPlayer</code> abstrae el <strong>contenedor</strong> y los <strong>códecs</strong>; el
@@ -2974,8 +2994,8 @@
 <span class="l">    }</span>
 <span class="l">}</span></pre>
       </div>
-      <details class="q" id="p14">
-        <summary><span><b>P14</b> ¿Por qué <code>dropLast(1) + Trazo(...)</code> en <code>continuarTrazo</code>?</span>
+      <details class="q" id="p15">
+        <summary><span><b>P15</b> ¿Por qué <code>dropLast(1) + Trazo(...)</code> en <code>continuarTrazo</code>?</span>
         </summary>
         <div class="ans">
           <p>Porque en cada evento de movimiento <strong>reemplazamos</strong> el trazo en curso. Sin
@@ -3141,8 +3161,8 @@
 <span class="l">    }</span>
 <span class="l">}</span></pre>
       </div>
-      <details class="q" id="p15">
-        <summary><span><b>P15</b> ¿Por qué <code>withFrameNanos</code> dentro de
+      <details class="q" id="p16">
+        <summary><span><b>P16</b> ¿Por qué <code>withFrameNanos</code> dentro de
             <code>LaunchedEffect(animar)</code>?</span></summary>
         <div class="ans">
           <p><code>withFrameNanos</code> suspende hasta el siguiente frame (~16 ms). Al cambiar <code>frame</code>,
@@ -3150,8 +3170,8 @@
             quedaría estático. <code>LaunchedEffect(animar)</code> cancela el bucle automáticamente al parar.</p>
         </div>
       </details>
-      <details class="q" id="p16">
-        <summary><span><b>P16</b> ¿Por qué <code>change.consume()</code> en <code>onDrag</code>?</span></summary>
+      <details class="q" id="p17">
+        <summary><span><b>P17</b> ¿Por qué <code>change.consume()</code> en <code>onDrag</code>?</span></summary>
         <div class="ans">
           <p>Indica al sistema que el gesto ya está manejado y evita que otros componentes (scroll) lo intercepten. Sin
             <code>consume()</code>, el canvas podría perder eventos frente al scroll del <code>Column</code>.</p>
@@ -3276,8 +3296,8 @@
       <div class="co e">
         <p>📸 <strong>Evidencia:</strong> gif del punto + captura de galería.</p>
       </div>
-      <details class="q" id="p17">
-        <summary><span><b>P17</b> ¿Por qué la firma incluye <code>formato</code> y <code>calidad</code> desde el
+      <details class="q" id="p18">
+        <summary><span><b>P18</b> ¿Por qué la firma incluye <code>formato</code> y <code>calidad</code> desde el
             inicio?</span></summary>
         <div class="ans">
           <p>Para <strong>no romper llamadas</strong> cuando en B5.3 añadamos JPG/WebP. Si la firma cambiara, habría que
@@ -3503,16 +3523,16 @@
 <span class="l">    }</span>
 <span class="l">}</span></pre>
       </div>
-      <details class="q" id="p18">
-        <summary><span><b>P18</b> ¿Por qué creamos un <code>Bitmap</code> nuevo en lugar de modificar el
+      <details class="q" id="p19">
+        <summary><span><b>P19</b> ¿Por qué creamos un <code>Bitmap</code> nuevo en lugar de modificar el
             original?</span></summary>
         <div class="ans">
           <p>Para conservar el original y poder cambiar de filtro sin degradación acumulativa. Si aplicáramos sobre el
             mismo bitmap, no podríamos volver a "NINGUNO".</p>
         </div>
       </details>
-      <details class="q" id="p19">
-        <summary><span><b>P19</b> ¿Qué hace <code>ColorMatrix</code> y qué <strong>no</strong> puede hacer?</span>
+      <details class="q" id="p20">
+        <summary><span><b>P20</b> ¿Qué hace <code>ColorMatrix</code> y qué <strong>no</strong> puede hacer?</span>
         </summary>
         <div class="ans">
           <p>Transforma cada píxel con una matriz 4×5 (combinación lineal de R,G,B,A). <strong>No</strong> puede
@@ -3665,8 +3685,8 @@
 <span class="l">- Evidencia: captura de los 3 archivos con tamaños. Ejemplo: foto 1920x1080 → PNG 2.1 MB, JPG 180 KB, WebP 120 KB.</span>
 <span class="l">- Explicación: JPG/WebP descartan información visual poco perceptible; PNG comprime patrones sin pérdida.</span></pre>
       </div>
-      <details class="q" id="p20">
-        <summary><span><b>P20</b> ¿Por qué JPG 90 ocupa menos que PNG 100 para una foto, pero PNG puede ocupar menos
+      <details class="q" id="p21">
+        <summary><span><b>P21</b> ¿Por qué JPG 90 ocupa menos que PNG 100 para una foto, pero PNG puede ocupar menos
             para un dibujo?</span></summary>
         <div class="ans">
           <p>JPG usa compresión con pérdida (descarta detalle poco perceptible) y gana en fotos. PNG es sin pérdida y
@@ -3746,8 +3766,8 @@
       </div>
       <p>La salida queda en <code>app/build/dokka/html/</code>. Copia esa carpeta a <code>docs/</code> en la raíz del
         proyecto.</p>
-      <details class="q" id="p21">
-        <summary><span><b>P21</b> ¿Por qué documentar con KDoc y no solo con comentarios <code>//</code>?</span>
+      <details class="q" id="p22">
+        <summary><span><b>P22</b> ¿Por qué documentar con KDoc y no solo con comentarios <code>//</code>?</span>
         </summary>
         <div class="ans">
           <p>KDoc es <strong>estructurado</strong> (<code>@param</code>, <code>@return</code>, enlaces a otras clases) y
@@ -3782,13 +3802,13 @@
 <span class="l">- Este documento.</span></pre>
       </div>
       <h3 id="b6-4"><span class="n">B6.4</span><span>Cuestionario (autoevaluación)</span></h3>
-      <p>Responde en <code>MEMORIA.md</code> (las respuestas están en las preguntas P1–P21; este cuestionario verifica
+      <p>Responde en <code>MEMORIA.md</code> (las respuestas están en las preguntas P1–P22; este cuestionario verifica
         que las has entendido):</p>
       <div class="qc"><label for="mq1">1. ¿Por qué <code>prepareAsync()</code> y no <code>prepare()</code>?</label><a
           href="#p5">Repasa la pregunta P5</a><textarea id="mq1"
           data-mem-q="¿Por qué `prepareAsync()` y no `prepare()`?" placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq2">2. ¿Qué diferencia hay entre <code>OnErrorListener</code> y una excepción en
-          <code>prepare()</code>?</label><textarea id="mq2"
+          <code>prepare()</code>?</label><a href="#p8">Repasa la pregunta P8</a><textarea id="mq2"
           data-mem-q="¿Qué diferencia hay entre `OnErrorListener` y una excepción en `prepare()`?"
           placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq3">3. ¿Por qué <code>release()</code> es obligatorio y dónde se llama?</label><a
@@ -3796,16 +3816,16 @@
           data-mem-q="¿Por qué `release()` es obligatorio y dónde se llama?" placeholder="Tu respuesta"></textarea>
       </div>
       <div class="qc"><label for="mq4">4. ¿Qué hace <code>change.consume()</code> en un gesto?</label><a
-          href="#p16">Repasa la pregunta P16</a><textarea id="mq4"
+          href="#p17">Repasa la pregunta P17</a><textarea id="mq4"
           data-mem-q="¿Qué hace `change.consume()` en un gesto?" placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq5">5. ¿Por qué <code>dropLast(1)</code> al actualizar el trazo?</label><a
-          href="#p14">Repasa la pregunta P14</a><textarea id="mq5"
+          href="#p15">Repasa la pregunta P15</a><textarea id="mq5"
           data-mem-q="¿Por qué `dropLast(1)` al actualizar el trazo?" placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq6">6. ¿Qué es una <code>ColorMatrix</code> y qué no puede hacer?</label><a
-          href="#p19">Repasa la pregunta P19</a><textarea id="mq6"
+          href="#p20">Repasa la pregunta P20</a><textarea id="mq6"
           data-mem-q="¿Qué es una `ColorMatrix` y qué no puede hacer?" placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq7">7. ¿Por qué JPG y PNG rinden distinto según el contenido?</label><a
-          href="#p20">Repasa la pregunta P20</a><textarea id="mq7"
+          href="#p21">Repasa la pregunta P21</a><textarea id="mq7"
           data-mem-q="¿Por qué JPG y PNG rinden distinto según el contenido?" placeholder="Tu respuesta"></textarea>
       </div>
       <div class="qc"><label for="mq8">8. ¿Qué ventaja aporta <code>sealed class</code> para estados frente a
@@ -3813,17 +3833,17 @@
           data-mem-q="¿Qué ventaja aporta `sealed class` para estados frente a `enum`?"
           placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq9">9. ¿Por qué <code>withFrameNanos</code> es necesario para animar el
-          canvas?</label><a href="#p15">Repasa la pregunta P15</a><textarea id="mq9"
+          canvas?</label><a href="#p16">Repasa la pregunta P16</a><textarea id="mq9"
           data-mem-q="¿Por qué `withFrameNanos` es necesario para animar el canvas?"
           placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq10">10. ¿Por qué <code>R.raw.media</code> y no
-          <code>android.R.raw.media</code>?</label><a href="#p8">Repasa la pregunta P8</a><textarea id="mq10"
+          <code>android.R.raw.media</code>?</label><a href="#p9">Repasa la pregunta P9</a><textarea id="mq10"
           data-mem-q="¿Por qué `R.raw.media` y no `android.R.raw.media`?" placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq11">11. ¿Por qué <code>abandonAudioFocus</code> tras pausar/parar?</label><a
           href="#p7">Repasa la pregunta P7</a><textarea id="mq11"
           data-mem-q="¿Por qué `abandonAudioFocus` tras pausar/parar?" placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq12">12. ¿Por qué comprobamos red antes de <code>release()</code> en
-          <code>load()</code>?</label><a href="#p11">Repasa la pregunta P11</a><textarea id="mq12"
+          <code>load()</code>?</label><a href="#p12">Repasa la pregunta P12</a><textarea id="mq12"
           data-mem-q="¿Por qué comprobamos red antes de `release()` en `load()`?" placeholder="Tu respuesta"></textarea>
       </div>
       <div class="lab gen" style="--k:var(--green)">
