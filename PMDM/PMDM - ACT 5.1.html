@@ -1779,6 +1779,15 @@
             start() justo después de prepareAsync() y observa por qué tu play() comprueba el estado.</p>
         </div>
       </div>
+      <div class="co w">
+        <p><b>Este laboratorio es un modelo, no tu código.</b> Simula el <code>MediaPlayer</code> <strong>real</strong>
+          de Android, que tiene <strong>diez</strong> estados; tu <code>MediaState</code> (bloque 3.1) tiene
+          <strong>seis</strong>. La fila «MediaState en tu app» es el <strong>mapeo</strong>: cada estado real se
+          traduce al tuyo (por ejemplo, <code>Prepared</code> → <code>Paused</code>). Ese mapeo está escrito, estado
+          por estado, en la tabla del bloque 3.1.</p>
+        <p>Usa el laboratorio para <strong>entender el concepto</strong> —qué llamada es legal en cada estado—. Para
+          <strong>verificar tu app</strong>, lo que vale es el código de los bloques 3.1 y 3.2.</p>
+      </div>
       <h3 id="b3-1"><span class="n">B3.1</span><span><span class="bd c">Crear</span>
           <code>media/MediaState.kt</code></span></h3>
 
@@ -1788,8 +1797,9 @@
           en algunos de ellos. Si llamas a <code>start()</code> antes de tiempo, el reproductor lanza
           <code>IllegalStateException</code>. Por eso el código de este bloque va <strong>preguntando el estado antes de
           actuar</strong>, y por eso tu app necesita los sus propios estados.</p>
-        <p>El <code>MediaPlayer</code> tiene nueve estados. Tu <code>MediaState</code> (el de B3.1) tiene seis. El
-          mapeo no es uno a uno, y esta tabla es la que explica por qué:</p>
+        <p>El <code>MediaPlayer</code> tiene <strong>diez</strong> estados: los nueve de esta tabla más
+          <code>End</code> (el reproductor ya está liberado), que sale al final. Tu <code>MediaState</code> (el de
+          B3.1) tiene <strong>seis</strong>. El mapeo no es uno a uno, y esta tabla es la que explica por qué:</p>
         <table>
           <thead>
             <tr>
@@ -1862,9 +1872,9 @@
         <p><strong>Dos estados que no están en tu <code>MediaState</code>:</strong> <code>Initialized</code> (el
           fichero está puesto pero todavía no se está preparando) y <code>End</code> (el reproductor ya está
           liberado). Los dos momentos son tan breves que no merece la pena un estado propio.</p>
-        <p><strong>El laboratorio de arriba es esta tabla, jugable.</strong> Cada celda es una llamada: verde si es legal
-          en ese estado, roja si el reproductor protestaría con <code>IllegalStateException</code>. Si lo ejecutas antes
-          de leer esto, lo que ves tiene nombre propio.</p>
+        <p><strong>El laboratorio de arriba es esta tabla, jugable</strong> (más el estado <code>End</code>). Cada celda
+          es una llamada: verde si es legal en ese estado, roja si el reproductor protestaría con
+          <code>IllegalStateException</code>. Si lo ejecutas antes de leer esto, lo que ves tiene nombre propio.</p>
       </div>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
@@ -2973,6 +2983,13 @@
             trazo, igual que hace <code>PathMeasure.getPosTan</code> en tu código.</p>
         </div>
       </div>
+      <div class="co w">
+        <p><b>Este laboratorio también es un modelo, no tu código.</b> Aquí se dibuja con el <code>canvas</code> de
+          HTML5 y el punto avanza con <code>requestAnimationFrame</code>; tu app dibuja con el <code>Canvas</code> de
+          Compose (bloque 4.2) y anima con <code>withFrameNanos</code> (bloque 4.4). <strong>Lo que se aprende aquí
+          es el concepto</strong> —el punto se coloca a <code>t × longitud</code> del trazo, igual que con
+          <code>PathMeasure.getPosTan()</code>—, no el código que vas a escribir.</p>
+      </div>
       <h3 id="b4-1"><span class="n">B4.1</span><span><span class="bd c">Crear</span>
           <code>screens/pizarra/PizarraViewModel.kt</code></span></h3>
       <div class="code">
@@ -3411,6 +3428,13 @@
           <div id="im-f"></div>
           <p class="info" id="im-n"></p>
         </div>
+      </div>
+      <div class="co w">
+        <p><b>Y este también es un modelo.</b> Aquí el filtro se aplica en el navegador, sobre un
+          <code>canvas</code>; en tu app se aplica con un <code>ColorMatrixColorFilter</code> sobre el
+          <code>Bitmap</code> (bloque 5.1). El <strong>único gris que no coincide</strong> es el del botón «Gris»: el
+          panel usa la matriz de luminancia escrita a mano y tu código usa <code>setSaturation(0f)</code>. Los dos
+          dan un gris muy parecido, pero no idéntico número a número.</p>
       </div>
       <h3 id="b5-1"><span class="n">B5.1</span><span><span class="bd c">Crear</span>
           <code>screens/procesamiento/ProcesamientoViewModel.kt</code></span></h3>
