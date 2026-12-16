@@ -1234,7 +1234,7 @@
           <div class="nodes"><button class="node"
               data-i="Envuelve MediaPlayer: expone un StateFlow&lt;MediaState&gt;, gestiona foco de audio, red y excepciones.">MediaController</button><button
               class="node"
-              data-i="Envuelve MediaRecorder: graba AAC en un .m4a de cacheDir.">AudioRecorder</button><button
+              data-i="Envuelve MediaRecorder: graba AAC en un .m4a en la carpeta propia de la app.">AudioRecorder</button><button
               class="node" data-i="Lista circular de pistas: recurso local, asset y URL.">ListaReproduccion</button>
           </div>
         </div>
@@ -2525,12 +2525,40 @@
             <code>prepare()</code> no da problema.</p>
         </div>
         <div class="co w">
-          <p><b>Y ojo con la carpeta:</b> la grabación se guarda en <code>context.cacheDir</code>, que es la
-            carpeta <strong>de caché</strong> del sistema. Android <strong>la borra por su cuenta</strong> cuando le
-            hace falta espacio. Sirve para pruebas, <strong>pero no para guardar algo</strong>: si necesitas
-            conservar la grabación, usa
-            <code>context.getExternalFilesDir(null)</code> (la carpeta de la app en el almacenamiento
-            externo) o exporta a la galería como en el bloque 4.3.</p>
+          <p><b>Dónde se guarda cada cosa (y por qué aquí).</b> Android tiene tres carpetas que se parecen pero
+            no son lo mismo:</p>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:30%">Carpeta</th>
+                <th style="width:38%">Qué es</th>
+                <th>¿Se la borra el sistema?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>cacheDir</code></td>
+                <td>Caché de la app: ficheros <strong>temporales</strong>.</td>
+                <td><strong>Sí</strong>, cuando el sistema necesita espacio.</td>
+              </tr>
+              <tr>
+                <td><code>getExternalFilesDir(null)</code></td>
+                <td>Carpeta <strong>propia de la app</strong> en el almacenamiento externo. No sale en la galería y
+                  se borra al desinstalar la app.</td>
+                <td><strong>No</strong>: sobrevive a reiniciar el dispositivo.</td>
+              </tr>
+              <tr>
+                <td>La galería (<code>MediaStore</code>)</td>
+                <td>Ficheros <strong>compartidos</strong>: los ve el usuario y los ven otras apps.</td>
+                <td>No, pero los ve cualquiera.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><b>Por qué la grabación va en <code>getExternalFilesDir(null)</code>:</b> el criterio b) pide
+            <strong>almacenamiento</strong>, y la evidencia que entregas (la grabación) tiene que <strong>existir
+            mañana</strong>. Si la guardas en <code>cacheDir</code>, el sistema puede borrarla en cualquier momento
+            y tu entrega se queda sin el fichero. Exportar a la galería (bloque 4.3) es el paso siguiente: allí el
+            fichero ya es de todos.</p>
         </div>
       </div>
       <div class="code">
@@ -2548,7 +2576,9 @@
 <span class="l">    <span class="k">private</span> <span class="k">var</span> archivo: <span class="t">File</span>? = <span class="k">null</span></span>
 <span class="l"></span>
 <span class="l">    <span class="k">fun</span> start(): <span class="t">File</span> {</span>
-<span class="l">        <span class="k">val</span> f = <span class="t">File</span>(context.cacheDir, <span class="s">"grabacion_${System.currentTimeMillis()}.m4a"</span>)</span>
+<span class="l">        <span class="cm">// Carpeta propia de la app: el sistema NO borra estos ficheros</span></span>
+<span class="l">        <span class="k">val</span> carpeta = context.getExternalFilesDir(<span class="k">null</span>) ?: context.cacheDir</span>
+<span class="l">        <span class="k">val</span> f = <span class="t">File</span>(carpeta, <span class="s">"grabacion_${System.currentTimeMillis()}.m4a"</span>)</span>
 <span class="l">        archivo = f</span>
 <span class="l">        recorder = <span class="k">if</span> (<span class="t">Build</span>.<span class="t">VERSION</span>.<span class="t">SDK_INT</span> &gt;= <span class="t">Build</span>.<span class="t">VERSION_CODES</span>.<span class="t">S</span>) {</span>
 <span class="l">            <span class="t">MediaRecorder</span>(context)</span>
@@ -2745,7 +2775,9 @@
           oye la grabación.</span></label>
       <div class="co e">
         <p>📸 <strong>Evidencia:</strong> captura del flujo + fragmento de <code>AudioRecorder</code> +
-          <code>onCleared</code>.</p>
+          <code>onCleared</code>. Añade la <strong>ruta del fichero grabado</strong> (en Android Studio:
+          <em>Device Explorer</em> → tu app → <code>files</code>): la grabación está en la carpeta propia de la
+          app y <strong>sigue ahí después de reiniciar el dispositivo</strong>.</p>
       </div>
       <details class="q" id="p13">
         <summary><span><b>P13</b> ¿Por qué <code>MediaRecorder(context)</code> en API 31+ y <code>MediaRecorder()</code>
@@ -3782,7 +3814,7 @@
         <pre><span class="l"><span class="h">## Criterio b) Captura, procesamiento y almacenamiento A/V</span></span>
 <span class="l">- Captura: <span class="s">`AudioRecorder`</span> (MediaRecorder, AAC, MPEG_4).</span>
 <span class="l">- Procesamiento: <span class="s">`MediaController`</span> (estados, AudioManager, foco).</span>
-<span class="l">- Almacenamiento: <span class="s">`cacheDir`</span> para grabaciones; <span class="s">`res/raw`</span> y <span class="s">`assets`</span> para fuentes.</span>
+<span class="l">- Almacenamiento: <span class="s">`getExternalFilesDir(null)`</span> para las grabaciones; <span class="s">`res/raw`</span> y <span class="s">`assets`</span> para fuentes.</span>
 <span class="l">- Evidencia: captura del flujo grabar → parar → reproducir + código.</span>
 <span class="l"></span>
 <span class="l"><span class="h">## Criterio e) Eventos, tipos de media y excepciones</span></span>
