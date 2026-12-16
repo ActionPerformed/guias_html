@@ -2627,6 +2627,32 @@
         <p>El criterio e pide "tipos de media". Añadimos <strong>vídeo</strong> y un <strong>evento explícito</strong>
           (<code>onCompletion</code>) con feedback.</p>
       </div>
+
+      <div class="co e">
+        <p><strong>Lo que vas a ver al pulsar «Vídeo» (y lo que no vas a ver).</strong> Este bloque
+          <strong>carga el vídeo y lo reproduce, pero no lo dibuja</strong>: no hay ninguna imagen en pantalla.
+          Oirás el audio del MP4 y, al terminar, saldrá el mensaje «✅ Reproducción completada».</p>
+        <p><strong>¿Por qué?</strong> Porque un <code>MediaPlayer</code> <strong>no tiene pantalla</strong>: es
+          solo el motor que decodifica el audio y el vídeo. Para el vídeo hace falta además <strong>dónde
+          pintarlo</strong>, y eso es una <strong>superficie</strong>: un <code>SurfaceView</code> o un
+          <code>TextureView</code>. <strong>Son dos piezas</strong>, como el audio y el foco: el reproductor
+          (<code>MediaPlayer</code>) y la pantalla (<code>Surface</code>). Aquí solo montamos la primera.</p>
+        <p><strong>Lo que este bloque sí te deja ver, y es el objetivo del criterio e):</strong></p>
+        <ul>
+          <li>Que el <strong>mismo controlador</strong> sirve para audio y para vídeo: los estados, los errores y
+            el <code>seek</code> son idénticos. Solo cambia el tipo de medio.</li>
+          <li>Que un <strong>MP4 remoto</strong> pasa por el mismo camino que un MP3: <code>MediaSource.Url</code>,
+            <code>prepareAsync()</code>, y los mismos estados.</li>
+          <li>Que el <code>onCompletion</code> se puede <strong>escuchar</strong>: el bloque añade el flag
+            <code>completado</code> para que la UI pueda mostrar el aviso. <strong>Con un audio también
+            funciona</strong>: el mismo <code>onCompletion</code> salta al terminar la pista.</li>
+        </ul>
+        <div class="co w">
+          <p><b>Y el vídeo con imagen es la ampliación A1</b> (al final del bloque 3.9), no este bloque. Ahí se
+            añade la superficie. <strong>Si haces la ampliación, el vídeo se verá</strong>; si no, este bloque
+            funciona igual y cumple su objetivo, pero sabiendo que lo que oyes es el audio del MP4.</p>
+        </div>
+      </div>
       <p><span class="bd m">Modificar</span> <code>MediaController</code>: añade un flag de tipo y un callback de
         finalización observable.</p>
       <div class="code">
@@ -2681,11 +2707,33 @@
       <div class="amps">
         <div class="amp">
           <div class="ah"><span class="id">A1</span>Render de vídeo con <code>AndroidView</code><span
-              class="lv f">fácil</span><span class="chip">30 min</span></div><button type="button" class="mini">Ver
+              class="lv mm">media</span><span class="chip">45-60 min</span></div><button type="button" class="mini">Ver
             pista</button>
           <div class="hint" hidden>envuelve un <code>VideoView</code> o <code>SurfaceView</code> en
             <code>AndroidView</code>. Pasa el <code>Surface</code> al <code>MediaPlayer</code> con
-            <code>setSurface</code>. El control sigue siendo el mismo.</div>
+            <code>setSurface</code>. El control sigue siendo el mismo.
+            <p><b>Lo que necesitas saber antes de empezar (nada de esto está en el bloque 3.8):</b></p>
+            <ul>
+              <li><b><code>AndroidView</code></b> es el puente de Compose <em>hacia</em> las vistas
+                clásicas: metes una vista de Android dentro de un composable y la Compose dibuja. Es el
+                mismo tipo de puente que <code>nativeCanvas</code> en el bloque 4.2, pero al revés: allí
+                bajabas de Compose al framework, aquí subes.</li>
+              <li><b><code>VideoView</code></b> es lo más simple: es una vista que ya sabe reproducir
+                vídeo. La envuelves en un <code>AndroidView</code> y te olvidas. Si quieres el mismo
+                <code>MediaPlayer</code> del bloque 3.8 (para tener los estados y el <code>seek</code>),
+                usa <code>SurfaceView</code> + <code>setSurface</code>.</li>
+              <li><b><code>SurfaceView</code></b> es la superficie propiamente dicha: el hueco donde se
+                dibujan los fotogramas. <code>setSurface</code> es el método que se la pasa al
+                <code>MediaPlayer</code>; <strong>sin él, el vídeo se reproduce pero no se ve</strong>
+                (justo lo que pasa en el bloque 3.8).</li>
+              <li><b>El tamaño importa</b>: la superficie necesita saber cuánto mide para escalar el
+                vídeo. Por eso el <code>SurfaceView</code> va con un <code>onSizeChanged</code> (el mismo
+                que ya usaste para el canvas de la pizarra).</li>
+            </ul>
+            <p><b>Tiempo realista: 45-60 min</b>, no 30. No es la API más difícil de la guía, pero
+              <code>AndroidView</code> es la primera vez que metes una vista clásica dentro de Compose, y
+              hay que darle las medidas (a lo ancho y a lo alto).</p>
+          </div>
         </div>
         <div class="amp">
           <div class="ah"><span class="id">A2</span>Notificación persistente con <code>MediaSession</code><span
@@ -3795,8 +3843,8 @@
             <tr>
               <td>A1</td>
               <td>Render de vídeo con <code>AndroidView</code></td>
-              <td><span class="lv f">Fácil</span></td>
-              <td>30 min</td>
+              <td><span class="lv mm">Media</span></td>
+              <td>45-60 min</td>
               <td>e, g</td>
             </tr>
             <tr>
