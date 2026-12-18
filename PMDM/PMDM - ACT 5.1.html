@@ -1194,11 +1194,11 @@
         Pizarra</span><span class="vu"><i data-vu="b4"></i></span><small data-c="b4"
         data-m="criterio f — 2,5 h">criterio f — 2,5 h</small></a><a href="#b5"><span>B5 Pantalla
         Procesamiento</span><span class="vu"><i data-vu="b5"></i></span><small data-c="b5"
-        data-m="criterios c, d — 2 h">criterios c, d — 2 h</small></a><a href="#b6"><span>B6 Documentación y
-        entrega</span><span class="vu"><i data-vu="b6"></i></span><small data-c="b6" data-m="criterio h — 1 h">criterio
-        h — 1 h</small></a><a href="#b7"><span>B7 Solución de problemas típicos</span><span class="vu"><i
-          data-vu="b7"></i></span><small data-c="b7" data-m=""></small></a><a href="#b8"><span>B8 Resumen de
-        ampliaciones</span><span class="vu"><i data-vu="b8"></i></span><small data-c="b8" data-m=""></small></a></nav>
+        data-m="criterios c, d — 2 h">criterios c, d — 2 h</small></a><a href="#b6"><span>B6 Documentación</span><span class="vu"><i data-vu="b6"></i></span><small data-c="b6" data-m="criterio h — 0,5 h">criterio
+        h — 0,5 h</small></a><a href="#b7"><span>B7 Entrega: informe PDF</span><span class="vu"><i
+          data-vu="b7"></i></span><small data-c="b7" data-m="1,5 h">1,5 h</small></a><a href="#b8"><span>B8 Solución de problemas típicos</span><span class="vu"><i
+          data-vu="b8"></i></span><small data-c="b8" data-m=""></small></a><a href="#b9"><span>B9 Resumen de
+        ampliaciones</span><span class="vu"><i data-vu="b9"></i></span><small data-c="b9" data-m=""></small></a></nav>
   <main>
     <header class="hero">
       <div class="eq" aria-hidden="true"><i></i><i style="animation-delay:-.4s"></i><i
@@ -1209,7 +1209,7 @@
         micrófono, una pizarra donde se dibuja y se anima, y un taller que aplica filtros y exporta imágenes en varios
         formatos. La app compila y funciona al terminar cada bloque.</p>
       <div class="chips"><span class="chip">2º DAM</span><span class="chip">Programación multimedia y dispositivos
-          móviles</span><span class="chip">12 horas</span><span class="chip">8 criterios de evaluación</span><span
+          móviles</span><span class="chip">13 horas</span><span class="chip">8 criterios de evaluación</span><span
           class="chip">21 preguntas resueltas</span><span class="chip">8 ampliaciones</span></div>
     </header>
     <section class="blk" id="intro" data-k="">
@@ -1293,7 +1293,7 @@
             <tr>
               <td>a) Análisis de entornos/APIs</td>
               <td><span class="pw"><i style="width:50%"></i></span>10%</td>
-              <td><strong>B1 (teórico) + memoria</strong></td>
+              <td><strong>B1 (teórico) + informe</strong></td>
               <td>Tabla comparativa + justificación</td>
             </tr>
             <tr>
@@ -1336,27 +1336,33 @@
               <td>h) Depuración y documentación</td>
               <td><span class="pw"><i style="width:25%"></i></span>5%</td>
               <td><strong>B6</strong></td>
-              <td>KDoc + memoria + informe</td>
+              <td>KDoc + <code>docs/</code></td>
             </tr>
           </tbody>
         </table>
       </div>
       <h3 id="s0-4"><span class="n">0.4</span><span>Entregables</span></h3>
       <ol>
-        <li>Proyecto compilable.</li>
-        <li><code>MEMORIA.md</code> (raíz) con tabla por criterio, evidencia y respuestas al cuestionario.</li>
-        <li>KDoc en clases modificadas + carpeta <code>docs/</code> con HTML generado.</li>
-        <li>Cuestionario respondido en <code>MEMORIA.md</code>.</li>
+        <li>El proyecto, compilando.</li>
+        <li>La carpeta <code>docs/</code> con el HTML generado por Dokka.</li>
+        <li>El <strong>informe PDF</strong>: las capturas de la app y tus explicaciones, con la estructura del
+          bloque 7.2.</li>
       </ol>
-      <h3 id="s0-5"><span class="n">0.5</span><span>Temporización (12 h)</span></h3>
-      <div class="bar12" role="img" aria-label="Reparto de las 12 horas">
+      <div class="co w">
+        <p><b>El cuestionario no se entrega.</b> Las 22 preguntas P y las 12 del bloque 6.4 son
+          <strong>autoevaluación</strong>: están para que compruebes lo que has entendido, y se responden en la propia
+          guía.</p>
+      </div>
+      <h3 id="s0-5"><span class="n">0.5</span><span>Temporización (13 h)</span></h3>
+      <div class="bar12" role="img" aria-label="Reparto de las 13 horas">
         <div style="flex:1.0;background:var(--ink)" title="Proyecto, permisos, estructura">B0<span>1 h</span></div>
         <div style="flex:1.0;background:var(--mute)" title="Tabla comparativa + justificación">B1<span>1 h</span></div>
         <div style="flex:0.5;background:var(--mag)" title="NavHost + pantallas vacías">B2<span>0,5 h</span></div>
         <div style="flex:4.0;background:var(--blue)" title="Controlador, ViewModel, UI, mods">B3<span>4 h</span></div>
         <div style="flex:2.5;background:#b07d00" title="Canvas, gestos, animación, export">B4<span>2,5 h</span></div>
         <div style="flex:2.0;background:var(--green)" title="Filtros, conversión de imagen">B5<span>2 h</span></div>
-        <div style="flex:1.0;background:var(--ink)" title="KDoc, memoria, Javadoc">B6<span>1 h</span></div>
+        <div style="flex:0.5;background:#0f766e" title="KDoc y Dokka">B6<span>0,5 h</span></div>
+        <div style="flex:1.5;background:#7c3aed" title="Informe PDF con capturas">B7<span>1,5 h</span></div>
       </div>
       <div class="tw">
         <table id="t2">
@@ -1400,8 +1406,13 @@
             </tr>
             <tr>
               <td>B6. Documentación (h)</td>
-              <td>1 h</td>
-              <td>KDoc, memoria, Javadoc</td>
+              <td>0,5 h</td>
+              <td>KDoc y Dokka</td>
+            </tr>
+            <tr>
+              <td>B7. Entrega</td>
+              <td>1,5 h</td>
+              <td>Informe PDF con capturas</td>
             </tr>
           </tbody>
         </table>
@@ -1503,11 +1514,6 @@
               <td><span class="bd m">Modificar</span> — <strong>bloqueante</strong> para B6.2</td>
               <td>B6.2</td>
             </tr>
-            <tr>
-              <td><code>MEMORIA.md</code></td>
-              <td><span class="bd c">Crear</span></td>
-              <td>B6</td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -1562,12 +1568,12 @@
       <h2 data-t="B1 Análisis de entornos y APIs"><span class="tag">B1</span>Análisis de entornos y APIs<span
           class="meta">criterio a, 1 h</span></h2>
       <div class="co ">
-        <p>Este bloque <strong>no produce código</strong>: produce la <strong>evidencia del criterio a)</strong> en
-          <code>MEMORIA.md</code>. Es obligatorio.</p>
+        <p>Este bloque <strong>no produce código</strong>: produce la <strong>evidencia del criterio a)</strong>, que va
+          en el <strong>apartado 5 del informe</strong> (bloque 7.2). Es obligatorio.</p>
       </div>
       <h3 id="b1-1"><span class="n">B1.1</span><span>Tarea</span></h3>
-      <p>Crea <code>MEMORIA.md</code> en la raíz con esta sección y <strong>complétala</strong>: las dos tablas
-        se copian, pero <strong>la justificación la escribes tú</strong>.</p>
+      <p>Esta es la sección del informe que corresponde al criterio a). Las dos tablas <strong>se copian</strong>, pero
+        <strong>la justificación la escribes tú</strong>.</p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="h">## Criterio a) Análisis de entornos y APIs multimedia</span></span>
@@ -1642,8 +1648,8 @@
               audio/subtítulos</strong>, <strong>DRM</strong> o <strong>control fino de buffering</strong>. MediaPlayer
             delega en el reproductor del sistema y no expone esas capacidades de forma portable.</p>
         </div>
-      </details><label class="ver"><input type="checkbox" data-s="b1"><span><b>Verifica:</b> <code>MEMORIA.md</code>
-          existe con las dos tablas <strong>y la justificación escrita por ti</strong>, con tus palabras: si
+      </details><label class="ver"><input type="checkbox" data-s="b1"><span><b>Verifica:</b> el apartado del criterio a)
+          del informe tiene las dos tablas <strong>y la justificación escrita por ti</strong>, con tus palabras: si
           alguien puede refutarla (diciéndote «¿y si tuvieras que hacer streaming?»), es que está
           razonada.</span></label>
     </section>
@@ -2474,7 +2480,8 @@
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> activa modo avión, pulsa
           "Remoto". Aparece error rojo <strong>sin crash</strong>.</span></label>
       <div class="co e">
-        <p>📸 <strong>Evidencia para memoria:</strong> captura del error + fragmento del método.</p>
+        <p>📸 <strong>Evidencia para el informe:</strong> captura del error (con el icono de avión en la barra de
+          estado) + fragmento del método.</p>
       </div>
       <details class="q" id="p12">
         <summary><span><b>P12</b> ¿Por qué comprobamos red antes de <code>release()</code> y no después?</span>
@@ -2804,10 +2811,13 @@
       </div><label class="ver"><input type="checkbox" data-s="b3"><span><b>Verifica:</b> graba 3 s, para, reproduce. Se
           oye la grabación.</span></label>
       <div class="co e">
-        <p>📸 <strong>Evidencia:</strong> captura del flujo + fragmento de <code>AudioRecorder</code> +
-          <code>onCleared</code>. Añade la <strong>ruta del fichero grabado</strong> (en Android Studio:
-          <em>Device Explorer</em> → tu app → <code>files</code>): la grabación está en la carpeta propia de la
-          app y <strong>sigue ahí después de reiniciar el dispositivo</strong>.</p>
+        <p>📸 <strong>Evidencia para el informe:</strong> captura de la pantalla de grabación (con el estado
+          visible) + fragmento de <code>AudioRecorder</code> + <code>onCleared</code>. Añade la <strong>ruta del
+          fichero grabado</strong> (en Android Studio: <em>Device Explorer</em> → tu app → <code>files</code>): la
+          grabación está en la carpeta propia de la app y <strong>sigue ahí después de reiniciar el
+          dispositivo</strong>.</p>
+        <p><strong>Un PDF no lleva audio:</strong> el sonido de la grabación no se puede incluir en el informe, así
+          que la evidencia es la captura del estado y el código que la produce.</p>
       </div>
       <details class="q" id="p13">
         <summary><span><b>P13</b> ¿Por qué <code>MediaRecorder(context)</code> en API 31+ y <code>MediaRecorder()</code>
@@ -3391,7 +3401,8 @@
       </div><label class="ver"><input type="checkbox" data-s="b4"><span><b>Verifica:</b> dibuja, pulsa "Animar" (punto
           magenta recorre el trazo), "Parar", "Exportar PNG" (imagen en galería).</span></label>
       <div class="co e">
-        <p>📸 <strong>Evidencia:</strong> gif del punto + captura de galería.</p>
+        <p>📸 <strong>Evidencia para el informe:</strong> captura de la pizarra con el punto animado + captura de la
+          galería con la imagen exportada.</p>
       </div>
       <details class="q" id="p18">
         <summary><span><b>P18</b> ¿Por qué la firma incluye <code>formato</code> y <code>calidad</code> desde el
@@ -3407,13 +3418,18 @@
         <p>La animación ya está implementada en B4.2. Este bloque solo pide <strong>explicarla y evidenciarla</strong>.
         </p>
       </div>
-      <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
+      <p><strong>Apartado del informe para el criterio f):</strong></p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="h">## Criterio f) Animación</span></span>
 <span class="l">- Implementación: <span class="s">`PathMeasure`</span> recorre el último trazo; <span class="s">`withFrameNanos`</span> redibuja.</span>
-<span class="l">- Evidencia: gif del punto magenta + fragmento de código del <span class="s">`LaunchedEffect`</span> y del bloque <span class="s">`if (animar)`</span>.</span>
+<span class="l">- Evidencia: captura de la pizarra con el punto + fragmento de código del <span class="s">`LaunchedEffect`</span> y del bloque <span class="s">`if (animar)`</span>.</span>
 <span class="l">- Explicación: el punto avanza en 2 s sobre la longitud del path; al llegar al final, reinicia.</span></pre>
+      </div>
+      <div class="co w">
+        <p><b>Una imagen no enseña una animación.</b> La captura deja ver el punto en una posición, pero el
+          movimiento se demuestra <strong>explicándolo</strong>: qué lo dispara, cuánto dura y cómo se calcula su
+          posición. En el informe, esa explicación es la evidencia; la imagen es el contexto.</p>
       </div>
       <h3 id="b4-5"><span class="n">B4.5</span><span>Ampliaciones — Pizarra</span></h3>
       <div class="amps">
@@ -3778,10 +3794,11 @@
       </div><label class="ver"><input type="checkbox" data-s="b5"><span><b>Verifica:</b> elige imagen, prueba los 4
           filtros, exporta PNG/JPG/WebP. Compara tamaños en galería.</span></label>
       <div class="co e">
-        <p>📸 <strong>Evidencia:</strong> capturas de los 3 formatos con tamaños + código de la matriz.</p>
+        <p>📸 <strong>Evidencia para el informe:</strong> capturas de los 3 formatos con tamaños + código de la
+          matriz.</p>
       </div>
       <h3 id="b5-3"><span class="n">B5.3</span><span>Evidencia de conversión (criterio c)</span></h3>
-      <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
+      <p><strong>Apartado del informe para el criterio c):</strong></p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="h">## Criterio c) Conversión de formatos de imagen</span></span>
@@ -3802,7 +3819,7 @@
         <p>El filtro <code>INVERTIDO</code> ya está implementado en B5.1 y expuesto en B5.2. Este bloque solo pide
           <strong>explicarlo</strong>.</p>
       </div>
-      <p><strong>Añade a <code>MEMORIA.md</code>:</strong></p>
+      <p><strong>Apartado del informe para el criterio d):</strong></p>
       <div class="code">
         <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
         <pre><span class="l"><span class="h">## Criterio d) Procesadores/filtros</span></span>
@@ -3836,12 +3853,76 @@
       </div>
     </section>
     <section class="blk" id="b6" data-k="">
-      <h2 data-t="B6 Documentación y entrega"><span class="tag">B6</span>Documentación y entrega<span
-          class="meta">criterio h — 1 h</span></h2>
-      <h3 id="b6-1"><span class="n">B6.1</span><span>KDoc en clases modificadas</span></h3>
-      <p><strong>Añade</strong> KDoc a <code>MediaController</code>, <code>AudioRecorder</code>,
-        <code>PizarraViewModel</code>, <code>ProcesamientoViewModel</code>, <code>ImageExporter</code>. Ejemplo para
-        <code>MediaController</code>:</p>
+      <h2 data-t="B6 Documentación"><span class="tag">B6</span>Documentación<span
+          class="meta">criterio h — 0,5 h</span></h2>
+      <h3 id="b6-1"><span class="n">B6.1</span><span>KDoc: lo mismo que Javadoc, con dos diferencias</span></h3>
+      <div class="co ">
+        <p>Si vienes de Java, esto te va a sonar: <strong>el lenguaje de comentarios es el mismo</strong>. Lo que
+          cambia es el generador. En Java el generador es <code>javadoc</code>, que viene con el JDK; en Kotlin
+          <strong>no existe</strong>: el equivalente se llama <strong>Dokka</strong> (bloque 6.3).</p>
+      </div>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:26%">En Javadoc</th>
+              <th style="width:26%">En KDoc</th>
+              <th>Nota</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/** ... */</code></td>
+              <td><code>/** ... */</code></td>
+              <td>Con <strong>dos</strong> estrellas. <code>/* ... */</code> no se documenta: no llega al HTML.</td>
+            </tr>
+            <tr>
+              <td><code>{@link Clase}</code></td>
+              <td><code>[[Clase]]</code></td>
+              <td>Las dos cosas se convierten en un enlace a la documentación de esa clase.</td>
+            </tr>
+            <tr>
+              <td><code>{@code x}</code></td>
+              <td><code>`x`</code></td>
+              <td>El texto del KDoc es <strong>Markdown</strong>, no HTML.</td>
+            </tr>
+            <tr>
+              <td><code>@param x</code></td>
+              <td><code>@param x</code></td>
+              <td>Igual. También <code>@return</code> y <code>@throws</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="q" id="p22">
+        <summary><span><b>P22</b> ¿Por qué documentar con KDoc y no solo con comentarios <code>//</code>?</span>
+        </summary>
+        <div class="ans">
+          <p>KDoc es <strong>estructurado</strong> (<code>@param</code>, <code>@return</code>, enlaces a otras clases) y
+            <strong>genera HTML navegable</strong> con Dokka. Los comentarios <code>//</code> no se indexan ni se
+            enlazan; se pierden al generar documentación. KDoc es el estándar en Kotlin.</p>
+        </div>
+      </details>
+      <h3 id="b6-2"><span class="n">B6.2</span><span>Qué hay que documentar (y hasta dónde)</span></h3>
+      <div class="co ">
+        <p>No hay que documentarlo todo. En esta práctica bastan <strong>tres cosas</strong>:</p>
+        <ol>
+          <li><strong>La clase principal</strong> (<code>MediaController</code>): qué hace y qué contrato tiene, en
+            tres o cuatro líneas.</li>
+          <li><strong>Las funciones públicas con parámetros</strong>: un <code>@param</code> por parámetro y un
+            <code>@return</code>.</li>
+          <li><strong>Lo que no se deduce del código</strong>: el porqué. Por ejemplo, que hay que llamar a
+            <code>release()</code> en el <code>onCleared</code> del <code>ViewModel</code> para liberar los códecs:
+            eso no lo dice ningún compilador, y sin esa frase el próximo que lo lea se deja una fuga.</li>
+        </ol>
+        <div class="co w">
+          <p><b>Lo que no hay que hacer:</b> documentar los getters y los setters, las funciones de una línea, ni
+            repetir el nombre de la función en su propio KDoc. <strong>Un KDoc que repite el código es ruido</strong>:
+            el HTML generado se lee igual de bien sin él.</p>
+        </div>
+      </div>
+      <p>Aplica eso a <code>MediaController</code>, <code>AudioRecorder</code>, <code>PizarraViewModel</code>,
+        <code>ProcesamientoViewModel</code> e <code>ImageExporter</code>. Ejemplo de clase:</p>
       <div class="code">
         <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
         <pre><span class="l">/**</span>
@@ -3855,7 +3936,20 @@
 <span class="l"> */</span>
 <span class="l"><span class="k">class</span> <span class="t">MediaController</span>(<span class="k">private</span> <span class="k">val</span> context: <span class="t">Context</span>)</span></pre>
       </div>
-      <h3 id="b6-2"><span class="n">B6.2</span><span>Generar Javadoc HTML</span></h3>
+      <p>Y ejemplo de función, con sus etiquetas:</p>
+      <div class="code">
+        <div class="hd"><span>kotlin</span><button type="button">Copiar</button></div>
+        <pre><span class="l">/**</span>
+<span class="l"> * Carga la pista [i] de la lista y deja el reproductor en [<span class="t">MediaState.Preparing</span>].</span>
+<span class="l"> *</span>
+<span class="l"> * @param i índice de la pista dentro de [<span class="t">ListaReproduccion.pistas</span>]</span>
+<span class="l"> */</span>
+<span class="l"><span class="k">fun</span> cargarPista(i: <span class="t">Int</span>) {</span>
+<span class="l">    _indice.value = i</span>
+<span class="l">    controller.load(<span class="t">ListaReproduccion</span>.pistas[i].fuente)</span>
+<span class="l">}</span></pre>
+      </div>
+      <h3 id="b6-3"><span class="n">B6.3</span><span>Generar el HTML con Dokka</span></h3>
       <p>En el <code>build.gradle.kts</code> del módulo <code>app</code>, <strong>añade una línea más</strong> al
         bloque <code>plugins { … }</code> que ya tienes. Este es el <strong>resultante completo</strong> del bloque:</p>
       <div class="code">
@@ -3876,98 +3970,49 @@
         <pre><span class="l"><span class="f">./gradlew</span> dokkaHtml</span></pre>
       </div>
       <p>La salida queda en <code>app/build/dokka/html/</code>. Copia esa carpeta a <code>docs/</code> en la raíz del
-        proyecto.</p>
-      <details class="q" id="p22">
-        <summary><span><b>P22</b> ¿Por qué documentar con KDoc y no solo con comentarios <code>//</code>?</span>
-        </summary>
-        <div class="ans">
-          <p>KDoc es <strong>estructurado</strong> (<code>@param</code>, <code>@return</code>, enlaces a otras clases) y
-            <strong>genera HTML navegable</strong> con Dokka. Los comentarios <code>//</code> no se indexan ni se
-            enlazan; se pierden al generar documentación. KDoc es el estándar en Kotlin.</p>
-        </div>
-      </details>
-      <h3 id="b6-3"><span class="n">B6.3</span><span>Completar <code>MEMORIA.md</code></span></h3>
-      <p>Añade las secciones de <strong>b, e, g, h</strong> que falten (a, c, d, f ya las añadiste en sus bloques):</p>
-      <div class="code">
-        <div class="hd"><span>markdown</span><button type="button">Copiar</button></div>
-        <pre><span class="l"><span class="h">## Criterio b) Captura, procesamiento y almacenamiento A/V</span></span>
-<span class="l">- Captura: <span class="s">`AudioRecorder`</span> (MediaRecorder, AAC, MPEG_4).</span>
-<span class="l">- Procesamiento: <span class="s">`MediaController`</span> (estados, AudioManager, foco).</span>
-<span class="l">- Almacenamiento: <span class="s">`getExternalFilesDir(null)`</span> para las grabaciones; <span class="s">`res/raw`</span> y <span class="s">`assets`</span> para fuentes.</span>
-<span class="l">- Evidencia: captura del flujo grabar → parar → reproducir + código.</span>
-<span class="l"></span>
-<span class="l"><span class="h">## Criterio e) Eventos, tipos de media y excepciones</span></span>
-<span class="l">- Eventos: <span class="s">`OnPrepared`</span>, <span class="s">`OnCompletion`</span> (con flag <span class="s">`completado`</span>), <span class="s">`OnError`</span>.</span>
-<span class="l">- Tipos de media: audio (mp3, m4a) y vídeo (mp4) con el mismo controlador.</span>
-<span class="l">- Excepciones: <span class="s">`IOException`</span>, <span class="s">`IllegalStateException`</span>, comprobación de red.</span>
-<span class="l">- Evidencia: captura de error en modo avión + captura de "Reproducción completada" tras vídeo.</span>
-<span class="l"></span>
-<span class="l"><span class="h">## Criterio g) Reproductor integral</span></span>
-<span class="l">- Lista circular (<span class="s">`ListaReproduccion`</span> + <span class="s">`siguiente`</span>/<span class="s">`anterior`</span>).</span>
-<span class="l">- Controles: play, pause, stop, seek, siguiente, anterior.</span>
-<span class="l">- Evidencia: gif de la lista navegando + slider.</span>
-<span class="l"></span>
-<span class="l"><span class="h">## Criterio h) Depuración y documentación</span></span>
-<span class="l">- KDoc en clases modificadas.</span>
-<span class="l">- <span class="s">`docs/`</span> con HTML de Dokka.</span>
-<span class="l">- Este documento.</span></pre>
-      </div>
+        proyecto: es una de las tres cosas que se entregan (bloque 7.1).</p>
       <h3 id="b6-4"><span class="n">B6.4</span><span>Cuestionario (autoevaluación)</span></h3>
-      <p>Responde en <code>MEMORIA.md</code> (las respuestas están en las preguntas P1–P22; este cuestionario verifica
-        que las has entendido):</p>
+      <p>Responde aquí para <strong>autoevaluarte</strong>: las respuestas están en las preguntas P1–P22, y este
+        cuestionario comprueba que las has entendido. <strong>Esto no se entrega</strong>: es una herramienta de
+        repaso, no parte de la actividad (bloque 7.1).</p>
       <div class="qc"><label for="mq1">1. ¿Por qué <code>prepareAsync()</code> y no <code>prepare()</code>?</label><a
           href="#p5">Repasa la pregunta P5</a><textarea id="mq1"
-          data-mem-q="¿Por qué `prepareAsync()` y no `prepare()`?" placeholder="Tu respuesta"></textarea></div>
+          placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq2">2. ¿Qué diferencia hay entre <code>OnErrorListener</code> y una excepción en
           <code>prepare()</code>?</label><a href="#p8">Repasa la pregunta P8</a><textarea id="mq2"
-          data-mem-q="¿Qué diferencia hay entre `OnErrorListener` y una excepción en `prepare()`?"
           placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq3">3. ¿Por qué <code>release()</code> es obligatorio y dónde se llama?</label><a
           href="#p6">Repasa la pregunta P6</a><textarea id="mq3"
-          data-mem-q="¿Por qué `release()` es obligatorio y dónde se llama?" placeholder="Tu respuesta"></textarea>
+          placeholder="Tu respuesta"></textarea>
       </div>
       <div class="qc"><label for="mq4">4. ¿Qué hace <code>change.consume()</code> en un gesto?</label><a
           href="#p17">Repasa la pregunta P17</a><textarea id="mq4"
-          data-mem-q="¿Qué hace `change.consume()` en un gesto?" placeholder="Tu respuesta"></textarea></div>
+          placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq5">5. ¿Por qué <code>dropLast(1)</code> al actualizar el trazo?</label><a
           href="#p15">Repasa la pregunta P15</a><textarea id="mq5"
-          data-mem-q="¿Por qué `dropLast(1)` al actualizar el trazo?" placeholder="Tu respuesta"></textarea></div>
+          placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq6">6. ¿Qué es una <code>ColorMatrix</code> y qué no puede hacer?</label><a
           href="#p20">Repasa la pregunta P20</a><textarea id="mq6"
-          data-mem-q="¿Qué es una `ColorMatrix` y qué no puede hacer?" placeholder="Tu respuesta"></textarea></div>
+          placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq7">7. ¿Por qué JPG y PNG rinden distinto según el contenido?</label><a
           href="#p21">Repasa la pregunta P21</a><textarea id="mq7"
-          data-mem-q="¿Por qué JPG y PNG rinden distinto según el contenido?" placeholder="Tu respuesta"></textarea>
+          placeholder="Tu respuesta"></textarea>
       </div>
       <div class="qc"><label for="mq8">8. ¿Qué ventaja aporta <code>sealed class</code> para estados frente a
           <code>enum</code>?</label><a href="#p4">Repasa la pregunta P4</a><textarea id="mq8"
-          data-mem-q="¿Qué ventaja aporta `sealed class` para estados frente a `enum`?"
           placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq9">9. ¿Por qué <code>withFrameNanos</code> es necesario para animar el
           canvas?</label><a href="#p16">Repasa la pregunta P16</a><textarea id="mq9"
-          data-mem-q="¿Por qué `withFrameNanos` es necesario para animar el canvas?"
           placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq10">10. ¿Por qué <code>R.raw.media</code> y no
           <code>android.R.raw.media</code>?</label><a href="#p9">Repasa la pregunta P9</a><textarea id="mq10"
-          data-mem-q="¿Por qué `R.raw.media` y no `android.R.raw.media`?" placeholder="Tu respuesta"></textarea></div>
+          placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq11">11. ¿Por qué <code>abandonAudioFocus</code> tras pausar/parar?</label><a
           href="#p7">Repasa la pregunta P7</a><textarea id="mq11"
-          data-mem-q="¿Por qué `abandonAudioFocus` tras pausar/parar?" placeholder="Tu respuesta"></textarea></div>
+          placeholder="Tu respuesta"></textarea></div>
       <div class="qc"><label for="mq12">12. ¿Por qué comprobamos red antes de <code>release()</code> en
           <code>load()</code>?</label><a href="#p12">Repasa la pregunta P12</a><textarea id="mq12"
-          data-mem-q="¿Por qué comprobamos red antes de `release()` en `load()`?" placeholder="Tu respuesta"></textarea>
-      </div>
-      <div class="lab gen" style="--k:var(--green)">
-        <div class="lh">Generador de MEMORIA.md<span>Reúne tu progreso y tus respuestas en un fichero listo para
-            entregar.</span></div>
-        <div class="lb">
-          <div class="row"><label for="memNombre"><b>Nombre</b></label><input type="text" id="memNombre"
-              placeholder="Nombre y apellidos"></div>
-          <div class="row"><button class="btn p" id="memPrev">Ver vista previa</button><button class="btn"
-              id="memDl">Descargar MEMORIA.md</button></div>
-          <pre id="memOut" hidden></pre>
-          <p>Añade después a tu <code>MEMORIA.md</code> las tablas por criterio con tus capturas y evidencias.</p>
-        </div>
+          placeholder="Tu respuesta"></textarea>
       </div>
       <h3 id="b6-5"><span class="n">B6.5</span><span>Rúbrica</span></h3>
       <div class="tw">
@@ -3985,7 +4030,7 @@
               <td>a</td>
               <td><span class="pw"><i style="width:50%"></i></span>10%</td>
               <td>Tabla comparativa + justificación</td>
-              <td><code>MEMORIA.md</code></td>
+              <td>Informe PDF</td>
             </tr>
             <tr>
               <td>b</td>
@@ -4015,26 +4060,226 @@
               <td>f</td>
               <td><span class="pw"><i style="width:75%"></i></span>15%</td>
               <td>Pizarra + animación + export</td>
-              <td>Código + gif</td>
+              <td>Código + captura</td>
             </tr>
             <tr>
               <td>g</td>
               <td><span class="pw"><i style="width:100%"></i></span>20%</td>
               <td>Lista + controles + seek</td>
-              <td>Código + gif</td>
+              <td>Código + captura</td>
             </tr>
             <tr>
               <td>h</td>
               <td><span class="pw"><i style="width:25%"></i></span>5%</td>
-              <td>KDoc + docs/ + memoria</td>
+              <td>KDoc + docs/</td>
               <td>Documentos</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <div class="co ">
+        <p><strong>La evidencia de todos los criterios se entrega en el informe PDF</strong> (bloque 7.2): las
+          capturas y tus explicaciones van ahí. <strong>El cuestionario no se entrega</strong>: es
+          autoevaluación.</p>
+      </div>
     </section>
     <section class="blk" id="b7" data-k="">
-      <h2 data-t="B7 Solución de problemas típicos"><span class="tag">B7</span>Solución de problemas típicos</h2><input
+      <h2 data-t="B7 Entrega: informe PDF"><span class="tag">B7</span>Entrega: informe PDF<span class="meta">1,5 h</span></h2>
+      <div class="co ">
+        <p>Con el trabajo terminado queda <strong>una sola entrega</strong>: el proyecto, la carpeta <code>docs/</code>
+          con la documentación generada y <strong>un informe PDF</strong> con las capturas de la app y tus
+          explicaciones.</p>
+      </div>
+      <h3 id="b7-1"><span class="n">B7.1</span><span>Qué se entrega</span></h3>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:34%">Qué</th>
+              <th>Dónde</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>El proyecto</strong>, compilando.</td>
+              <td>El ZIP del proyecto entero, tal cual lo has trabajado.</td>
+            </tr>
+            <tr>
+              <td><strong>La documentación</strong> generada.</td>
+              <td>La carpeta <code>docs/</code> del bloque 6.3.</td>
+            </tr>
+            <tr>
+              <td><strong>El informe</strong>, en PDF.</td>
+              <td>Un solo fichero, con nombre <code>INFORME.pdf</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="co w">
+        <p><b>Lo que no se entrega: el cuestionario.</b> Las 22 preguntas P y las 12 del cuestionario del bloque 6.4
+          son <strong>autoevaluación</strong>: están para que compruebes lo que has entendido, se responden en la
+          propia guía y <strong>no van en el informe</strong>.</p>
+      </div>
+      <h3 id="b7-2"><span class="n">B7.2</span><span>Estructura del informe</span></h3>
+      <p>El informe tiene seis apartados, en este orden. Lo que importa es que <strong>las explicaciones estén
+        escritas por ti</strong>: copiar los textos de esta guía no cuenta como explicar.</p>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:26%">Apartado</th>
+              <th>Qué tiene que ir</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Presentación</strong></td>
+              <td>Qué es la app, qué hace y <strong>cómo se ejecuta</strong> (los pasos para arrancarla).</td>
+            </tr>
+            <tr>
+              <td><strong>2. Estructura de ficheros</strong></td>
+              <td>El árbol de <code>app/src/main/</code> y qué hay en cada carpeta, con las rutas completas (no solo
+                los nombres).</td>
+            </tr>
+            <tr>
+              <td><strong>3. Clases principales</strong></td>
+              <td>Qué responsabilidad tiene cada una: <code>MediaController</code>,
+                <code>AudioRecorder</code>, <code>ListaReproduccion</code>, <code>ReproductorViewModel</code>,
+                <code>PizarraViewModel</code>, <code>ProcesamientoViewModel</code> e
+                <code>ImageExporter</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Flujo de navegación y de datos</strong></td>
+              <td>Qué pantallas hay y cómo se pasa de una a otra. Y el recorrido de un dato: botón →
+                <code>ViewModel</code> → controlador → estado → <code>UI</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>5. Criterios</strong></td>
+              <td>Un apartado por criterio (de a a h): su captura y <strong>3-4 líneas explicando la decisión que
+                tomaste y por qué</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>6. Dificultades</strong></td>
+              <td>Qué te atascó y cómo lo resolviste. Sirve para ver el proceso, no solo el resultado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>El apartado 5 lleva un subapartado por criterio. Esto es lo que cuentas en cada uno:</p>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30%">Criterio</th>
+              <th>Qué explicas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>a) Análisis de APIs</strong></td>
+              <td>Qué comparaste (<code>MediaPlayer</code> frente a <code>ExoPlayer</code>, <code>Canvas</code> de
+                Compose frente a <code>OpenGL</code>) y por qué elegiste lo que elegiste.</td>
+            </tr>
+            <tr>
+              <td><strong>b) Captura y almacenamiento</strong></td>
+              <td>Qué graba <code>MediaRecorder</code> (códec y contenedor), dónde se guarda la grabación y cómo se
+                reproduce.</td>
+            </tr>
+            <tr>
+              <td><strong>c) Conversión de formatos</strong></td>
+              <td>Qué formatos exportas, con qué calidad y cuánto pesa cada uno.</td>
+            </tr>
+            <tr>
+              <td><strong>d) Filtros</strong></td>
+              <td>Qué matriz usa el filtro invertido y por qué.</td>
+            </tr>
+            <tr>
+              <td><strong>e) Eventos y excepciones</strong></td>
+              <td>Qué eventos te llegan del reproductor y cómo gestionas los errores (red, <code>onError</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>f) Animación</strong></td>
+              <td>Qué dispara el movimiento del punto y cómo se calcula su posición.</td>
+            </tr>
+            <tr>
+              <td><strong>g) Reproductor integral</strong></td>
+              <td>Qué controles tiene y cómo funciona la lista de reproducción.</td>
+            </tr>
+            <tr>
+              <td><strong>h) Documentación</strong></td>
+              <td>Qué has documentado y cómo se genera el HTML.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="b7-3"><span class="n">B7.3</span><span>Las capturas</span></h3>
+      <p>Son <strong>capturas de pantalla estáticas</strong>. Cada bloque te pide la suya; esta es la lista
+        consolidada, que es la que va en el informe:</p>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:46%">Captura</th>
+              <th style="width:16%">Bloque</th>
+              <th>Criterio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>El reproductor con la lista de pistas y el slider de posición</td>
+              <td>B3.5</td>
+              <td>g</td>
+            </tr>
+            <tr>
+              <td>El error de red, con el dispositivo en modo avión</td>
+              <td>B3.6</td>
+              <td>e</td>
+            </tr>
+            <tr>
+              <td>La pantalla de grabación, con el estado visible</td>
+              <td>B3.7</td>
+              <td>b</td>
+            </tr>
+            <tr>
+              <td>El aviso «Reproducción completada» tras el vídeo</td>
+              <td>B3.8</td>
+              <td>e</td>
+            </tr>
+            <tr>
+              <td>La pizarra con el punto animado</td>
+              <td>B4.2 / B4.4</td>
+              <td>f</td>
+            </tr>
+            <tr>
+              <td>La imagen exportada, vista en la galería</td>
+              <td>B4.2</td>
+              <td>f</td>
+            </tr>
+            <tr>
+              <td>Los tres formatos exportados, con su tamaño</td>
+              <td>B5.2</td>
+              <td>c</td>
+            </tr>
+            <tr>
+              <td>El negativo (filtro invertido)</td>
+              <td>B5.4</td>
+              <td>d</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="co w">
+        <p><b>En un PDF no hay vídeo ni audio.</b> Las capturas son imágenes fijas: por eso la animación de la pizarra
+          y la grabación de audio <strong>se demuestran con la imagen y con el código</strong>, no con una
+          reproducción. En el informe, la animación se explica con palabras (qué dispara el movimiento y a qué
+          velocidad) y la grabación, con la captura del estado y el fragmento de <code>AudioRecorder</code>.</p>
+      </div>
+      <label class="ver"><input type="checkbox" data-s="b7"><span><b>Verifica:</b> el informe tiene los seis
+        apartados y las ocho capturas, y las explicaciones están escritas por ti: si alguien puede refutarlas
+        (diciéndote «¿y si tuvieras que hacerlo con Media3?»), es que están razonadas.</span></label>
+    </section>
+    <section class="blk" id="b8" data-k="">
+      <h2 data-t="B8 Solución de problemas típicos"><span class="tag">B8</span>Solución de problemas típicos</h2><input
         class="find" data-for="#t5" type="search" placeholder="Describe tu síntoma: slider, WebP, galería..."
         aria-label="Buscar síntoma">
       <div class="tw">
@@ -4093,8 +4338,8 @@
         </table>
       </div>
     </section>
-    <section class="blk" id="b8" data-k="">
-      <h2 data-t="B8 Resumen de ampliaciones"><span class="tag">B8</span>Resumen de ampliaciones</h2>
+    <section class="blk" id="b9" data-k="">
+      <h2 data-t="B9 Resumen de ampliaciones"><span class="tag">B9</span>Resumen de ampliaciones</h2>
       <div class="tw">
         <table id="t6">
           <thead>
@@ -4298,17 +4543,6 @@
       $$('[data-sc]').forEach(b => b.onclick = () => { scene = b.dataset.sc; $$('[data-sc]').forEach(x => x.classList.toggle('on', x === b)); paint() });
       $$('#im-pre .btn').forEach(b => b.onclick = () => { P[b.dataset.p].forEach((v, i) => ins[i].value = v); apply() });
       ins.forEach(i => i.oninput = apply); $('#im-jq').oninput = $('#im-wq').oninput = sizes; paint()
-    })();
-    // ---- generador de MEMORIA.md
-    (() => {
-      const out = $('#memOut'); if (!out) return;
-      function build() {
-        const n = $('#memNombre').value.trim() || '(sin nombre)'; let t = '# MEMORIA: MultimediaApp\n\n**Alumno/a:** ' + n + '\n\n## Progreso de verificación\n';
-        $$('section.blk').forEach(s => { const c = [...s.querySelectorAll('.ver')]; if (!c.length) return; t += '\n### ' + s.querySelector('h2').dataset.t + '\n' + c.map(v => '- [' + (v.querySelector('input').checked ? 'x' : ' ') + '] ' + v.querySelector('span').textContent.trim()).join('\n') + '\n' });
-        t += '\n## Cuestionario\n'; $$('[data-mem-q]').forEach((q, i) => { t += '\n### ' + (i + 1) + '. ' + q.dataset.memQ + '\n' + (q.value.trim() || '_(sin responder)_') + '\n' }); return t
-      }
-      $('#memPrev').onclick = () => { out.hidden = false; out.textContent = build() };
-      $('#memDl').onclick = () => { const u = URL.createObjectURL(new Blob([build()], { type: 'text/markdown' })), a = document.createElement('a'); a.href = u; a.download = 'MEMORIA.md'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 500) }
     })();
   </script>
 </body>
