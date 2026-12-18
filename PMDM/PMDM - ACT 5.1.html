@@ -1195,7 +1195,7 @@
         data-m="criterio f — 2,5 h">criterio f — 2,5 h</small></a><a href="#b5"><span>B5 Pantalla
         Procesamiento</span><span class="vu"><i data-vu="b5"></i></span><small data-c="b5"
         data-m="criterios c, d — 2 h">criterios c, d — 2 h</small></a><a href="#b6"><span>B6 Documentación</span><span class="vu"><i data-vu="b6"></i></span><small data-c="b6" data-m="criterio h — 0,5 h">criterio
-        h — 0,5 h</small></a><a href="#b7"><span>B7 Entrega: informe PDF</span><span class="vu"><i
+        h — 0,5 h</small></a><a href="#b7"><span>B7 Entrega y autoevaluación</span><span class="vu"><i
           data-vu="b7"></i></span><small data-c="b7" data-m="1,5 h">1,5 h</small></a><a href="#b8"><span>B8 Solución de problemas típicos</span><span class="vu"><i
           data-vu="b8"></i></span><small data-c="b8" data-m=""></small></a><a href="#b9"><span>B9 Resumen de
         ampliaciones</span><span class="vu"><i data-vu="b9"></i></span><small data-c="b9" data-m=""></small></a></nav>
@@ -1343,13 +1343,14 @@
       </div>
       <h3 id="s0-4"><span class="n">0.4</span><span>Entregables</span></h3>
       <ol>
-        <li>El proyecto, compilando.</li>
+        <li>El proyecto, compilando, <strong>subido a GitHub</strong> (con el enlace al repositorio en el
+          informe).</li>
         <li>La carpeta <code>docs/</code> con el HTML generado por Dokka.</li>
         <li>El <strong>informe PDF</strong>: las capturas de la app y tus explicaciones, con la estructura del
           bloque 7.2.</li>
       </ol>
       <div class="co w">
-        <p><b>El cuestionario no se entrega.</b> Las 22 preguntas P y las 12 del bloque 6.4 son
+        <p><b>El cuestionario no se entrega.</b> Las 22 preguntas P y las 12 del bloque 7.4 son
           <strong>autoevaluación</strong>: están para que compruebes lo que has entendido, y se responden en la propia
           guía.</p>
       </div>
@@ -1362,7 +1363,7 @@
         <div style="flex:2.5;background:#b07d00" title="Canvas, gestos, animación, export">B4<span>2,5 h</span></div>
         <div style="flex:2.0;background:var(--green)" title="Filtros, conversión de imagen">B5<span>2 h</span></div>
         <div style="flex:0.5;background:#0f766e" title="KDoc y Dokka">B6<span>0,5 h</span></div>
-        <div style="flex:1.5;background:#7c3aed" title="Informe PDF con capturas">B7<span>1,5 h</span></div>
+        <div style="flex:1.5;background:#7c3aed" title="Informe PDF y autoevaluación">B7<span>1,5 h</span></div>
       </div>
       <div class="tw">
         <table id="t2">
@@ -3971,124 +3972,13 @@
       </div>
       <p>La salida queda en <code>app/build/dokka/html/</code>. Copia esa carpeta a <code>docs/</code> en la raíz del
         proyecto: es una de las tres cosas que se entregan (bloque 7.1).</p>
-      <h3 id="b6-4"><span class="n">B6.4</span><span>Cuestionario (autoevaluación)</span></h3>
-      <p>Responde aquí para <strong>autoevaluarte</strong>: las respuestas están en las preguntas P1–P22, y este
-        cuestionario comprueba que las has entendido. <strong>Esto no se entrega</strong>: es una herramienta de
-        repaso, no parte de la actividad (bloque 7.1).</p>
-      <div class="qc"><label for="mq1">1. ¿Por qué <code>prepareAsync()</code> y no <code>prepare()</code>?</label><a
-          href="#p5">Repasa la pregunta P5</a><textarea id="mq1"
-          placeholder="Tu respuesta"></textarea></div>
-      <div class="qc"><label for="mq2">2. ¿Qué diferencia hay entre <code>OnErrorListener</code> y una excepción en
-          <code>prepare()</code>?</label><a href="#p8">Repasa la pregunta P8</a><textarea id="mq2"
-          placeholder="Tu respuesta"></textarea></div>
-      <div class="qc"><label for="mq3">3. ¿Por qué <code>release()</code> es obligatorio y dónde se llama?</label><a
-          href="#p6">Repasa la pregunta P6</a><textarea id="mq3"
-          placeholder="Tu respuesta"></textarea>
-      </div>
-      <div class="qc"><label for="mq4">4. ¿Qué hace <code>change.consume()</code> en un gesto?</label><a
-          href="#p17">Repasa la pregunta P17</a><textarea id="mq4"
-          placeholder="Tu respuesta"></textarea></div>
-      <div class="qc"><label for="mq5">5. ¿Por qué <code>dropLast(1)</code> al actualizar el trazo?</label><a
-          href="#p15">Repasa la pregunta P15</a><textarea id="mq5"
-          placeholder="Tu respuesta"></textarea></div>
-      <div class="qc"><label for="mq6">6. ¿Qué es una <code>ColorMatrix</code> y qué no puede hacer?</label><a
-          href="#p20">Repasa la pregunta P20</a><textarea id="mq6"
-          placeholder="Tu respuesta"></textarea></div>
-      <div class="qc"><label for="mq7">7. ¿Por qué JPG y PNG rinden distinto según el contenido?</label><a
-          href="#p21">Repasa la pregunta P21</a><textarea id="mq7"
-          placeholder="Tu respuesta"></textarea>
-      </div>
-      <div class="qc"><label for="mq8">8. ¿Qué ventaja aporta <code>sealed class</code> para estados frente a
-          <code>enum</code>?</label><a href="#p4">Repasa la pregunta P4</a><textarea id="mq8"
-          placeholder="Tu respuesta"></textarea></div>
-      <div class="qc"><label for="mq9">9. ¿Por qué <code>withFrameNanos</code> es necesario para animar el
-          canvas?</label><a href="#p16">Repasa la pregunta P16</a><textarea id="mq9"
-          placeholder="Tu respuesta"></textarea></div>
-      <div class="qc"><label for="mq10">10. ¿Por qué <code>R.raw.media</code> y no
-          <code>android.R.raw.media</code>?</label><a href="#p9">Repasa la pregunta P9</a><textarea id="mq10"
-          placeholder="Tu respuesta"></textarea></div>
-      <div class="qc"><label for="mq11">11. ¿Por qué <code>abandonAudioFocus</code> tras pausar/parar?</label><a
-          href="#p7">Repasa la pregunta P7</a><textarea id="mq11"
-          placeholder="Tu respuesta"></textarea></div>
-      <div class="qc"><label for="mq12">12. ¿Por qué comprobamos red antes de <code>release()</code> en
-          <code>load()</code>?</label><a href="#p12">Repasa la pregunta P12</a><textarea id="mq12"
-          placeholder="Tu respuesta"></textarea>
-      </div>
-      <h3 id="b6-5"><span class="n">B6.5</span><span>Rúbrica</span></h3>
-      <div class="tw">
-        <table id="t4">
-          <thead>
-            <tr>
-              <th>Criterio</th>
-              <th>Peso</th>
-              <th>Indicador</th>
-              <th>Instrumento</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>a</td>
-              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
-              <td>Tabla comparativa + justificación</td>
-              <td>Informe PDF</td>
-            </tr>
-            <tr>
-              <td>b</td>
-              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
-              <td>Grabación + 3 fuentes + almacenamiento</td>
-              <td>Código + captura</td>
-            </tr>
-            <tr>
-              <td>c</td>
-              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
-              <td>PNG + JPG + WebP con tamaños</td>
-              <td>Código + capturas</td>
-            </tr>
-            <tr>
-              <td>d</td>
-              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
-              <td>Invertido + matriz</td>
-              <td>Código + captura</td>
-            </tr>
-            <tr>
-              <td>e</td>
-              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
-              <td>Error de red + vídeo + onCompletion</td>
-              <td>Código + capturas</td>
-            </tr>
-            <tr>
-              <td>f</td>
-              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
-              <td>Pizarra + animación + export</td>
-              <td>Código + captura</td>
-            </tr>
-            <tr>
-              <td>g</td>
-              <td><span class="pw"><i style="width:100%"></i></span>20%</td>
-              <td>Lista + controles + seek</td>
-              <td>Código + captura</td>
-            </tr>
-            <tr>
-              <td>h</td>
-              <td><span class="pw"><i style="width:25%"></i></span>5%</td>
-              <td>KDoc + docs/</td>
-              <td>Documentos</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="co ">
-        <p><strong>La evidencia de todos los criterios se entrega en el informe PDF</strong> (bloque 7.2): las
-          capturas y tus explicaciones van ahí. <strong>El cuestionario no se entrega</strong>: es
-          autoevaluación.</p>
-      </div>
     </section>
     <section class="blk" id="b7" data-k="">
-      <h2 data-t="B7 Entrega: informe PDF"><span class="tag">B7</span>Entrega: informe PDF<span class="meta">1,5 h</span></h2>
+      <h2 data-t="B7 Entrega y autoevaluación"><span class="tag">B7</span>Entrega y autoevaluación<span class="meta">1,5 h</span></h2>
       <div class="co ">
-        <p>Con el trabajo terminado queda <strong>una sola entrega</strong>: el proyecto, la carpeta <code>docs/</code>
-          con la documentación generada y <strong>un informe PDF</strong> con las capturas de la app y tus
-          explicaciones.</p>
+        <p>Con el trabajo terminado queda <strong>una sola entrega</strong>: el proyecto subido a <strong>GitHub</strong>,
+          la carpeta <code>docs/</code> con la documentación generada y <strong>un informe PDF</strong> con las capturas
+          de la app y tus explicaciones.</p>
       </div>
       <h3 id="b7-1"><span class="n">B7.1</span><span>Qué se entrega</span></h3>
       <div class="tw">
@@ -4102,22 +3992,23 @@
           <tbody>
             <tr>
               <td><strong>El proyecto</strong>, compilando.</td>
-              <td>El ZIP del proyecto entero, tal cual lo has trabajado.</td>
+              <td>Subido a <strong>GitHub</strong>, en un repositorio tuyo. En el informe pones el
+                <strong>enlace al repositorio</strong>.</td>
             </tr>
             <tr>
               <td><strong>La documentación</strong> generada.</td>
-              <td>La carpeta <code>docs/</code> del bloque 6.3.</td>
+              <td>La carpeta <code>docs/</code> del bloque 6.3, dentro del mismo repositorio.</td>
             </tr>
             <tr>
               <td><strong>El informe</strong>, en PDF.</td>
-              <td>Un solo fichero, con nombre <code>INFORME.pdf</code>.</td>
+              <td>Un solo fichero, con nombre <code>INFORME.pdf</code>. También en el repositorio.</td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="co w">
-        <p><b>Lo que no se entrega: el cuestionario.</b> Las 22 preguntas P y las 12 del cuestionario del bloque 6.4
-          son <strong>autoevaluación</strong>: están para que compruebes lo que has entendido, se responden en la
+        <p><b>Lo que no se entrega: el cuestionario.</b> Las 22 preguntas P y las 12 del cuestionario del apartado
+          7.4 son <strong>autoevaluación</strong>: están para que compruebes lo que has entendido, se responden en la
           propia guía y <strong>no van en el informe</strong>.</p>
       </div>
       <h3 id="b7-2"><span class="n">B7.2</span><span>Estructura del informe</span></h3>
@@ -4134,7 +4025,8 @@
           <tbody>
             <tr>
               <td><strong>1. Presentación</strong></td>
-              <td>Qué es la app, qué hace y <strong>cómo se ejecuta</strong> (los pasos para arrancarla).</td>
+              <td>Qué es la app, qué hace y <strong>cómo se ejecuta</strong> (los pasos para arrancarla), con el
+                <strong>enlace a tu repositorio de GitHub</strong>.</td>
             </tr>
             <tr>
               <td><strong>2. Estructura de ficheros</strong></td>
@@ -4277,6 +4169,123 @@
       <label class="ver"><input type="checkbox" data-s="b7"><span><b>Verifica:</b> el informe tiene los seis
         apartados y las ocho capturas, y las explicaciones están escritas por ti: si alguien puede refutarlas
         (diciéndote «¿y si tuvieras que hacerlo con Media3?»), es que están razonadas.</span></label>
+      <div class="co e">
+        <p><strong>Hasta aquí, la entrega. A partir de aquí, autoevaluación.</strong> El cuestionario y la rúbrica
+          no son parte de lo que entregas: el cuestionario sirve para que compruebes lo que has entendido, y la
+          rúbrica te dice cómo se te va a evaluar. <strong>El único entregable es el informe PDF del apartado
+          7.2</strong> (y el proyecto en GitHub).</p>
+      </div>
+      <h3 id="b7-4"><span class="n">B7.4</span><span>Autoevaluación: el cuestionario</span></h3>
+      <p>Responde aquí para <strong>autoevaluarte</strong> (son unos 15 minutos): las respuestas están en las
+        preguntas P1–P22, y este cuestionario comprueba que las has entendido. <strong>Esto no se entrega</strong>: es
+        una herramienta de repaso, no parte de lo que entregas.</p>
+      <div class="qc"><label for="mq1">1. ¿Por qué <code>prepareAsync()</code> y no <code>prepare()</code>?</label><a
+          href="#p5">Repasa la pregunta P5</a><textarea id="mq1"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq2">2. ¿Qué diferencia hay entre <code>OnErrorListener</code> y una excepción en
+          <code>prepare()</code>?</label><a href="#p8">Repasa la pregunta P8</a><textarea id="mq2"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq3">3. ¿Por qué <code>release()</code> es obligatorio y dónde se llama?</label><a
+          href="#p6">Repasa la pregunta P6</a><textarea id="mq3"
+          placeholder="Tu respuesta"></textarea>
+      </div>
+      <div class="qc"><label for="mq4">4. ¿Qué hace <code>change.consume()</code> en un gesto?</label><a
+          href="#p17">Repasa la pregunta P17</a><textarea id="mq4"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq5">5. ¿Por qué <code>dropLast(1)</code> al actualizar el trazo?</label><a
+          href="#p15">Repasa la pregunta P15</a><textarea id="mq5"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq6">6. ¿Qué es una <code>ColorMatrix</code> y qué no puede hacer?</label><a
+          href="#p20">Repasa la pregunta P20</a><textarea id="mq6"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq7">7. ¿Por qué JPG y PNG rinden distinto según el contenido?</label><a
+          href="#p21">Repasa la pregunta P21</a><textarea id="mq7"
+          placeholder="Tu respuesta"></textarea>
+      </div>
+      <div class="qc"><label for="mq8">8. ¿Qué ventaja aporta <code>sealed class</code> para estados frente a
+          <code>enum</code>?</label><a href="#p4">Repasa la pregunta P4</a><textarea id="mq8"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq9">9. ¿Por qué <code>withFrameNanos</code> es necesario para animar el
+          canvas?</label><a href="#p16">Repasa la pregunta P16</a><textarea id="mq9"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq10">10. ¿Por qué <code>R.raw.media</code> y no
+          <code>android.R.raw.media</code>?</label><a href="#p9">Repasa la pregunta P9</a><textarea id="mq10"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq11">11. ¿Por qué <code>abandonAudioFocus</code> tras pausar/parar?</label><a
+          href="#p7">Repasa la pregunta P7</a><textarea id="mq11"
+          placeholder="Tu respuesta"></textarea></div>
+      <div class="qc"><label for="mq12">12. ¿Por qué comprobamos red antes de <code>release()</code> en
+          <code>load()</code>?</label><a href="#p12">Repasa la pregunta P12</a><textarea id="mq12"
+          placeholder="Tu respuesta"></textarea>
+      </div>
+      <h3 id="b7-5"><span class="n">B7.5</span><span>Rúbrica (cómo se te evalúa)</span></h3>
+      <div class="tw">
+        <table id="t4">
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              <th>Peso</th>
+              <th>Indicador</th>
+              <th>Instrumento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>a</td>
+              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
+              <td>Tabla comparativa + justificación</td>
+              <td>Informe PDF</td>
+            </tr>
+            <tr>
+              <td>b</td>
+              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
+              <td>Grabación + 3 fuentes + almacenamiento</td>
+              <td>Código + captura</td>
+            </tr>
+            <tr>
+              <td>c</td>
+              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
+              <td>PNG + JPG + WebP con tamaños</td>
+              <td>Código + capturas</td>
+            </tr>
+            <tr>
+              <td>d</td>
+              <td><span class="pw"><i style="width:50%"></i></span>10%</td>
+              <td>Invertido + matriz</td>
+              <td>Código + captura</td>
+            </tr>
+            <tr>
+              <td>e</td>
+              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
+              <td>Error de red + vídeo + onCompletion</td>
+              <td>Código + capturas</td>
+            </tr>
+            <tr>
+              <td>f</td>
+              <td><span class="pw"><i style="width:75%"></i></span>15%</td>
+              <td>Pizarra + animación + export</td>
+              <td>Código + captura</td>
+            </tr>
+            <tr>
+              <td>g</td>
+              <td><span class="pw"><i style="width:100%"></i></span>20%</td>
+              <td>Lista + controles + seek</td>
+              <td>Código + captura</td>
+            </tr>
+            <tr>
+              <td>h</td>
+              <td><span class="pw"><i style="width:25%"></i></span>5%</td>
+              <td>KDoc + docs/</td>
+              <td>Documentos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="co ">
+        <p><strong>La evidencia de todos los criterios se entrega en el informe PDF</strong> (bloque 7.2): las
+          capturas y tus explicaciones van ahí. <strong>El cuestionario no se entrega</strong>: es
+          autoevaluación.</p>
+      </div>
     </section>
     <section class="blk" id="b8" data-k="">
       <h2 data-t="B8 Solución de problemas típicos"><span class="tag">B8</span>Solución de problemas típicos</h2><input
