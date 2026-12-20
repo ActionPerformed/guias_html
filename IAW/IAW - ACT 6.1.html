@@ -1226,7 +1226,7 @@
                 <a href="#sim" data-t="sim"><b>▶</b> Simulador de inyección</a>
                 <a href="#s11" data-t="s11"><b>11</b> Verificar funcionamiento y rendimiento (Criterio g — MÍNIMO)</a>
                 <a href="#s12" data-t="s12"><b>12</b> Proyecto final integrador (opcional)</a>
-                <a href="#s13" data-t="s13"><b>13</b> Rúbrica, autoevaluación, examen práctico y metacognición</a>
+                <a href="#s13" data-t="s13"><b>13</b> Autoevaluación, entrega y metacognición</a>
                 <a href="#s14" data-t="s14"><b>14</b> Recursos y siguientes pasos</a>
             </nav>
         </aside>
@@ -1247,7 +1247,7 @@
                     <div class="row"><span>S5 · Seguridad y verificación (apartados 10-11)</span><span>2 h</span></div>
                     <div class="row"><span>S6 · Entrega y cierre (apartados 13-14)</span><span>2 h</span></div>
                 </div>
-                <p>Con 10 h: sáltate las ampliaciones 🔴, el proyecto integrador (apartado 12) y el examen práctico
+                <p>Con 10 h: sáltate las ampliaciones 🔴, el proyecto integrador (apartado 12) y la autoevaluación práctica
                     (13.3). Lo <strong>obligatorio</strong> son los dos entregables del apartado «Qué hay que
                     entregar». Marca cada tarea al terminarla: la barra de arriba avanza contigo.</p>
             </section>
@@ -1255,7 +1255,7 @@
                 <h2><span class="num">✓</span>Qué hay que entregar</h2>
                 <div class="callout">
                     <p>Esta unidad tiene <strong>dos entregables obligatorios</strong> y nada más. Todo lo demás (el
-                        proyecto integrador del apartado 12, el examen práctico del 13.3 y la evaluación entre iguales
+                        proyecto integrador del apartado 12, la autoevaluación práctica del 13.2 y la evaluación entre iguales
                         del 13.5) es <strong>opcional</strong>: sirve para aprender y para subir nota, pero no se
                         entrega.</p>
                 </div>
@@ -1274,7 +1274,7 @@
                                 <td>1</td>
                                 <td><code>pokemon.php</code>: un único fichero PHP con un CRUD completo sobre un array de
                                     Pokémon (se te da el fichero con los datos)</td>
-                                <td>Apartado 13.6</td>
+                                <td>Apartado 13.3</td>
                                 <td><strong>✅ Sí</strong></td>
                             </tr>
                             <tr>
@@ -1301,8 +1301,8 @@
                     </table>
                 </div>
                 <p><strong>Dónde y cómo:</strong> <code>pokemon.php</code> y <code>reflexion-bd-final.md</code> se
-                    entregan en la plataforma del centro, en un ZIP con esos dos ficheros. El examen práctico (13.3) se
-                    hace en clase, no se entrega.</p>
+                    entregan en la plataforma del centro, en un ZIP con esos dos ficheros. La autoevaluación práctica
+                    (13.2) se hace en clase, no se entrega.</p>
                 <div class="tw">
                     <table>
                         <thead>
@@ -1361,7 +1361,7 @@
                             <tr>
                                 <td><strong>h) Array y persistencia</strong></td>
                                 <td>CRUD sobre un array y reescritura del fichero</td>
-                                <td>13.6</td>
+                                <td>13.3</td>
                                 <td>5 %</td>
                             </tr>
                         </tbody>
@@ -1369,8 +1369,8 @@
                 </div>
                 <div class="callout">
                     <p><strong>Cómo se calcula la nota:</strong> la nota final es la media ponderada de los ocho
-                        criterios de la tabla. La rúbrica del apartado 13.1 dice en qué nivel estás en cada uno (de 0 a
-                        10). <strong>Los dos entregables obligatorios son el criterio h) y el apartado 13.4</strong>:
+                        criterios de la tabla. La autoevaluación del apartado 13.1 te dice en qué nivel estás en
+                        cada uno. <strong>Los dos entregables obligatorios son el criterio h) y el apartado 13.4</strong>:
                         no hay nota aparte para ellos, se evalúan con su criterio.</p>
                 </div>
             </section>
@@ -5189,89 +5189,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </details>
             </section>
             <section class="blk" id="s13">
-                <h2><span class="num">13</span>Rúbrica, autoevaluación, examen práctico y metacognición</h2>
+                <h2><span class="num">13</span>Autoevaluación, entrega y metacognición</h2>
                 <div class="callout">
-                    <p><strong>Lo que se entrega está en el 13.6</strong>: la actividad con el array de Pokémon. Todo
+                    <p><strong>Lo que se entrega está en el 13.3</strong>: la actividad con el array de Pokémon. Todo
                         lo demás de este apartado es <strong>cómo se te evalúa</strong>, no qué hay que entregar.</p>
                 </div>
-                <details class="item plain" open>
-                    <summary><span class="ttl">13.1 Rúbrica global</span></summary>
-                    <div class="ib">
-                        <div class="tw">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Criterio</th>
-                                        <th>Insuficiente (0–4)</th>
-                                        <th>Suficiente (5–6)</th>
-                                        <th>Notable (7–8)</th>
-                                        <th>Sobresaliente (9–10)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><strong>a</strong> SGBD web</td>
-                                        <td>No los distingue</td>
-                                        <td>Nombra 2–3</td>
-                                        <td>Los clasifica</td>
-                                        <td>Compara con ejemplos reales</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>b</strong> Integración PHP-SGBD y elección de conector</td>
-                                        <td>Confunde las capas y no sabe por qué elegir PDO</td>
-                                        <td>Sabe que PHP habla con MySQL y diferencia PDO de mysqli</td>
-                                        <td>Explica el flujo completo y justifica el conector</td>
-                                        <td>Lo demuestra con ejemplo propio y razona la elección</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>c</strong> Conexión (MÍNIMO)</td>
-                                        <td>No conecta</td>
-                                        <td>Conecta con errores</td>
-                                        <td>Conexión centralizada y limpia</td>
-                                        <td>Opciones PDO configuradas</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>d</strong> Crear BD/tablas</td>
-                                        <td>No lo hace</td>
-                                        <td>Crea tablas simples</td>
-                                        <td>Script de instalación idempotente</td>
-                                        <td>Migraciones versionadas</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>e</strong> Obtener/actualizar (MÍNIMO)</td>
-                                        <td>Solo SELECT simple</td>
-                                        <td>SELECT + INSERT</td>
-                                        <td>CRUD completo</td>
-                                        <td>Filtros, ordenación, JOIN</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>f</strong> Seguridad (MÍNIMO)</td>
-                                        <td>Concatena SQL</td>
-                                        <td>Usa prepare a veces</td>
-                                        <td>Prepare siempre + escape salida</td>
-                                        <td>Hash + usuario limitado + CSRF</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>g</strong> Verificar (MÍNIMO)</td>
-                                        <td>No prueba</td>
-                                        <td>Prueba casos normales</td>
-                                        <td>Casos límite + tiempos</td>
-                                        <td>Índices + EXPLAIN + benchmark</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>h</strong> Array y persistencia (MÍNIMO)</td>
-                                        <td>No completa el CRUD</td>
-                                        <td>CRUD en memoria, no guarda</td>
-                                        <td>CRUD completo y reescribe el fichero</td>
-                                        <td>Todo lo anterior + valida los datos y no deja basura en el fichero</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </details>
-                <details class="item plain" open>
-                    <summary><span class="ttl">13.2 Autoevaluación con niveles</span></summary>
+<details class="item plain" open>
+                    <summary><span class="ttl">13.1 Autoevaluación con niveles</span></summary>
                     <div class="ib">
                         <p>Marca tu nivel real: 🟥 = no / 🟨 = a medias / 🟩 = sí.</p>
                         <div class="tw">
@@ -5380,7 +5304,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
                 </details>
                 <details class="item plain" open>
-                    <summary><span class="ttl">13.3 Examen práctico (30–45 min, individual)</span></summary>
+                    <summary><span class="ttl">13.2 Autoevaluación práctica (30–45 min, individual)</span></summary>
                     <div class="ib">
                         <p><strong>Enunciado:</strong> crea una aplicación que gestione una tabla <code>tareas</code>
                             con columnas <code>id</code>, <code>titulo</code>, <code>completada</code> (BOOLEAN). Debe
@@ -5390,7 +5314,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 mismos (<code>instalar.php</code>, <code>index.php</code>, <code>crear.php</code>,
                                 <code>borrar.php</code>) pero el esquema es otro: aquí la tabla es <code>tareas</code>, no
                                 <code>incidencias</code>. <strong>Guarda el proyecto en otra carpeta</strong> o renombra
-                                estos ficheros, o el examen sobrescribirá lo que tenías.</p>
+                                estos ficheros, o esta práctica sobrescribirá lo que tenías.</p>
                         </div>
                         <ol>
                             <li><code>instalar.php</code> que cree la tabla e inserte 2 tareas.</li>
@@ -5476,65 +5400,7 @@ $pdo-&gt;prepare("DELETE FROM tareas WHERE id = ?")-&gt;execute([(int) $_POST["i
                     </div>
                 </details>
                 <details class="item plain" open>
-                    <summary><span class="ttl">13.4 Reflexión metacognitiva (entrega obligatoria)</span></summary>
-                    <div class="ib">
-                        <p>Responde en <code>reflexion-bd-final.md</code>:</p>
-                        <ol>
-                            <li><strong>¿Qué concepto te ha costado más? ¿Por qué?</strong> (¿PDO? ¿SQL? ¿Prepared
-                                statements? ¿JOIN?)</li>
-                            <li><strong>¿Qué estrategia usaste para desbloquearte?</strong></li>
-                            <li><strong>¿Qué harías distinto si empezaras de nuevo?</strong></li>
-                            <li><strong>¿Qué te ha sorprendido más de trabajar con BD?</strong></li>
-                            <li><strong>¿Qué te gustaría aprender después?</strong> (sesiones, formularios avanzados,
-                                frameworks…)</li>
-                        </ol><label class="done"><input type="checkbox" class="chk"> Hecho y entregado</label>
-                    </div>
-                </details>
-                <details class="item plain" open>
-                    <summary><span class="ttl">13.5 Evaluación entre iguales</span></summary>
-                    <div class="ib">
-                        <p>Intercambia tu proyecto con un compañero. Rellena esta mini-rúbrica sobre <strong>su</strong>
-                            proyecto:</p>
-                        <div class="tw">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Aspecto</th>
-                                        <th>Comentario</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>¿Usa <code>prepare()</code> en todas las consultas con variables?</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>¿Escapa las salidas con <code>htmlspecialchars()</code>?</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>¿Las contraseñas están hasheadas?</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>¿Hay algún error no controlado?</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Una cosa que me ha gustado</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Una cosa que mejoraría</td>
-                                        <td></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </details>
-                <details class="item plain" open>
-                    <summary><span class="ttl">13.6 Actividad entregable: CRUD sobre un array de Pokémon</span></summary>
+                    <summary><span class="ttl">13.3 Actividad entregable: CRUD sobre un array de Pokémon</span></summary>
                     <div class="ib">
                         <p><strong>Esta es la actividad que entregas</strong> (junto con la reflexión del 13.4).
                             Aquí <strong>no hay base de datos</strong>: los datos viven en un array dentro del propio
@@ -5861,7 +5727,74 @@ try {
                     </div>
                 </details>
             </section>
-            <section class="blk" id="s14">
+            <details class="item plain" open>
+                    <summary><span class="ttl">13.4 Reflexión metacognitiva (entrega obligatoria)</span></summary>
+                    <div class="ib">
+                        <p>Responde en <code>reflexion-bd-final.md</code>:</p>
+                        <ol>
+                            <li><strong>¿Qué concepto te ha costado más? ¿Por qué?</strong> (¿PDO? ¿SQL? ¿Prepared
+                                statements? ¿JOIN?)</li>
+                            <li><strong>¿Qué estrategia usaste para desbloquearte?</strong></li>
+                            <li><strong>¿Qué harías distinto si empezaras de nuevo?</strong></li>
+                            <li><strong>¿Qué te ha sorprendido más de trabajar con BD?</strong></li>
+                            <li><strong>¿Qué te gustaría aprender después?</strong> (sesiones, formularios avanzados,
+                                frameworks…)</li>
+                        </ol><label class="done"><input type="checkbox" class="chk"> Hecho y entregado</label>
+                    </div>
+                </details>
+                <details class="item plain" open>
+                    <summary><span class="ttl">13.5 Evaluación entre iguales (sobre tu <code>pokemon.php</code>)</span></summary>
+                    <div class="ib">
+                        <p>Intercambia tu <code>pokemon.php</code> con un compañero y rellena esta mini-rúbrica sobre <strong>su</strong>
+                            entrega:</p>
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Aspecto</th>
+                                        <th>Comentario</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>¿Hace las cuatro operaciones (listar, crear, actualizar, borrar)?</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>¿Guarda los cambios <strong>en el fichero</strong>? (al recargar, ¿siguen
+                                            ahí?)</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>¿Escapa el nombre con <code>htmlspecialchars()</code>?</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>¿Valida los datos (nombre obligatorio, experiencia no negativa)?</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>¿El <code>id</code> lo pone el código y no el formulario?</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>¿Hay algún error no controlado (o algún fallo en silencio)?</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Una cosa que me ha gustado</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Una cosa que mejoraría</td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+                <section class="blk" id="s14">
                 <h2><span class="num">14</span>Recursos y siguientes pasos</h2>
                 <details class="item plain" open>
                     <summary><span class="ttl">14.1 Documentación</span></summary>
