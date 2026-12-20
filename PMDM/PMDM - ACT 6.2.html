@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Act. 6.2 · Niveles con TileMapLayer y enemigos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ===== 1. Variables (cambia aquí la paleta) ===== */
+        :root {
+            --bg: #121c26;
+            --panel: #1a2836;
+            --panel2: #223445;
+            --line: #2e4358;
+            --ink: #e6edf3;
+            --mute: #93a7ba;
+            --godot: #478cbf;
+            --sky: #7fc0f0;
+            --coin: #ffc93c;
+            --mint: #5fe3b1;
+            --coral: #ff6b6b;
+            --head: 'Silkscreen', monospace;
+            --body: 'Rubik', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', monospace
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 16px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 16px/1.65 var(--body);
+            background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-attachment: fixed
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 28, 38, .93);
+            z-index: -1
+        }
+
+        /* ===== 2. Estructura ===== */
+        .wrap {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            max-width: 1180px;
+            margin: 0 auto
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: auto;
+            padding: 22px 16px;
+            border-right: 2px solid var(--line)
+        }
+
+        nav b {
+            font: 700 15px var(--head);
+            color: var(--coin);
+            display: block;
+            margin-bottom: 12px
+        }
+
+        nav a {
+            display: block;
+            color: var(--mute);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-left: 3px solid transparent;
+            font-size: 14px
+        }
+
+        nav a:hover,
+        nav a.on {
+            color: var(--ink);
+            border-color: var(--coin);
+            background: var(--panel)
+        }
+
+        .prog {
+            margin: 18px 0 0;
+            font-size: 13px;
+            color: var(--mute)
+        }
+
+        .bar {
+            height: 10px;
+            background: var(--panel2);
+            margin-top: 6px;
+            border: 2px solid var(--line)
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--mint);
+            transition: width .3s
+        }
+
+        main {
+            padding: 0 28px 80px
+        }
+
+        header.hero {
+            padding: 56px 0 30px
+        }
+
+        header.hero h1 {
+            font: 700 clamp(28px, 5vw, 46px)/1.15 var(--head);
+            margin: 0 0 14px;
+            color: #fff;
+            text-shadow: 4px 4px 0 var(--godot)
+        }
+
+        header.hero p {
+            color: var(--mute);
+            max-width: 60ch;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            display: inline-block;
+            border: 2px solid var(--godot);
+            color: var(--sky);
+            padding: 2px 10px;
+            margin: 0 8px 8px 0;
+            font: 600 13px var(--mono)
+        }
+
+        .run {
+            position: relative;
+            height: 70px;
+            margin-top: 18px;
+            overflow: hidden;
+            border-bottom: 8px solid var(--mint)
+        }
+
+        .run i {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 26px;
+            height: 38px;
+            background: var(--coin);
+            border: 3px solid #fff;
+            animation: go 6s linear infinite
+        }
+
+        .run i::after {
+            content: "";
+            position: absolute;
+            top: 8px;
+            right: 4px;
+            width: 5px;
+            height: 5px;
+            background: #121c26
+        }
+
+        @keyframes go {
+            0% {
+                left: -30px;
+                transform: none
+            }
+
+            20% {
+                transform: translateY(-34px)
+            }
+
+            30% {
+                transform: none
+            }
+
+            60% {
+                transform: translateY(-34px)
+            }
+
+            70%,
+            100% {
+                transform: none
+            }
+
+            100% {
+                left: 100%
+            }
+        }
+
+        /* ===== 3. Secciones (acordeón) ===== */
+        .sec {
+            background: var(--panel);
+            border: 2px solid var(--line);
+            margin: 22px 0;
+            box-shadow: 6px 6px 0 #0b121a
+        }
+
+        .sec>h2 {
+            margin: 0;
+            padding: 16px 20px;
+            font: 700 18px/1.3 var(--head);
+            cursor: pointer;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            color: var(--ink)
+        }
+
+        .sec>h2::after {
+            content: "−";
+            margin-left: auto;
+            color: var(--coin)
+        }
+
+        .sec.shut>h2::after {
+            content: "+"
+        }
+
+        .sec.shut>.body {
+            display: none
+        }
+
+        .body {
+            padding: 4px 22px 22px
+        }
+
+        h3 {
+            font: 700 16px var(--head);
+            color: var(--sky);
+            margin: 30px 0 8px
+        }
+
+        p,
+        li {
+            max-width: 78ch
+        }
+
+        code {
+            font: 500 .9em var(--mono);
+            background: var(--panel2);
+            padding: 1px 6px;
+            color: var(--mint)
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 14px 0;
+            font-size: 14.5px;
+            display: block;
+            overflow-x: auto
+        }
+
+        th {
+            background: var(--godot);
+            color: #fff;
+            text-align: left
+        }
+
+        th,
+        td {
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:nth-child(even) td {
+            background: rgba(255, 255, 255, .03)
+        }
+
+        blockquote {
+            margin: 16px 0;
+            padding: 10px 16px;
+            border-left: 5px solid var(--coin);
+            background: rgba(255, 201, 60, .08)
+        }
+
+        blockquote p {
+            margin: 4px 0
+        }
+
+        hr {
+            display: none
+        }
+
+        /* ===== 4. Código ===== */
+        .code {
+            position: relative;
+            margin: 14px 0
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            background: #0c141c;
+            border: 2px solid var(--line);
+            overflow: auto;
+            font: 400 14px/1.6 var(--mono);
+            tab-size: 4
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: #d6e2ee
+        }
+
+        .code button {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            font: 600 12px var(--mono);
+            background: var(--godot);
+            color: #fff;
+            border: 0;
+            padding: 4px 10px;
+            cursor: pointer
+        }
+
+        .code button:hover {
+            background: var(--sky);
+            color: #0c141c
+        }
+
+        .c {
+            color: #6f8aa3
+        }
+
+        .k {
+            color: #ff8fa3
+        }
+
+        .s {
+            color: #ffd37a
+        }
+
+        .n {
+            color: #8fe3ff
+        }
+
+        .a {
+            color: var(--mint)
+        }
+
+        pre.tree code {
+            color: var(--mint)
+        }
+
+        /* ===== 5. Autoevaluación y checklist ===== */
+        .quiz {
+            border: 2px dashed var(--coin);
+            padding: 6px 18px 14px;
+            margin: 26px 0;
+            background: rgba(255, 201, 60, .05)
+        }
+
+        .quiz h3 {
+            color: var(--coin);
+            margin-top: 12px
+        }
+
+        details {
+            margin-top: 10px;
+            border: 2px solid var(--line);
+            background: var(--panel2)
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 8px 14px;
+            font-weight: 600;
+            color: var(--mint)
+        }
+
+        details[open]>summary {
+            border-bottom: 2px solid var(--line)
+        }
+
+        details>*:not(summary) {
+            margin: 12px 14px
+        }
+
+        .ck {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            cursor: pointer
+        }
+
+        .ck input {
+            accent-color: var(--mint);
+            width: 20px;
+            height: 20px;
+            margin-top: 4px;
+            flex: none
+        }
+
+        ul:has(.ck) {
+            list-style: none;
+            padding: 0
+        }
+
+        ul li:has(.ck) {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .ck:has(input:checked) span {
+            color: var(--mute);
+            text-decoration: line-through
+        }
+
+        /* ===== 6. Widgets ===== */
+        .lab,
+        .stepper {
+            border: 2px solid var(--godot);
+            background: #0f1923;
+            padding: 16px;
+            margin: 22px 0
+        }
+
+        .lab h4,
+        .stepper h4 {
+            margin: 0 0 4px;
+            font: 700 15px var(--head);
+            color: var(--coin)
+        }
+
+        .lab p.hint,
+        .stepper p.hint {
+            margin: 0 0 12px;
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 100%;
+            display: block;
+            background: #16273a;
+            border: 2px solid var(--line);
+            outline: none
+        }
+
+        canvas:focus {
+            border-color: var(--coin)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 14px
+        }
+
+        @media(max-width:860px) {
+            .wrap {
+                grid-template-columns: 1fr
+            }
+
+            nav {
+                display: none
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .sl {
+            display: grid;
+            grid-template-columns: 110px 1fr 64px;
+            gap: 8px;
+            align-items: center;
+            font: 500 13px var(--mono);
+            margin: 4px 0
+        }
+
+        .sl input {
+            accent-color: var(--godot)
+        }
+
+        .tel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+            font: 600 13px var(--mono)
+        }
+
+        .tel div {
+            background: var(--panel2);
+            padding: 6px 8px;
+            border-left: 4px solid var(--godot)
+        }
+
+        .tel .on {
+            border-color: var(--mint);
+            color: var(--mint)
+        }
+
+        .lines {
+            font: 400 13px/1.7 var(--mono);
+            background: #0c141c;
+            border: 2px solid var(--line);
+            padding: 8px 0
+        }
+
+        .lines div {
+            padding: 0 12px;
+            border-left: 4px solid transparent;
+            color: #8ba3b8;
+            white-space: pre
+        }
+
+        .lines div.hot {
+            background: rgba(95, 227, 177, .16);
+            border-color: var(--mint);
+            color: #fff
+        }
+
+        .btn {
+            background: var(--panel2);
+            color: var(--ink);
+            border: 2px solid var(--line);
+            padding: 6px 14px;
+            font: 600 13px var(--mono);
+            cursor: pointer;
+            margin: 8px 8px 0 0
+        }
+
+        .btn:hover {
+            border-color: var(--coin)
+        }
+
+        .tr {
+            padding: 3px 0;
+            font: 500 15px var(--mono)
+        }
+
+        .tr em {
+            font-style: normal;
+            color: var(--mute);
+            font-size: 12px;
+            margin-left: 8px
+        }
+
+        .nd {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 8px;
+            border: 2px solid #fff
+        }
+
+        .info {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--panel2);
+            border-left: 5px solid var(--coin)
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--coin);
+            outline-offset: 2px
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .run i {
+                animation: none;
+                left: 40%
+            }
+
+            html {
+                scroll-behavior: auto
+            }
+        }
+    </style>
+
+<style>
+/* red-guias:estilo */
+/* Bloque "Sigue tu ruta": enlaces cruzados entre guías. */
+.red-guias{
+  /* Reset: hay guías que estilan el <nav> genérico (sticky, fijo, oculto). */
+  position:static;
+  top:auto;
+  right:auto;
+  bottom:auto;
+  left:auto;
+  z-index:auto;
+  float:none;
+  transform:none;
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:none;
+  min-height:0;
+  max-height:none;
+  overflow:visible;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:normal;
+  backdrop-filter:none;
+  border-right:none;
+  border-bottom:none;
+  border-top:none;
+  border-left:none;
+  margin:2.5rem 0 0;
+  padding:1.25rem 1.4rem;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--panel);
+  color:var(--ink);
+}
+.red-guias h2{
+  display:block;
+  margin:0 0 .35rem;
+  font-size:1.05rem;
+  line-height:1.3;
+  letter-spacing:.02em;
+  color:var(--ink);
+}
+.red-guias p.red-guias-lead{
+  margin:0 0 .9rem;
+  font-size:.95rem;
+  line-height:1.55;
+  color:var(--mute);
+}
+.red-guias ul.red-guias-lista{
+  margin:0;
+  padding:0;
+  list-style:none;
+  display:grid;
+  gap:.55rem;
+}
+.red-guias li{
+  display:grid;
+  gap:.15rem;
+  max-width:none;
+  padding:.65rem .8rem;
+  border-left:3px solid var(--coin);
+}
+.red-guias li > span.red-guias-tipo{
+  font-size:.68rem;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--coin);
+  font-weight:700;
+}
+.red-guias a{
+  font-weight:600;
+  color:var(--coin);
+  text-decoration:none;
+  padding:0;
+  border-radius:0;
+  background:none;
+  border-bottom:1px solid transparent;
+}
+.red-guias a::before{
+  content:none;
+}
+.red-guias a:hover,
+.red-guias a:focus-visible{
+  border-bottom-color:var(--coin);
+  background:none;
+  color:var(--coin);
+}
+.red-guias li > span.red-guias-motivo{
+  font-size:.85rem;
+  line-height:1.5;
+  color:var(--mute);
+}
+.red-guias p.red-guias-indice{
+  margin:1rem 0 0;
+  font-size:.9rem;
+}
+.red-guias p.red-guias-indice a{
+  color:var(--mute);
+  font-weight:500;
+  border-bottom:1px dotted var(--line);
+}
+@media print{
+  .red-guias{
+    display:block !important;
+    position:static !important;
+    background:#fff !important;
+    border-color:#bbb !important;
+    color:#111 !important;
+  }
+  .red-guias h2{color:#111 !important}
+  .red-guias p.red-guias-lead,
+  .red-guias li > span.red-guias-motivo,
+  .red-guias p.red-guias-indice a{color:#444 !important}
+  .red-guias li{background:#f6f6f6 !important;border-left-color:#888 !important}
+  .red-guias li > span.red-guias-tipo,
+  .red-guias a{color:#111 !important}
+}
+</style>
+</head>
+
+<body>
+    <div class="wrap">
+        <nav><b>GODOT 4.8</b><a href="#s0">0. Qué vas a construir en esta guí</a><a href="#s1">1. TileMapLayer: el nivel
+                como cua</a><a href="#s2">2. Integrar el jugador en el nivel</a><a href="#s3">3. Enemigo simple:
+                patrulla y coli</a><a href="#s4">4. Jerarquía de escena como repres</a><a href="#s5">5. Comparativa
+                Godot vs Unity (RA4</a><a href="#s6">6. Retos de ampliación (opcionales</a><a href="#s7">7. Lista de
+                verificación de entreg</a><a href="#s8">8. Problemas frecuentes y solucion</a><a href="#s9">9. Cierre y
+                conexión con la siguie</a>
+            <div class="prog">Lista de verificación<div class="bar"><i id="pb"></i></div><span id="pt">0 / 0</span>
+            </div>
+        </nav>
+        <main>
+            <header class="hero">
+                <div class="chips"><span>DAM</span><span>RA4-d · RA4-f · RA5-b</span><span>Godot 4.8
+                        stable</span><span>Actividad 6.2 · 2 de 4</span><span>6 h</span></div>
+                <h1>Del suelo al nivel: tiles y enemigos</h1>
+                <p>Sustituye el suelo rectangular por un nivel pintado con TileMapLayer, añade un enemigo que patrulla y
+                    descubre cómo el árbol de escena representa el espacio del juego. Segundo paso del videojuego de
+                    plataformas 2D.</p>
+                <div class="run" aria-hidden="true"><i></i></div>
+            </header>
+            <section class="sec" id="s0">
+                <h2>0. Qué vas a construir en esta guía</h2>
+                <div class="body">
+                    <blockquote>
+                        <p><strong>Requisito previo:</strong> haber completado la Guía 6.1 (proyecto
+                            <code>Plataformas2D</code> con <code>Player</code> y <code>Camera2D</code> funcionando).
+                            <strong>Duración:</strong> 6 horas, práctica guiada en aula.
+                            <strong>Entregable:</strong> un nivel de plataformas jugable con <code>TileMapLayer</code> y
+                            al menos un enemigo que patrulla y colisiona con el jugador.
+                        </p>
+                    </blockquote>
+                    <p>En la Guía 6.1 construiste un personaje que se mueve y salta sobre un suelo rectangular. Ahora
+                        vas a:</p>
+                    <ol>
+                        <li>Sustituir ese suelo rectangular por un <strong>nivel real construido con
+                                TileMapLayer</strong> (plataformas, pozos, paredes).</li>
+                        <li>Añadir un <strong>enemigo simple</strong> que patrulla de un lado a otro y detecta al
+                            jugador por colisión.</li>
+                        <li>Organizar la <strong>jerarquía de escena</strong> como representación lógica y espacial del
+                            nivel.</li>
+                        <li>Comparar <strong>Godot con Unity</strong> como motores de juego (RA4-d, RA5-b).</li>
+                    </ol>
+                    <p>Al terminar, tendrás un nivel jugable que será la base de la Act.7.1 (coleccionables, UI,
+                        parallax).</p>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s1">
+                <h2>1. TileMapLayer: el nivel como cuadrícula de tiles</h2>
+                <div class="body">
+                    <h3>1.1 ¿Qué es un TileMapLayer?</h3>
+                    <p>Un <strong>TileMapLayer</strong> es un nodo que dibuja un mapa a partir de una <strong>cuadrícula
+                            de tiles</strong> (piezas pequeñas de imagen). En lugar de colocar cientos de
+                        <code>Sprite2D</code> y <code>StaticBody2D</code> uno a uno, pintas el nivel como si fuera un
+                        editor de mapas.</p>
+                    <p>Ventajas frente a colocar nodos individuales:</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Enfoque</th>
+                                <th>Cuántos nodos</th>
+                                <th>Velocidad de construcción</th>
+                                <th>Rendimiento</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Un <code>StaticBody2D</code> por plataforma</td>
+                                <td>Decenas o cientos</td>
+                                <td>Lenta</td>
+                                <td>Peor</td>
+                            </tr>
+                            <tr>
+                                <td><strong>TileMapLayer</strong></td>
+                                <td><strong>1 nodo por capa</strong></td>
+                                <td><strong>Rápida (pintar)</strong></td>
+                                <td><strong>Optimizado</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>Godot 4.8 usa <strong>TileMapLayer</strong> como nodo estándar para mapas de tiles. El antiguo
+                        nodo <code>TileMap</code> está <strong>obsoleto</strong> desde Godot 4.3 y se reemplaza por uno
+                        o varios <code>TileMapLayer</code> (uno por capa: fondo, terreno, decoración).</p>
+                    <h3>1.2 Crear la escena del nivel</h3>
+                    <ol>
+                        <li>En el panel <strong>Scene</strong>, haz clic en el botón <strong>+</strong> (nueva escena) o
+                            <code>Scene → New Scene</code>.</li>
+                        <li>Elige <strong>2D Scene</strong> (raíz <code>Node2D</code>). Renómbrala a
+                            <code>Level1</code>.</li>
+                        <li>Guarda la escena como <code>level1.tscn</code> (<code>Ctrl+S</code>).</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>Nota:</strong> A partir de ahora trabajarás en <code>level1.tscn</code>, no en
+                            <code>main.tscn</code>. La escena <code>main.tscn</code> de la Guía 6.1 puede quedarse como
+                            referencia o eliminarse.</p>
+                    </blockquote>
+                    <h3>1.3 Añadir el TileMapLayer de terreno</h3>
+                    <ol>
+                        <li>Selecciona <code>Level1</code> en el árbol.</li>
+                        <li>Haz clic derecho → <strong>Add Child Node</strong>.</li>
+                        <li>Busca <code>TileMapLayer</code> y añádelo. Renómbralo a <code>Terrain</code>.</li>
+                        <li>Selecciona <code>Terrain</code>. En el Inspector, busca <strong>Tile Set</strong> y haz clic
+                            en <code>&lt;empty&gt;</code> → <strong>New TileSet</strong>.</li>
+                    </ol>
+                    <p>Se abrirán dos paneles en la parte inferior de la pantalla: <strong>TileSet</strong> y
+                        <strong>TileMap</strong>.</p>
+                    <p>Antes de añadir imágenes, despliega el recurso <code>TileSet</code> en el Inspector y ajusta
+                        <strong>Tile Size</strong> al tamaño real de cada tile de tu imagen (por ejemplo
+                        <code>32×32</code>). El valor por defecto es <code>16×16</code> y, si no coincide, la rejilla se
+                        descuadra y los tiles salen cortados.</p>
+                    <h3>1.4 Crear el TileSet con una imagen de tiles</h3>
+                    <p>Si no tienes una imagen de tiles, puedes crear una <strong>placeholder</strong> rápidamente:</p>
+                    <p><strong>Opción A (recomendada para practicar): usar una imagen de tiles existente</strong></p>
+                    <ol>
+                        <li>En el panel <strong>TileSet</strong> (abajo), haz clic en el <strong>+</strong> y selecciona
+                            <strong>Atlas</strong>.</li>
+                        <li>Navega hasta una imagen de tiles (puedes descargar un tileset gratuito de Kenney.nl o usar
+                            una imagen de prueba).</li>
+                        <li>Godot te preguntará si quiere crear los tiles automáticamente. Selecciona
+                            <strong>Yes</strong>.</li>
+                    </ol>
+                    <p><strong>Opción B (sin imágenes): generar un tileset de prueba</strong></p>
+                    <p>Usa el generador de aquí abajo: descarga <code>tiles.png</code>, cópiala a la carpeta del
+                        proyecto y úsala como Atlas con <strong>Tile Size 32×32</strong>, igual que en la opción A.</p>
+                    <div id="tgen" class="lab"></div>
+
+                    <h3>1.5 Configurar la colisión de los tiles</h3>
+                    <p>Esta es la parte clave: <strong>los tiles del terreno deben tener colisión</strong> para que el
+                        jugador no los atraviese.</p>
+                    <ol>
+                        <li>Selecciona <code>Terrain</code>. En el Inspector, haz clic en el botón
+                            <strong>TileSet</strong> (junto al recurso TileSet).</li>
+                        <li>En el panel que se abre, busca <strong>Physics Layers</strong> y haz clic en <strong>Add
+                                Element</strong>. Esto crea la capa de física 0.</li>
+                        <li>Vuelve al panel <strong>TileSet</strong> (abajo). Haz clic en <strong>Paint</strong> y
+                            selecciona <strong>Physics Layer 0</strong> en el desplegable.</li>
+                        <li>Haz clic sobre los tiles que quieras que tengan colisión (suelo, plataformas, paredes).
+                            Aparecerá un <strong>recuadro azul</strong> de colisión sobre cada tile seleccionado.</li>
+                        <li>Ajusta los vértices del polígono de colisión si es necesario (para tiles que no son
+                            cuadrados perfectos).</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>Importante:</strong> Solo los tiles que marques con Physics Layer 0 tendrán colisión.
+                            Los tiles decorativos (fondo, plantas) no necesitan colisión.</p>
+                    </blockquote>
+                    <h3>1.6 Pintar el nivel</h3>
+                    <ol>
+                        <li>En el panel <strong>TileMap</strong> (abajo), haz clic sobre un tile para seleccionarlo.
+                        </li>
+                        <li>En el <strong>2D editor</strong>, haz clic en el mapa para colocar tiles individuales, o
+                            <strong>haz clic y arrastra</strong> para pintar varios.</li>
+                        <li>Construye un nivel sencillo:<ul>
+                                <li>Un <strong>suelo</strong> continuo en la parte inferior.</li>
+                                <li>Al menos <strong>dos plataformas</strong> a distintas alturas.</li>
+                                <li>Un <strong>pozo</strong> (hueco en el suelo) que el jugador deba saltar.</li>
+                                <li>Una <strong>pared</strong> a la derecha que marque el final del nivel.</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <h3>1.7 Añadir una capa de fondo y comprobar el orden de dibujo</h3>
+                    <ol>
+                        <li>Selecciona <code>Level1</code> → <strong>Add Child Node</strong> →
+                            <code>TileMapLayer</code>. Renómbralo a <code>Background</code>.</li>
+                        <li>Arrastra <code>Background</code> <strong>por encima</strong> de <code>Terrain</code> en el
+                            árbol de escena (para que se dibuje detrás).</li>
+                        <li>Asígnale el mismo TileSet (o uno diferente con tiles decorativos).</li>
+                        <li><strong>Desactiva <code>collision_enabled</code></strong> en el Inspector de
+                            <code>Background</code>. Así, aunque compartas el TileSet con <code>Terrain</code> (y sus
+                            tiles tengan colisión), el fondo nunca bloqueará al jugador.</li>
+                        <li>Pinta el fondo con tiles decorativos (cielo, montañas, etc.).</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>Nota sobre el orden:</strong> En Godot 4.8, los nodos que aparecen <strong>más
+                                arriba</strong> en el árbol se dibujan <strong>detrás</strong>. Si
+                            <code>Background</code> está encima de <code>Terrain</code>, el fondo se verá detrás del
+                            terreno. Si tu jugador desaparece detrás del fondo, mueve <code>Player</code>
+                            <strong>debajo</strong> de <code>Terrain</code> en el árbol.</p>
+                        <p><strong>Advertencia sobre coordenadas:</strong> TileMapLayer serializa las coordenadas de los
+                            tiles como enteros de 16 bits. El rango válido es de <strong>-32768 a 32767</strong> en X e
+                            Y. Si pintas un nivel enorme que exceda ese rango, los tiles se "envuelven" y aparecen en
+                            posiciones inesperadas. Para un nivel de aula, este límite no supone ningún problema.</p>
+                    </blockquote>
+                    <h3>Autoevaluación 1</h3>
+                    <p><strong>Pregunta:</strong> ¿Por qué es mejor usar un <code>TileMapLayer</code> con colisión en
+                        los tiles que colocar un <code>StaticBody2D</code> por cada plataforma? Nombra al menos dos
+                        razones.</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Dos razones válidas: (1) <strong>Rendimiento</strong>: un solo nodo TileMapLayer gestiona
+                            cientos de tiles de forma optimizada, mientras que muchos StaticBody2D individuales consumen
+                            más recursos. (2) <strong>Velocidad de construcción</strong>: pintar tiles es mucho más
+                            rápido que crear y posicionar nodos uno a uno. (3) <strong>Organización</strong>: el nivel
+                            queda contenido en un solo nodo por capa, lo que simplifica la jerarquía de escena.</p>
+                    </details>
+                    <h3>Autoevaluación 2 (orden de dibujo)</h3>
+                    <p><strong>Pregunta:</strong> Si <code>Background</code> está <strong>debajo</strong> de
+                        <code>Terrain</code> en el árbol de escena (es decir, <code>Terrain</code> aparece primero y
+                        <code>Background</code> después), ¿qué se verá en pantalla? ¿Cómo lo arreglarías?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>En Godot, los nodos que aparecen <strong>más arriba</strong> en el árbol se dibujan
+                            <strong>detrás</strong>. Si <code>Background</code> está debajo de <code>Terrain</code>, el
+                            fondo se dibujará <strong>delante</strong> del terreno, tapándolo. Para arreglarlo, arrastra
+                            <code>Background</code> <strong>encima</strong> de <code>Terrain</code> en el árbol de
+                            escena (o usa <code>move_child</code> en código).</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s2">
+                <h2>2. Integrar el jugador en el nivel</h2>
+                <div class="body">
+                    <h3>2.1 Instanciar la escena del jugador</h3>
+                    <p>En la Guía 6.1 creaste <code>Player</code> como un nodo dentro de <code>main.tscn</code>. Para
+                        reutilizarlo en <code>level1.tscn</code>, lo ideal es que <code>Player</code> sea una
+                        <strong>escena independiente</strong> (un <code>.tscn</code> propio).</p>
+                    <p><strong>Si aún no lo has hecho, conviértelo en escena:</strong></p>
+                    <ol>
+                        <li>Abre <code>main.tscn</code>.</li>
+                        <li>Selecciona el nodo <code>Player</code> en el árbol.</li>
+                        <li>Haz clic derecho → <strong>Save Branch as Scene</strong> (o
+                            <code>Scene → Save Branch as Scene</code>).</li>
+                        <li>Guárdalo como <code>player.tscn</code>.</li>
+                    </ol>
+                    <p>Ahora <code>player.tscn</code> es una escena reutilizable.</p>
+                    <p><strong>Añade al jugador al grupo <code>player</code>:</strong> en <code>player.tscn</code>,
+                        selecciona <code>Player</code> → pestaña <strong>Node</strong> → <strong>Groups</strong> →
+                        escribe <code>player</code> → <strong>Add</strong>. Lo necesitará el enemigo para reconocerlo.
+                    </p>
+                    <p><strong>Instanciar en Level1:</strong></p>
+                    <ol>
+                        <li>Abre <code>level1.tscn</code>.</li>
+                        <li>Arrastra <code>player.tscn</code> desde el <strong>FileSystem</strong> (panel inferior
+                            izquierdo) al árbol de escena, como hijo de <code>Level1</code>.</li>
+                        <li>Coloca al jugador en una posición inicial razonable (encima del suelo) usando las
+                            herramientas de movimiento en el 2D editor.</li>
+                    </ol>
+                    <h3>2.2 La cámara viaja con el jugador</h3>
+                    <p>En la Guía 6.1 colgaste <code>Camera2D</code> de <code>Player</code>, así que ya está dentro de
+                        <code>player.tscn</code> y seguirá al jugador por el nivel sin tocar nada. Si quieres un
+                        seguimiento más suave, abre <code>player.tscn</code>, selecciona <code>Camera2D</code> y activa
+                        <strong>Position Smoothing</strong> en el Inspector.</p>
+                    <blockquote>
+                        <p><strong>Nota:</strong> si la cámara colgara de <code>Level1</code> en lugar de
+                            <code>Player</code>, se quedaría quieta y el jugador saldría de la pantalla (lo comprobarás
+                            en el ejercicio 4.2).</p>
+                    </blockquote>
+                    <h3>2.3 Probar el nivel</h3>
+                    <ol>
+                        <li>Guarda <code>level1.tscn</code>.</li>
+                        <li>Pulsa <strong>F5</strong>. Si Godot pregunta por la escena principal, selecciona
+                            <code>level1.tscn</code>.</li>
+                        <li>Muévete con las flechas y salta con Espacio. Comprueba que:<ul>
+                                <li>El jugador <strong>no atraviesa</strong> el suelo ni las plataformas.</li>
+                                <li>El jugador <strong>puede saltar</strong> entre plataformas.</li>
+                                <li>El jugador <strong>cae</strong> en el pozo (si lo hay) y no puede salir.</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <h3>Autoevaluación 3</h3>
+                    <p><strong>Pregunta:</strong> Si el jugador atraviesa el suelo del TileMapLayer, ¿qué es lo más
+                        probable que haya fallado? ¿Dónde lo comprobarías?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Lo más probable es que los tiles del terreno <strong>no tengan colisión configurada</strong>,
+                            o que <code>collision_enabled</code> esté desactivado en la capa <code>Terrain</code>. Se
+                            comprueba en: (1) Inspector de <code>Terrain</code> → <code>collision_enabled</code> debe
+                            estar activo ; (2) Inspector de <code>Terrain</code> → TileSet → Physics Layers (que exista
+                            al menos una capa); (3) panel TileSet → Paint → Physics Layer 0 (que los tiles del suelo
+                            estén marcados con el recuadro azul de colisión).</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s3">
+                <h2>3. Enemigo simple: patrulla y colisión</h2>
+                <div class="body">
+                    <h3>3.1 Crear la escena del enemigo</h3>
+                    <ol>
+                        <li>Crea una nueva escena (<code>Scene → New Scene</code>) y elige <strong>Other Node</strong> →
+                            <code>CharacterBody2D</code>.</li>
+                        <li>Renómbralo a <code>Enemy</code>.</li>
+                        <li>Añade dos hijos:<ul>
+                                <li><code>Sprite2D</code> (para verlo; usa un <code>PlaceholderTexture2D</code> de
+                                    tamaño <code>(32, 32)</code> si no tienes imagen).</li>
+                                <li><code>CollisionShape2D</code> (con <code>RectangleShape2D</code> de tamaño
+                                    <code>(32, 32)</code>).</li>
+                            </ul>
+                        </li>
+                        <li>Guarda la escena como <code>enemy.tscn</code>.</li>
+                    </ol>
+                    <h3>3.2 Script del enemigo: patrulla simple</h3>
+                    <p>El enemigo se moverá de izquierda a derecha entre dos puntos, y <strong>detectará al jugador por
+                            colisión</strong> (si el jugador lo toca, el enemigo reacciona).</p>
+                    <p>Añade un script a <code>Enemy</code> (<code>enemy.gd</code>):</p>
+                    <pre><code class="language-gdscript">extends CharacterBody2D
+
+# Velocidad de patrulla (píxeles por segundo)
+@export var patrol_speed: float = 80.0
+
+# Distancia máxima de patrulla hacia cada lado (píxeles)
+@export var patrol_distance: float = 150.0
+
+# Dirección actual: 1 = derecha, -1 = izquierda
+var direction: int = 1
+
+# Posición inicial (para calcular el límite de patrulla)
+var start_position: Vector2
+
+# Gravedad (para que el enemigo no flote si hay huecos)
+@export var gravity: float = 1200.0
+
+func _ready() -&gt; void:
+    start_position = global_position
+
+func _physics_process(delta: float) -&gt; void:
+    # Aplicar gravedad si no está en el suelo
+    if not is_on_floor():
+        velocity.y += gravity * delta
+
+    # Mover horizontalmente en la dirección actual
+    velocity.x = direction * patrol_speed
+
+    # Cambiar de dirección si se aleja demasiado del punto de inicio
+    if global_position.x &gt; start_position.x + patrol_distance:
+        direction = -1
+    elif global_position.x &lt; start_position.x - patrol_distance:
+        direction = 1
+
+    move_and_slide()
+
+    # Si choca con una pared, invertir dirección
+    if is_on_wall():
+        direction *= -1
+</code></pre>
+                    <h3>3.3 Explicación del código</h3>
+                    <p><strong><code>start_position = global_position</code></strong></p>
+                    <p>Guarda la posición inicial del enemigo en <code>_ready()</code> para usarla como centro de la
+                        patrulla.</p>
+                    <p><strong><code>velocity.x = direction * patrol_speed</code></strong></p>
+                    <p>Cada frame, el enemigo se mueve en la dirección actual (<code>1</code> o <code>-1</code>) a la
+                        velocidad de patrulla.</p>
+                    <p><strong><code>if global_position.x &gt; start_position.x + patrol_distance:</code></strong></p>
+                    <p>Si el enemigo se ha alejado más de <code>patrol_distance</code> píxeles hacia la derecha,
+                        invierte la dirección. Lo mismo para la izquierda.</p>
+                    <p><strong><code>if is_on_wall(): direction *= -1</code></strong></p>
+                    <p>Si el enemigo choca con una pared (por ejemplo, el final del nivel), invierte la dirección
+                        automáticamente. Esto evita que se quede atascado.</p>
+                    <blockquote>
+                        <p><strong>Nota sobre <code>is_on_wall()</code>:</strong> Esta función solo devuelve
+                            <code>true</code> si la superficie con la que choca el cuerpo se clasifica como "pared"
+                            según <code>up_direction</code> (por defecto <code>Vector2.UP</code>) y
+                            <code>floor_max_angle</code>. Un suelo inclinado pronunciado o una superficie casi
+                            horizontal no se considerará "pared". Para un nivel de plataformas típico con paredes
+                            verticales, funciona correctamente.</p>
+                    </blockquote>
+                    <p><strong><code>move_and_slide()</code></strong></p>
+                    <p>Igual que con el jugador, mueve el enemigo y resuelve colisiones.</p>
+                    <h3>3.4 Detectar la colisión con el jugador</h3>
+                    <p>Para que el enemigo "reaccione" cuando el jugador lo toca, usaremos una <strong>señal de
+                            colisión</strong>. El <code>CharacterBody2D</code> no emite señales de colisión por sí solo;
+                        necesitamos un <code>Area2D</code> o usar la detección de cuerpos en el script.</p>
+                    <p><strong>Opción A (recomendada para principiantes): usar <code>Area2D</code> como
+                            detector</strong></p>
+                    <ol>
+                        <li>Selecciona <code>Enemy</code> → <strong>Add Child Node</strong> → <code>Area2D</code>.
+                            Renómbralo a <code>Hitbox</code>.</li>
+                        <li>Añade un <code>CollisionShape2D</code> hijo de <code>Hitbox</code> con un
+                            <code>RectangleShape2D</code> ligeramente más grande que el enemigo (por ejemplo,
+                            <code>(40, 40)</code>).</li>
+                        <li>Selecciona <code>Hitbox</code> y ve a la pestaña <strong>Node</strong> (junto a Inspector) →
+                            <strong>Signals</strong>.</li>
+                        <li>Busca <code>body_entered</code> y haz doble clic. Godot te preguntará a qué script conectar
+                            la señal; selecciona <code>enemy.gd</code>.</li>
+                        <li>Godot creará una función <code>_on_hitbox_body_entered(body)</code> en el script.</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>Importante:</strong> La señal <code>body_entered</code> solo se dispara si
+                            <code>monitoring</code> está activado en el <code>Area2D</code>. Por defecto lo está, pero
+                            si no ves el mensaje, comprueba en el Inspector de <code>Hitbox</code> que
+                            <strong>Monitoring</strong> esté marcado.</p>
+                    </blockquote>
+                    <p>Añade esta función al script <code>enemy.gd</code>:</p>
+                    <pre><code class="language-gdscript">func _on_hitbox_body_entered(body: Node2D) -&gt; void:
+    if body.is_in_group(&quot;player&quot;):
+        print(&quot;¡El jugador ha tocado al enemigo!&quot;)
+        # Aquí puedes añadir la lógica de daño, reinicio, etc.
+</code></pre>
+                    <blockquote>
+                        <p><strong>Importante:</strong> Para que <code>body.is_in_group("player")</code> funcione, el
+                            nodo <code>Player</code> debe estar en el grupo <code>player</code>. Selecciona
+                            <code>Player</code> en <code>player.tscn</code>, ve a la pestaña <strong>Node</strong> →
+                            <strong>Groups</strong>, y añade <code>player</code>. Los grupos en Godot funcionan como
+                            etiquetas y se gestionan desde el panel Groups del editor.</p>
+                    </blockquote>
+                    <p><strong>Opción B (alternativa): usar <code>get_overlapping_bodies()</code></strong></p>
+                    <p>Si no quieres usar señales, puedes comprobar en <code>_physics_process</code> si el enemigo está
+                        tocando al jugador:</p>
+                    <pre><code class="language-gdscript"># En _physics_process, después de move_and_slide():
+for body in $Hitbox.get_overlapping_bodies():
+    if body.is_in_group(&quot;player&quot;):
+        print(&quot;¡Colisión con el jugador!&quot;)
+</code></pre>
+                    <p>Pero la opción A (señales) es más eficiente y es la forma idiomática de Godot.</p>
+                    <h3>3.5 Instanciar el enemigo en el nivel</h3>
+                    <ol>
+                        <li>Abre <code>level1.tscn</code>.</li>
+                        <li>Arrastra <code>enemy.tscn</code> desde el FileSystem al árbol de escena, como hijo de
+                            <code>Level1</code>.</li>
+                        <li>Colócalo sobre una plataforma o el suelo. Con <code>patrol_distance = 150</code> necesita
+                            unos 300 px de superficie (o reduce <code>patrol_distance</code> en el Inspector); si no,
+                            caerá por el borde.</li>
+                    </ol>
+                    <div id="lvl" class="lab"></div>
+                    <ol>
+                        <li>Guarda y prueba con <strong>F5</strong>.</li>
+                    </ol>
+                    <p>Deberías ver al enemigo moverse de izquierda a derecha. Si el jugador lo toca, aparece el mensaje
+                        en la pestaña <strong>Output</strong>.</p>
+                    <h3>Autoevaluación 4</h3>
+                    <p><strong>Pregunta:</strong> En el script del enemigo, ¿por qué se usa <code>is_on_wall()</code>
+                        para invertir la dirección? ¿Qué pasaría si no se usara?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p><code>is_on_wall()</code> detecta que el enemigo ha chocado con una pared. Sin esta
+                            comprobación, <code>velocity.x</code> seguiría apuntando contra la pared y el enemigo se
+                            quedaría pegado a ella hasta que <code>patrol_distance</code> lo hiciera girar (algo que
+                            puede no ocurrir nunca si el límite queda más allá de la pared). Al invertir
+                            <code>direction</code>, rebota y sigue patrullando.</p>
+                    </details>
+                    <h3>Autoevaluación 5 (lectura de código)</h3>
+                    <p><strong>Pregunta:</strong> Observa esta parte del script del enemigo:</p>
+                    <pre><code class="language-gdscript">if global_position.x &gt; start_position.x + patrol_distance:
+    direction = -1
+elif global_position.x &lt; start_position.x - patrol_distance:
+    direction = 1
+</code></pre>
+                    <p>¿Qué crees que pasaría si <code>patrol_distance</code> fuera <code>0</code>? ¿Y si fuera un valor
+                        muy grande (por ejemplo, <code>10000</code>)?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Si <code>patrol_distance</code> es <code>0</code>, el enemigo cambiaría de dirección casi
+                            inmediatamente en cada frame (porque <code>global_position.x</code> siempre sería mayor o
+                            menor que <code>start_position.x</code>), lo que causaría un movimiento errático o que el
+                            enemigo se quedara vibrando en el sitio. Si es muy grande (<code>10000</code>), el enemigo
+                            patrullaría una distancia enorme antes de cambiar de dirección, lo que en un nivel pequeño
+                            significa que probablemente choque con paredes y rebote por <code>is_on_wall()</code> antes
+                            de alcanzar el límite.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s4">
+                <h2>4. Jerarquía de escena como representación espacial (RA4-f)</h2>
+                <div class="body">
+                    <h3>4.1 El árbol de escena de Level1</h3>
+                    <p>Ahora tu árbol de escena debería verse así:</p>
+                    <pre><code>Level1 (Node2D)
+├── Background (TileMapLayer)      ← decorativo, collision_enabled = false
+├── Terrain (TileMapLayer)         ← con colisión, collision_enabled = true
+├── Player (instancia de player.tscn)
+│   ├── Sprite2D
+│   ├── CollisionShape2D
+│   └── Camera2D
+└── Enemy (instancia de enemy.tscn)
+    ├── Sprite2D
+    ├── CollisionShape2D
+    └── Hitbox (Area2D)
+        └── CollisionShape2D
+</code></pre>
+                    <div id="tree-lab" class="stepper"></div>
+
+                    <p>Esta jerarquía es la <strong>representación lógica y espacial</strong> del juego:</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nodo</th>
+                                <th>Rol lógico</th>
+                                <th>Rol espacial</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>Level1</code></td>
+                                <td>Contenedor del nivel</td>
+                                <td>Origen de coordenadas del nivel</td>
+                            </tr>
+                            <tr>
+                                <td><code>Background</code></td>
+                                <td>Capa visual</td>
+                                <td>Se dibuja detrás de todo</td>
+                            </tr>
+                            <tr>
+                                <td><code>Terrain</code></td>
+                                <td>Colisión del mundo</td>
+                                <td>Define dónde se puede caminar</td>
+                            </tr>
+                            <tr>
+                                <td><code>Player</code></td>
+                                <td>Entidad controlada</td>
+                                <td>Posición inicial del jugador</td>
+                            </tr>
+                            <tr>
+                                <td><code>Enemy</code></td>
+                                <td>Entidad autónoma</td>
+                                <td>Posición inicial del enemigo</td>
+                            </tr>
+                            <tr>
+                                <td><code>Camera2D</code></td>
+                                <td>Vista del jugador</td>
+                                <td>Sigue al <code>Player</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h3>4.2 Ejercicio: identificar la representación espacial</h3>
+                    <p>Responde en tu cuaderno:</p>
+                    <ol>
+                        <li>¿Qué nodo determina <strong>dónde puede caminar</strong> el jugador? ¿Por qué?</li>
+                        <li>Si mueves <code>Enemy</code> 100 píxeles a la derecha en el editor, ¿qué cambia en el juego?
+                        </li>
+                        <li>¿Por qué <code>Background</code> está <strong>encima</strong> de <code>Terrain</code> en el
+                            árbol si queremos que se vea detrás?</li>
+                        <li>¿Qué pasaría si <code>Camera2D</code> no fuera hijo de <code>Player</code>?</li>
+                    </ol>
+                    <details>
+                        <summary>Ver respuestas orientativas</summary>
+                        <ol>
+                            <li><code>Terrain</code>: sus tiles con Physics Layer 0 son lo único sólido del mundo.</li>
+                            <li>El enemigo aparece 100 px más a la derecha y su <code>start_position</code> (guardada en
+                                <code>_ready()</code>) también, así que todo su recorrido se desplaza.</li>
+                            <li>Porque lo primero del árbol se dibuja primero y lo que va después lo tapa: el fondo debe
+                                ir antes.</li>
+                            <li>La cámara se quedaría fija donde esté colocada y el jugador saldría de la pantalla.</li>
+                        </ol>
+                    </details>
+                    <h3>Autoevaluación 6</h3>
+                    <p><strong>Pregunta:</strong> ¿Qué diferencia hay entre la <strong>posición lógica</strong> de un
+                        nodo (su lugar en el árbol de escena) y su <strong>posición espacial</strong> (sus coordenadas
+                        en el mundo)? Pon un ejemplo con <code>Background</code> y <code>Terrain</code>.</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>La posición lógica es el lugar del nodo en la jerarquía (quién es padre de quién, en qué
+                            orden se dibuja). La posición espacial son las coordenadas
+                            <code>position</code>/<code>global_position</code> en el mundo 2D. Ejemplo:
+                            <code>Background</code> está <strong>encima</strong> de <code>Terrain</code> en el árbol
+                            (posición lógica: se dibuja detrás), pero ambos pueden tener coordenadas <code>(0, 0)</code>
+                            o diferentes (posición espacial: dónde están colocados en el mapa). El orden en el árbol
+                            afecta al renderizado; las coordenadas afectan a dónde aparece cada cosa.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s5">
+                <h2>5. Comparativa Godot vs Unity (RA4-d, RA5-b)</h2>
+                <div class="body">
+                    <h3>5.1 Tabla comparativa</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aspecto</th>
+                                <th>Godot 4.8</th>
+                                <th>Unity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Licencia</strong></td>
+                                <td>MIT (gratuito, sin condiciones)</td>
+                                <td>Planes gratuitos con límites de ingresos</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Instalación</strong></td>
+                                <td>Ejecutable portátil, sin instalador</td>
+                                <td>Unity Hub + cuenta + instalación pesada</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Lenguaje</strong></td>
+                                <td>GDScript (similar a Python)</td>
+                                <td>C#</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enfoque 2D</strong></td>
+                                <td>Nativo, sin configuración extra</td>
+                                <td>Adaptado desde 3D</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Organización de escenas</strong></td>
+                                <td>Árbol de nodos</td>
+                                <td>Jerarquía de GameObjects</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tiempo de prototipado 2D</strong></td>
+                                <td>~42 min (estudio)</td>
+                                <td>~67 min (estudio)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Código para prototipo 2D</strong></td>
+                                <td>~157 líneas</td>
+                                <td>~169 líneas</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ecosistema/Asset Store</strong></td>
+                                <td>Menor</td>
+                                <td>Muy grande</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Comunidad y tutoriales</strong></td>
+                                <td>Activa, suficiente para 2D</td>
+                                <td>Muy grande</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h3>5.2 Reflexión</h3>
+                    <p>Godot es más ligero y rápido para prototipar 2D, pero Unity tiene un ecosistema más grande de
+                        assets y tutoriales. Para este curso, <strong>Godot es la elección adecuada</strong> porque:</p>
+                    <ul>
+                        <li>No requiere instalación ni cuenta (importante en aulas con ordenadores compartidos).</li>
+                        <li>El flujo 2D es nativo y más simple.</li>
+                        <li>GDScript es más fácil de aprender que C# para alguien que viene de programación básica.</li>
+                    </ul>
+                    <h3>Autoevaluación 7</h3>
+                    <p><strong>Pregunta:</strong> Si un compañero te dice que Unity es "mejor porque tiene más
+                        tutoriales en YouTube", ¿qué le responderías teniendo en cuenta el contexto de este curso?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Que aunque Unity tiene más tutoriales, para un curso centrado en 2D con ordenadores
+                            compartidos, Godot es más práctico: no requiere instalación ni cuenta, el flujo 2D es más
+                            simple y GDScript requiere menos código para los mismos resultados. Además, los tutoriales
+                            de Godot para 2D son suficientes y la documentación oficial es completa. La elección depende
+                            del contexto: Unity brilla en proyectos 3D grandes con equipos; Godot brilla en prototipado
+                            rápido y enseñanza.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s6">
+                <h2>6. Retos de ampliación (opcionales)</h2>
+                <div class="body">
+                    <h3>Reto 1: Enemigo que persigue al jugador (nivel básico)</h3>
+                    <p>Modifica el script del enemigo para que, cuando el jugador esté cerca (por ejemplo, a menos de
+                        200 píxeles), el enemigo deje de patrullar y <strong>se mueva hacia el jugador</strong>.</p>
+                    <p><strong>Pista:</strong> Calcula la distancia con
+                        <code>global_position.distance_to(player.global_position)</code>. Necesitarás una referencia al
+                        jugador (puedes usar <code>get_tree().get_first_node_in_group("player")</code>).</p>
+                    <h3>Reto 2: Varios enemigos con posiciones distintas (nivel básico)</h3>
+                    <p>Instancia <code>enemy.tscn</code> varias veces en <code>level1.tscn</code>, cada uno en una
+                        posición diferente. Comprueba que cada uno patrulla alrededor de su propia
+                        <code>start_position</code>.</p>
+                    <h3>Reto 3: Enemigo que rebota en los bordes de la plataforma (nivel intermedio)</h3>
+                    <p>En lugar de usar <code>patrol_distance</code>, haz que el enemigo detecte si está a punto de caer
+                        de una plataforma (usando un <code>RayCast2D</code> hacia abajo) y cambie de dirección antes de
+                        caer.</p>
+                    <p><strong>Pista:</strong> Añade un <code>RayCast2D</code> hijo de <code>Enemy</code>, algo por
+                        delante del enemigo (por ejemplo <code>x = 20</code>) y apuntando hacia abajo
+                        (<code>Target Position = (0, 24)</code>). En <code>_physics_process</code>, comprueba
+                        <code>if is_on_floor() and not $RayCast2D.is_colliding(): direction *= -1</code> y coloca el
+                        rayo en el lado correcto (<code>$RayCast2D.position.x = 20 * direction</code>). Recuerda que
+                        <code>RayCast2D</code> actualiza su resultado en cada frame de física.</p>
+                    <h3>Reto 4: TileSet con múltiples capas de física (nivel avanzado)</h3>
+                    <p>Crea una segunda capa de física en el TileSet para tiles que <strong>dañen</strong> al jugador
+                        (pinchos, lava). Cuando el jugador toque esos tiles, que pierda vida o reinicie el nivel.</p>
+                    <p><strong>Pista:</strong> En el TileSet, añade otra Physics Layer. Marca los tiles de pinchos con
+                        esa capa. En el script del jugador, usa <code>get_slide_collision_count()</code> para detectar
+                        qué tile ha tocado. Alternativa más sencilla: una capa de <strong>Custom Data</strong> en el
+                        TileSet (por ejemplo <code>danger</code>, de tipo <code>bool</code>) que consultas desde el
+                        script.</p>
+                    <h3>Reto 5: Nivel con varias salas (nivel avanzado)</h3>
+                    <p>Divide el nivel en dos o tres escenas (<code>room1.tscn</code>, <code>room2.tscn</code>) y usa un
+                        <code>Area2D</code> como "puerta" que cambie de escena al tocarla.</p>
+                    <p><strong>Pista:</strong> Llama a
+                        <code>get_tree().change_scene_to_file.call_deferred("res://room2.tscn")</code> desde la señal
+                        <code>body_entered</code> de la puerta. Con <code>call_deferred</code> porque no se puede
+                        cambiar de escena en mitad de un callback de física.</p>
+                    <blockquote>
+                        <p><strong>Advertencia:</strong> <code>change_scene_to_file</code> <strong>elimina
+                                inmediatamente la escena actual</strong> y carga la nueva. Si necesitas conservar datos
+                            entre salas (puntuación, vida), deberás usar una estrategia diferente: guardar los datos en
+                            un <strong>Autoload</strong> (singleton) o en un archivo, o usar
+                            <code>hide()</code>/<code>show()</code> en lugar de cambiar de escena.</p>
+                    </blockquote>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s7">
+                <h2>7. Lista de verificación de entrega</h2>
+                <div class="body">
+                    <ul>
+                        <li><label class="ck"><input type="checkbox"><span><code>level1.tscn</code> existe y contiene
+                                    <code>Terrain</code> (TileMapLayer con TileSet y colisión
+                                    configurada).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>Terrain</code> tiene
+                                    <code>collision_enabled</code> activado; <code>Background</code> lo tiene
+                                    desactivado.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El nivel tiene al menos: suelo continuo, dos
+                                    plataformas a distinta altura, un pozo.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>Player</code> está instanciado en
+                                    <code>level1.tscn</code> y colisiona correctamente con el terreno.</span></label>
+                        </li>
+                        <li><label class="ck"><input type="checkbox"><span><code>Player</code> está en el grupo
+                                    <code>player</code> (visible en el panel Groups).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>Enemy</code> está instanciado en
+                                    <code>level1.tscn</code> y patrulla de izquierda a derecha.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El enemigo tiene un <code>Area2D</code>
+                                    (<code>Hitbox</code>) con <code>monitoring</code> activado y señal
+                                    <code>body_entered</code> conectada.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Al tocar al enemigo, aparece un mensaje en la
+                                    pestaña <strong>Output</strong>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has respondido las preguntas de
+                                    autoevaluación 1 a 7.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has completado el ejercicio de representación
+                                    espacial (sección 4.2).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has leído la tabla comparativa Godot vs Unity
+                                    (sección 5.1).</span></label></li>
+                    </ul>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s8">
+                <h2>8. Problemas frecuentes y soluciones</h2>
+                <div class="body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Problema</th>
+                                <th>Causa probable</th>
+                                <th>Solución</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>El jugador atraviesa el terreno</td>
+                                <td>Los tiles no tienen colisión configurada, o <code>collision_enabled</code> está
+                                    desactivado en la capa</td>
+                                <td>Selecciona <code>Terrain</code> → Inspector → <code>collision_enabled</code> debe
+                                    estar activo. Luego TileSet → Physics Layers → Add Element. En TileSet → Paint →
+                                    Physics Layer 0, marca los tiles del suelo.</td>
+                            </tr>
+                            <tr>
+                                <td>El jugador cae infinitamente</td>
+                                <td>El TileMapLayer no tiene TileSet asignado, o los tiles no tienen colisión</td>
+                                <td>Verifica que <code>Terrain</code> tenga un TileSet en el Inspector. Revisa que los
+                                    tiles del suelo tengan el recuadro azul de colisión.</td>
+                            </tr>
+                            <tr>
+                                <td>El fondo bloquea al jugador</td>
+                                <td><code>Background</code> tiene <code>collision_enabled</code> activo y usa tiles con
+                                    colisión</td>
+                                <td>Selecciona <code>Background</code> → Inspector → desactiva
+                                    <code>collision_enabled</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El enemigo no se mueve</td>
+                                <td>El script no está adjunto a <code>Enemy</code>, o hay un error de sintaxis</td>
+                                <td>Revisa la pestaña <strong>Output</strong> en busca de errores en rojo. Verifica que
+                                    <code>enemy.gd</code> esté en el nodo <code>Enemy</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El enemigo atraviesa el suelo</td>
+                                <td>El enemigo no tiene <code>CollisionShape2D</code> con forma, o la gravedad no se
+                                    aplica</td>
+                                <td>Asegúrate de que <code>Enemy/CollisionShape2D</code> tenga un
+                                    <code>RectangleShape2D</code>. Verifica que el script aplique gravedad.</td>
+                            </tr>
+                            <tr>
+                                <td>La señal <code>body_entered</code> no se dispara</td>
+                                <td>El <code>Player</code> no está en el grupo <code>player</code>, el
+                                    <code>Area2D</code> no tiene <code>CollisionShape2D</code>, o
+                                    <code>monitoring</code> está desactivado</td>
+                                <td>Selecciona <code>Player</code> → Node → Groups → añade <code>player</code>. Verifica
+                                    que <code>Hitbox/CollisionShape2D</code> tenga forma. Comprueba que
+                                    <code>Hitbox</code> tenga <code>monitoring = true</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El fondo se ve delante del terreno</td>
+                                <td><code>Background</code> está debajo de <code>Terrain</code> en el árbol</td>
+                                <td>Arrastra <code>Background</code> <strong>encima</strong> de <code>Terrain</code> en
+                                    el árbol de escena.</td>
+                            </tr>
+                            <tr>
+                                <td>El jugador desaparece detrás del fondo</td>
+                                <td><code>Player</code> está por encima de <code>Background</code> en el árbol</td>
+                                <td>Arrastra <code>Player</code> <strong>debajo</strong> de <code>Terrain</code> (y de
+                                    <code>Background</code>) en el árbol.</td>
+                            </tr>
+                            <tr>
+                                <td><code>TileMapLayer</code> no aparece en el menú de nodos</td>
+                                <td>Estás usando una versión antigua de Godot</td>
+                                <td>Verifica que usas <strong>Godot 4.8 stable</strong>. El nodo <code>TileMap</code>
+                                    está obsoleto desde 4.3; usa <code>TileMapLayer</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>Los tiles aparecen en posiciones raras</td>
+                                <td>El nivel excede el rango de coordenadas de 16 bits (-32768 a 32767)</td>
+                                <td>Reduce el tamaño del nivel. Para un nivel de aula, este límite no debería
+                                    alcanzarse.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s9">
+                <h2>9. Cierre y conexión con la siguiente actividad</h2>
+                <div class="body">
+                    <p>En esta guía has:</p>
+                    <ol>
+                        <li>Construido un <strong>nivel de plataformas</strong> con <code>TileMapLayer</code> y tiles
+                            con colisión.</li>
+                        <li>Integrado al <strong>jugador</strong> en el nivel como escena instanciada.</li>
+                        <li>Creado un <strong>enemigo</strong> que patrulla y detecta colisiones con el jugador.</li>
+                        <li>Analizado la <strong>jerarquía de escena</strong> como representación lógica y espacial.
+                        </li>
+                        <li>Comparado <strong>Godot con Unity</strong> como motores de juego.</li>
+                    </ol>
+                    <p>En la <strong>Act.7.1</strong> añadirás coleccionables (monedas), puntuación, UI (vida,
+                        puntuación), game over/reinicio y un fondo con parallax. El nivel que has construido aquí será
+                        la base sobre la que se añadirán esos elementos.</p>
+                    <blockquote>
+                        <p><strong>Recuerda:</strong> el código de esta guía es una base. Los retos de ampliación son el
+                            espacio donde puedes experimentar. Si algo no funciona, lee el mensaje de la pestaña
+                            <strong>Output</strong> y prueba a cambiar una cosa cada vez.</p>
+                    </blockquote>
+                </div>
+            </section>
+
+<!-- red-guias -->
+<nav class="red-guias" aria-labelledby="red-guias-t">
+  <h2 id="red-guias-t">Sigue tu ruta</h2>
+  <p class="red-guias-lead">Del suelo al nivel: TileMapLayer, enemigos que patrullan y la jerarquía de escena como mapa del juego.</p>
+  <ul class="red-guias-lista">
+    <li><span class="red-guias-tipo">Vuelve</span><a href="../PMDM/PMDM%20-%20ACT%206.1.html">Actividad 6.1 · Primeros pasos con Godot</a><span class="red-guias-motivo">El personaje con movimiento, salto y animación que dejaste en la 6.1.</span></li>
+    <li><span class="red-guias-tipo">También te sirve</span><a href="../guia_git.html">Git para FP</a><span class="red-guias-motivo">Un nivel es un mapa de tiles: el control de versiones es lo que te salva al retocarlo.</span></li>
+  </ul>
+  <p class="red-guias-indice"><a href="../index.html">← Volver al catálogo de guías</a></p>
+</nav>
+<!-- /red-guias -->
+        </main>
+    </div>
+    <script>
+        /* ===== A. Utilidades ===== */
+        const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        /* ===== B. Resaltado de sintaxis mínimo (GDScript y bash) ===== */
+        function hl(s) {
+            return esc(s).replace(/(#.*$)|("[^"\n]*")|(@\w+)|\b(extends|func|var|const|if|elif|else|not|and|or|return|pass|void|float|int|true|false)\b|(-?\b\d+\.?\d*\b)/gm,
+                (m, c, st, a, k, n) => c ? `<i class="c">${c}</i>` : st ? `<i class="s">${st}</i>` : a ? `<i class="a">${a}</i>` : k ? `<i class="k">${k}</i>` : `<i class="n">${n}</i>`)
+        }
+        $$('pre code').forEach(c => {
+            const pre = c.parentElement, box = document.createElement('div'); box.className = 'code'; pre.replaceWith(box); box.appendChild(pre);
+            if (/gdscript|bash/.test(c.className)) c.innerHTML = hl(c.textContent); else pre.classList.add('tree');
+            const b = document.createElement('button'); b.textContent = 'Copiar'; box.appendChild(b);
+            b.onclick = () => navigator.clipboard.writeText(c.textContent).then(() => { b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = 'Copiar', 1400) });
+        });
+        /* ===== C. Secciones plegables + navegación ===== */
+        $$('.sec>h2').forEach(h => h.onclick = () => h.parentElement.classList.toggle('shut'));
+        $$('nav a').forEach(a => a.onclick = () => { const s = $(a.getAttribute('href')); s && s.classList.remove('shut') });
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') == '#' + e.target.id)) }), { rootMargin: '-20% 0px -70% 0px' });
+        $$('.sec').forEach(s => io.observe(s));
+        /* ===== D. Autoevaluaciones: agrupa cada h3 "Autoevaluación" con su contenido ===== */
+        $$('h3').filter(h => h.textContent.startsWith('Autoevaluación')).forEach(h => {
+            const q = document.createElement('div'); q.className = 'quiz'; h.before(q); q.appendChild(h);
+            while (q.nextElementSibling && !/^H[23]$/.test(q.nextElementSibling.tagName)) q.appendChild(q.nextElementSibling);
+        });
+        /* ===== E. Lista de verificación con barra de progreso ===== */
+        const cks = $$('.ck input'), upd = () => { const n = cks.filter(c => c.checked).length; $('#pb').style.width = 100 * n / cks.length + '%'; $('#pt').textContent = n + ' / ' + cks.length };
+        cks.forEach(c => c.onchange = upd); upd();
+        /* ===== F. Stepper del árbol de escena de Level1 ===== */
+        (function () {
+            const host = $('#tree-lab'); if (!host) return;
+            const T = [ // [nombre, tipo, profundidad, color, explicación]
+                ['Level1', 'Node2D', 0, '#93a7ba', 'Raíz del nivel: su origen (0,0) es el origen de coordenadas de todo lo que cuelga de ella.'],
+                ['Background', 'TileMapLayer', 1, '#7fc0f0', 'Capa decorativa. Va primero (arriba) porque lo que está más arriba en el árbol se dibuja detrás. collision_enabled = false.'],
+                ['Terrain', 'TileMapLayer', 1, '#5fe3b1', 'Capa del mundo sólido: sus tiles con Physics Layer 0 son lo único sobre lo que se puede caminar. Se dibuja encima del fondo.'],
+                ['Player', 'instancia de player.tscn', 1, '#ffc93c', 'Entidad controlada. Va después de las capas para dibujarse delante de ellas. Está en el grupo «player».'],
+                ['Camera2D', 'hija de Player', 2, '#478cbf', 'Viaja con el jugador; si colgara de Level1 se quedaría quieta.'],
+                ['Enemy', 'instancia de enemy.tscn', 1, '#ff6b6b', 'Entidad autónoma: patrulla alrededor de su start_position, que es donde lo coloques.'],
+                ['Hitbox', 'Area2D, hija de Enemy', 2, '#ffc93c', 'Detector algo más grande que el enemigo. Emite body_entered cuando un cuerpo entra en su zona.'],
+                ['CollisionShape2D', 'hija de Hitbox', 3, '#7fc0f0', 'Forma del detector (40×40). Sin forma, el Area2D no detecta nada.']];
+            let n = 1; host.innerHTML = '<h4>Construye el árbol de Level1 paso a paso</h4><p class="hint">Avanza y observa qué aporta cada nodo y por qué está en ese sitio. (Los Sprite2D y CollisionShape2D propios de Player y Enemy se omiten para simplificar.)</p><div id="tl"></div><div class="info" id="ti"></div><button class="btn" id="tp">◀ Quitar</button><button class="btn" id="tn">Añadir ▶</button>';
+            function r() { $('#tl').innerHTML = T.slice(0, n).map((t, i) => `<div class="tr" style="padding-left:${t[2] * 26}px;${i == n - 1 ? 'background:rgba(255,201,60,.12)' : ''}"><span class="nd" style="background:${t[3]}"></span>${t[0]}<em>${t[1]}</em></div>`).join(''); const l = T[n - 1]; $('#ti').innerHTML = `<b>${l[0]}</b> — ${l[4]}`; $('#tp').disabled = n < 2; $('#tn').disabled = n >= T.length }
+            $('#tp').onclick = () => { n--; r() }; $('#tn').onclick = () => { n++; r() }; r()
+        })();
+        /* ===== G. Generador de tileset de prueba (descarga tiles.png) ===== */
+        (function () {
+            const host = $('#tgen'); if (!host) return;
+            host.innerHTML = '<h4>Generador de tileset de prueba</h4><p class="hint">Cuatro tiles de 32×32 en una sola imagen: hierba, tierra, piedra y nube. Descárgala e impórtala como Atlas con Tile Size 32×32.</p><canvas id="tc" width="128" height="32" style="width:512px;image-rendering:pixelated"></canvas><br><button class="btn" id="td">⬇ Descargar tiles.png</button>';
+            const c = $('#tc'), x = c.getContext('2d'), R = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h) };
+            R('#8a5a3c', 0, 0, 32, 32); R('#5fe3b1', 0, 0, 32, 8); R('#2f8f6c', 0, 8, 32, 3);          // 0 hierba
+            R('#8a5a3c', 32, 0, 32, 32); R('#6e4630', 40, 10, 6, 6); R('#6e4630', 50, 20, 8, 6);        // 1 tierra
+            R('#7d8a99', 64, 0, 32, 32); R('#5d6977', 64, 14, 32, 2); R('#5d6977', 80, 0, 2, 14); R('#5d6977', 72, 16, 2, 16); // 2 piedra
+            R('#bfe4fb', 96, 0, 32, 32); R('#fff', 100, 8, 14, 8); R('#fff', 108, 4, 12, 8);             // 3 nube
+            $('#td').onclick = () => c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'tiles.png'; a.click() });
+        })();
+        /* ===== H. Laboratorio del nivel: pintar tiles + jugador + enemigo ===== */
+        (function () {
+            const host = $('#lvl'); if (!host) return;
+            const TS = 32, C = 22, R = 10, W = C * TS, H = R * TS, V = { pd: 80, sp: 80 }, O = { coll: true, phys: true, grp: true, mon: true, bgOk: true };
+            const M0 = ['......................', '......................', '......................', '......................', '..............1111...1', '.....................1', '......1111...........1', '.....................1', '11111111111..111111111', '11111111111..111111111'];
+            const OPT = [['coll', 'Terrain · collision_enabled'], ['phys', 'Tiles del suelo con Physics Layer 0'], ['grp', 'Player en el grupo «player»'], ['mon', 'Hitbox · monitoring'], ['bgOk', 'Background encima de Terrain en el árbol']];
+            host.innerHTML = `<h4>Laboratorio del nivel</h4><p class="hint">Haz clic en el lienzo y juega con ← → y Espacio, o pasa a «Pintar» para dibujar tiles. Desmarca una casilla para provocar el fallo correspondiente de la tabla de problemas frecuentes.</p>
+<canvas id="lc" width="${W}" height="${H}" tabindex="0" aria-label="Nivel de prueba"></canvas><div id="lb"></div>
+<div class="grid"><div id="lo"></div><div class="lines" id="out"></div></div><div class="info" id="st"></div>`;
+            $('#lo').innerHTML = `<div class="sl"><label>patrol_distance</label><input type="range" id="pd" min="0" max="400" step="10" value="80"><span id="pdv">80</span></div><div class="sl"><label>patrol_speed</label><input type="range" id="sp" min="20" max="200" step="10" value="80"><span id="spv">80</span></div>` + OPT.map(([k, t]) => `<label class="btn" style="display:block"><input type="checkbox" data-o="${k}" checked> ${t}</label>`).join('');
+            $$('[data-o]', host).forEach(i => i.onchange = () => O[i.dataset.o] = i.checked);
+            ['pd', 'sp'].forEach(k => $('#' + k).oninput = e => { V[k] = +e.target.value; $('#' + k + 'v').textContent = V[k] });
+            const cv = $('#lc'), g = cv.getContext('2d'), K = {}, LOG = []; let map, bg, P, E, mode = 'play', brush = 1, jp = false, down = 0;
+            const log = s => { LOG.push(s); if (LOG.length > 6) LOG.shift(); out() }, out = () => $('#out').innerHTML = '<div style="color:#5fe3b1">Output</div>' + LOG.map(l => `<div>${esc(l)}</div>`).join('');
+            const resetP = () => P = { x: 64, y: 180, w: 24, h: 40, vx: 0, vy: 0 }, resetE = () => E = { x: 512, y: 200, w: 28, h: 28, vx: 0, vy: 0, dir: 1, sx: 512, t: false };
+            function init() { map = M0.map(r => [...r].map(Number)); bg = M0.map((r, y) => [...r].map((c, x) => y >= 6 || (y == 1 && (x >= 2 && x <= 4 || x == 13 || x == 14)) ? 1 : 0)); resetP(); resetE(); LOG.length = 0; out() } init();
+            const B = (t, f) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = f; $('#lb').appendChild(b) };
+            B('▶ Jugar', () => { mode = 'play'; cv.focus() }); B('✏ Pintar', () => mode = 'edit'); B('■ Terreno', () => { mode = 'edit'; brush = 1 }); B('▨ Fondo', () => { mode = 'edit'; brush = 2 }); B('⌫ Borrar', () => { mode = 'edit'; brush = 0 }); B('↺ Restaurar nivel', init);
+            const paint = e => {
+                if (mode != 'edit') return; const r = cv.getBoundingClientRect(), tx = Math.floor((e.clientX - r.left) * W / r.width / TS), ty = Math.floor((e.clientY - r.top) * H / r.height / TS); if (tx < 0 || ty < 0 || tx >= C || ty >= R) return;
+                if (brush == 1) map[ty][tx] = 1; else if (brush == 2) bg[ty][tx] = 1; else map[ty][tx] = bg[ty][tx] = 0
+            };
+            cv.onpointerdown = e => { down = 1; paint(e) }; cv.onpointermove = e => down && paint(e); addEventListener('pointerup', () => down = 0);
+            addEventListener('keydown', e => { if (document.activeElement !== cv) return; if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) { e.preventDefault(); if (e.code == 'Space' && !K.Space) jp = true; K[e.code] = 1 } });
+            addEventListener('keyup', e => { K[e.code] = 0 });
+            /* Física: colisión con los tiles (los bordes laterales del mapa son paredes invisibles) */
+            const solid = (tx, ty) => tx < 0 || tx >= C || (O.coll && O.phys && !!map[ty] && map[ty][tx] == 1);
+            const hit = o => { for (let ty = Math.floor(o.y / TS); ty <= Math.floor((o.y + o.h - .01) / TS); ty++)for (let tx = Math.floor(o.x / TS); tx <= Math.floor((o.x + o.w - .01) / TS); tx++)if (solid(tx, ty)) return 1; return 0 };
+            function move(o, dt) {
+                o.fl = o.wl = false; o.x += o.vx * dt;
+                if (hit(o)) { o.wl = true; o.x = o.vx > 0 ? Math.floor((o.x + o.w) / TS) * TS - o.w - .01 : (Math.floor(o.x / TS) + 1) * TS + .01 }
+                o.y += o.vy * dt;
+                if (hit(o)) { if (o.vy > 0) { o.fl = true; o.y = Math.floor((o.y + o.h) / TS) * TS - o.h - .01 } else o.y = (Math.floor(o.y / TS) + 1) * TS + .01; o.vy = 0 }
+            }
+            function step(dt) {
+                if (mode != 'play') return;
+                const d = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0); P.vx = d * 250; if (jp && P.fl) P.vy = -450; jp = false; P.vy += 1200 * dt; move(P, dt);
+                /* enemy.gd */
+                E.vy += 1200 * dt; E.vx = E.dir * V.sp; if (E.x > E.sx + V.pd) E.dir = -1; else if (E.x < E.sx - V.pd) E.dir = 1; move(E, dt); if (E.wl) E.dir *= -1;
+                const ov = P.x < E.x + E.w + 6 && P.x + P.w > E.x - 6 && P.y < E.y + E.h + 6 && P.y + P.h > E.y - 6; // Hitbox algo mayor que el enemigo
+                if (ov && !E.t && O.mon && O.grp) log('¡El jugador ha tocado al enemigo!'); E.t = ov;
+                if (P.y > H + 300) resetP(); if (E.y > H + 300) resetE();
+                $('#st').textContent = `Player: is_on_floor() = ${P.fl} · Enemy: direction = ${E.dir}, is_on_wall() = ${!!E.wl}`
+            }
+            const layer = (m, fn) => m.forEach((r, y) => r.forEach((v, x) => v && fn(x * TS, y * TS, y)));
+            const dBg = () => layer(bg, (x, y, r) => { g.fillStyle = r >= 6 ? '#35608a' : '#bfe4fb'; g.fillRect(x, y, TS, TS) });
+            const dTr = () => layer(map, (x, y, r) => {
+                g.fillStyle = '#5fe3b1'; g.fillRect(x, y, TS, TS); if (!map[r - 1] || !map[r - 1][x / TS]) { g.fillStyle = '#2f8f6c'; g.fillRect(x, y, TS, 6) }
+                if (O.coll && O.phys) { g.strokeStyle = '#7fc0f0'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, TS - 1, TS - 1) }
+            });
+            function draw() {
+                g.fillStyle = '#16273a'; g.fillRect(0, 0, W, H); O.bgOk ? (dBg(), dTr()) : (dTr(), dBg());
+                g.fillStyle = '#ff6b6b'; g.fillRect(E.x, E.y, E.w, E.h); g.setLineDash([4, 3]); g.strokeStyle = '#ffc93c'; g.strokeRect(E.x - 6, E.y - 6, E.w + 12, E.h + 12); g.setLineDash([]);
+                g.fillStyle = '#ffc93c'; g.fillRect(P.x, P.y, P.w, P.h); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(P.x, P.y, P.w, P.h);
+                if (mode == 'edit') {
+                    g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; for (let i = 1; i < C; i++) { g.beginPath(); g.moveTo(i * TS, 0); g.lineTo(i * TS, H); g.stroke() } for (let i = 1; i < R; i++) { g.beginPath(); g.moveTo(0, i * TS); g.lineTo(W, i * TS); g.stroke() }
+                    g.fillStyle = '#ffc93c'; g.font = '14px JetBrains Mono'; g.fillText('MODO PINTAR — clic o arrastra', 10, 20)
+                }
+            }
+            let last = 0, acc = 0; (function loop(t) { acc += Math.min((t - last) / 1000, .1); last = t; while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60 } draw(); requestAnimationFrame(loop) })(0);
+        })();
+    </script>
+</body>
+
+</html>

@@ -37,6 +37,7 @@
     "IAW/IAW - ACT 3.1.html": "Actividad 3.1 · Personalización integral de WordPress",
     "IAW/IAW - ACT 4.1.html": "Actividad 4.1 · Nextcloud sobre LAMP",
     "IAW/IAW - ACT 5.1.html": "Actividad 5.1 · PHP desde cero: sintaxis, control y funciones",
+    "IAW/IAW - ACT 6.1.html": "Actividad 6.1 · PHP + bases de datos",
     "PMDM/PMDM - UT1 - Kotlin.html": "UT1 · Kotlin desde cero",
     "PMDM/PMDM - UT1 - Android.html": "UT1 · Fundamentos de desarrollo Android",
     "PMDM/PMDM - ACT 1.1.html": "Actividad 1.1 · Android Studio y Kotlin",
@@ -45,7 +46,9 @@
     "PMDM/PMDM - ACT 3.1.html": "Actividad 3.1 · CRUD con Room y DataStore",
     "PMDM/PMDM - ACT 4.1.html": "Actividad 4.1 · Red, Bluetooth y SMS",
     "PMDM/PMDM - ACT 4.2.html": "Actividad 4.2 · Mapas con MapLibre",
-    "PMDM/PMDM - ACT 5.1.html": "Actividad 5.1 · Multimedia en Compose"
+    "PMDM/PMDM - ACT 5.1.html": "Actividad 5.1 · Multimedia en Compose",
+    "PMDM/PMDM - ACT 6.1.html": "Actividad 6.1 · Primeros pasos con Godot",
+    "PMDM/PMDM - ACT 6.2.html": "Actividad 6.2 · Niveles con tiles y enemigos"
   },
 
   "guias": [
@@ -422,11 +425,23 @@
       "lead": "La puerta de entrada a PHP: escribes tus primeras páginas dinámicas sobre un LEMP real (Nginx + PHP-FPM + MariaDB en Docker).",
       "css": { "surface": "--paper", "ink": "--ink", "muted": "--dim", "line": "--line", "accent": "--tomato", "radius": "12px", "dark": false },
       "enlaces": [
+        { "tipo": "continua", "destino": "IAW/IAW - ACT 6.1.html", "motivo": "La 6.1 le da memoria permanente: la base de datos donde todo lo anterior se guarda." },
         { "tipo": "anterior", "destino": "IAW/IAW - ACT 1.1.html", "motivo": "El stack LEMP que levantaste en la 1.1 es el que usa esta actividad (aquí, con PHP dentro)." },
         { "tipo": "anterior", "destino": "IAW/IAW - UT1.html", "motivo": "La teoría de la arquitectura LEMP que da nombre a este stack." },
         { "tipo": "tema", "destino": "guia_php.html", "motivo": "Sintaxis, funciones y tipos de PHP, con la referencia rápida al lado." },
         { "tipo": "tema", "destino": "guia_linux.html", "motivo": "Terminal, contenedores y volúmenes: lo que hay detrás del compose de esta actividad." },
         { "tipo": "tema", "destino": "guia_sql.html", "motivo": "El día que tu PHP necesite guardar datos, esto es lo que hay que saber." }
+      ]
+    },
+    {
+      "fichero": "IAW/IAW - ACT 6.1.html",
+      "lead": "Del script suelto a la aplicación que recuerda: PDO, MySQL, CRUD, seguridad y verificación.",
+      "css": { "surface": "--paper", "ink": "--ink", "muted": "--dim", "line": "--line", "accent": "--tomato", "radius": "12px", "dark": false },
+      "enlaces": [
+        { "tipo": "anterior", "destino": "IAW/IAW - ACT 5.1.html", "motivo": "El PHP que escribiste desde cero en la 5.1 es el que aquí habla con la base de datos." },
+        { "tipo": "tema", "destino": "guia_php.html", "motivo": "Sintaxis, funciones y tipos de PHP: la referencia al lado mientras consultas y guardas datos." },
+        { "tipo": "tema", "destino": "guia_sql.html", "motivo": "El SQL que usa esta actividad, con la referencia rápida al lado." },
+        { "tipo": "tema", "destino": "guia_linux.html", "motivo": "Terminal y contenedores: cuando la conexión falla, el log está en la consola." }
       ]
     },
     {
@@ -517,9 +532,10 @@
     },
     {
       "fichero": "PMDM/PMDM - ACT 5.1.html",
-      "lead": "La actividad que cierra el módulo: MultimediaApp, con reproductor de audio y vídeo, pizarra digital, grabadora y taller de filtros de imagen.",
+      "lead": "MultimediaApp: reproductor de audio y vídeo, pizarra digital, grabadora y taller de filtros de imagen.",
       "css": { "surface": "--panel", "ink": "--ink", "muted": "--mute", "line": "--line", "accent": "--mag", "radius": "12px", "dark": false },
       "enlaces": [
+        { "tipo": "continua", "destino": "PMDM/PMDM - ACT 6.1.html", "motivo": "La 6.1 cambia de motor: tu primer personaje en Godot, con nodos, física y animación." },
         { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 4.2.html", "motivo": "La 4.2 deja la app con la cámara y la ubicación; aquí se le suma el audio, el vídeo y el dibujo." }
         ,
         { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 2.2.html", "motivo": "La 2.2 aporta el NavHost con el que se salta entre reproductor, pizarra y taller." }
@@ -527,6 +543,25 @@
         { "tipo": "tema", "destino": "PMDM/PMDM - ACT 3.1.html", "motivo": "La 3.1 aporta el ViewModel y el StateFlow que aquí exponen el estado de cada pantalla." }
         ,
         { "tipo": "tema", "destino": "PMDM/PMDM - UT1 - Kotlin.html", "motivo": "Coroutines, StateFlow y los callbacks de MediaPlayer: el Kotlin que hace posible todo esto." }
+      ]
+    },
+    {
+      "fichero": "PMDM/PMDM - ACT 6.1.html",
+      "lead": "Tu primer personaje en Godot 4.8: nodos, colisiones, movimiento, salto, animación y el código que lo hace.",
+      "css": { "surface": "--panel", "ink": "--ink", "muted": "--mute", "line": "--line", "accent": "--coin", "radius": "14px", "dark": true },
+      "enlaces": [
+        { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 5.1.html", "motivo": "La 5.1 deja la app en Android; aquí cambias de motor y construyes tu primer personaje." },
+        { "tipo": "continua", "destino": "PMDM/PMDM - ACT 6.2.html", "motivo": "La 6.2 lleva ese personaje a un nivel con tiles y un enemigo que patrulla." },
+        { "tipo": "tema", "destino": "guia_git.html", "motivo": "Un proyecto de Godot son muchos ficheros: versionar y deshacer cambios va al lado." }
+      ]
+    },
+    {
+      "fichero": "PMDM/PMDM - ACT 6.2.html",
+      "lead": "Del suelo al nivel: TileMapLayer, enemigos que patrullan y la jerarquía de escena como mapa del juego.",
+      "css": { "surface": "--panel", "ink": "--ink", "muted": "--mute", "line": "--line", "accent": "--coin", "radius": "14px", "dark": true },
+      "enlaces": [
+        { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 6.1.html", "motivo": "El personaje con movimiento, salto y animación que dejaste en la 6.1." },
+        { "tipo": "tema", "destino": "guia_git.html", "motivo": "Un nivel es un mapa de tiles: el control de versiones es lo que te salva al retocarlo." }
       ]
     }
   ]
