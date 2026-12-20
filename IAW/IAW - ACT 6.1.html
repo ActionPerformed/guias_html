@@ -1955,6 +1955,8 @@ SELECT * FROM alumnos WHERE nombre LIKE '%ana%';</code></pre>
     creado TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );</code></pre>
                         </div>
+                        <p>La anatomía de esta tabla (qué significa cada columna y cada restricción) la tienes
+                            detallada en el <strong>apartado 6.3</strong>, que es donde la vuelves a crear desde PHP.</p>
                     </div>
                 </details>
                 <details class="item plain" open>
@@ -2392,7 +2394,7 @@ foreach ($lineas as $linea) {
                             <pre><code data-lang="php">&lt;?php
 $pdo = new PDO("mysql:host=db;dbname=asir_bd", "root", "root");
 $stmt = $pdo-&gt;query("SELECT nombre FROM alumnos");
-$alumnos = $stmt-&gt;fetchAll(PDO::FETCH_ASSOC);
+$alumnos = $stmt-&gt;fetchAll();
 ?&gt;</code></pre>
                         </div>
                         <p><strong>mysqli:</strong></p>
@@ -2405,6 +2407,12 @@ $result = $conn-&gt;query("SELECT nombre FROM alumnos");
 $alumnos = $result-&gt;fetch_all(MYSQLI_ASSOC);
 ?&gt;</code></pre>
                         </div>
+                        <p><strong>Los dos hacen lo mismo y se leen casi igual.</strong> Cambian tres cosas:
+                            cómo se crea la conexión, cómo se ejecuta la consulta y cómo se llama al método que trae
+                            las filas (<code>fetchAll()</code> en PDO, <code>fetch_all()</code> en mysqli). <strong>PDO
+                            usa <code>fetchAll()</code> sin argumentos porque el modo <code>FETCH_ASSOC</code> ya está
+                            configurado en la conexión</strong> (apartado 5.3); mysqli no tiene esa opción y hay que pedir
+                            el formato en cada llamada.</p>
                     </div>
                 </details>
                 <details class="item ok" open>
@@ -3195,6 +3203,17 @@ foreach ($alumnos as $alumno) {
 }
 ?&gt;</code></pre>
                         </div>
+                        <p><strong>Qué te devuelve:</strong> un <strong>array con una entrada por fila</strong>, y cada
+                            entrada es a su vez un array asociativo (columna → valor), porque en el apartado 5.3
+                            configuramos <code>FETCH_ASSOC</code> como modo por defecto. Por eso puedes escribir
+                            <code>$alumno["nombre"]</code>.</p>
+                        <div class="callout">
+                            <p><b>Y si no hay ninguna fila?</b> <code>fetchAll()</code> devuelve un <strong>array
+                                vacío</strong> (<code>[]</code>), <em>no</em> <code>null</code> ni
+                                <code>false</code>. Por eso el <code>foreach</code> de arriba no se ejecuta ni una vez y
+                                <code>count($alumnos)</code> es 0. Es el caso «no hay resultados» del apartado
+                                11.5.</p>
+                        </div>
                     </div>
                 </details>
                 <details class="item plain" open>
@@ -3215,6 +3234,40 @@ if ($alumno) {
     echo "No existe el alumno con id 1";
 }
 ?&gt;</code></pre>
+                        </div>
+                        <p><strong>Qué te devuelve:</strong> la <strong>primera fila</strong> como array asociativo, o
+                            <strong><code>false</code> si no hay ninguna</strong>. <strong>Ese <code>false</code> es lo
+                            que hace funcionar el <code>if ($alumno)</code> de arriba</strong>: si el alumno con esa id
+                            no existe, <code>$alumno</code> vale <code>false</code> (no es un array vacío) y el
+                            <code>if</code> no entra.</p>
+                        <div class="callout">
+                            <p><b>Cuidado: <code>fetch()</code> consume la fila.</b> Cada llamada devuelve la
+                                <em>siguiente</em> fila que queda. Si la llamas dos veces, la segunda te da otra
+                                (o <code>false</code> si ya no queda ninguna). Por eso, cuando solo te interesa una
+                                fila, la llamas <strong>una vez</strong> y guardas el resultado en una variable.</p>
+                        </div>
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width:22%">Método</th>
+                                        <th style="width:34%">Devuelve</th>
+                                        <th>Si no hay filas</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>fetchAll()</code></td>
+                                        <td>Un array con <strong>todas</strong> las filas</td>
+                                        <td>Array <strong>vacío</strong> (<code>[]</code>)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>fetch()</code></td>
+                                        <td>La <strong>primera</strong> fila (y consume esa fila)</td>
+                                        <td><code>false</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </details>
