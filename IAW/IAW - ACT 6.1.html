@@ -1751,7 +1751,8 @@ FOREIGN KEY (usuario_id) REFERENCES usuarios(id)</code></pre>
                     <div class="glc">
                         <h4>1.7 Índice</h4>
                         <p>Estructura auxiliar que <strong>acelera búsquedas</strong> por una columna. Como el índice
-                            alfabético de un libro.</p>
+                            alfabético de un libro. Por debajo es <strong>búsqueda binaria</strong> (ver el apartado
+                            1.13).</p>
                         <div class="code">
                             <div class="ch"><span>sql</span><span class="cb"><button class="copy">Copiar</button></span>
                             </div>
@@ -1825,6 +1826,57 @@ $stmt-&gt;execute([$nombre]);  // el dato va aquí, separado del SQL</code></pre
                         </div>
                     </details>
                 </div>
+                <details class="item plain" open>
+                    <summary><span class="ttl">1.13 Del lado del algoritmo (puente con Algorítmica)</span></summary>
+                    <div class="ib">
+                        <p>Todo lo que viene desde el apartado 3 es, por debajo, <strong>algoritmia</strong>: MySQL no
+                            es magia, es un programa que <strong>recorre</strong> datos. Si has visto en Algorítmica
+                            cómo se acelera una búsqueda, esta tabla es el puente entre las dos asignaturas.</p>
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width:27%">En Algorítmica</th>
+                                        <th style="width:27%">En esta guía</th>
+                                        <th>El mismo problema con otros nombres</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Búsqueda secuencial</strong>: recorrer uno a uno hasta encontrarlo</td>
+                                        <td><code>SELECT * FROM alumnos WHERE nombre = 'Luis'</code> sin índice</td>
+                                        <td>MySQL recorre <strong>todas</strong> las filas y compara una a una. Con 3
+                                            filas no se nota; con 300 000, sí.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Búsqueda binaria</strong>: ordenar y saltar a la mitad</td>
+                                        <td>Un <strong>índice</strong> (<code>CREATE INDEX</code>)</td>
+                                        <td>El índice es una estructura <strong>ordenada</strong>: MySQL busca la mitad,
+                                            descarta media tabla y repite. De <em>O(n)</em> a <em>O(log n)</em>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Coste</strong> de un algoritmo: cuántas operaciones hace</td>
+                                        <td>La columna <code>rows</code> del <code>EXPLAIN</code></td>
+                                        <td><code>type = ALL</code> es «escaneo secuencial»; <code>type = ref</code> es
+                                            «usa el índice». Es el mismo análisis de coste, con otras palabras.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Traza</strong>: seguir los valores paso a paso</td>
+                                        <td>Las preguntas «¿cuántas veces se ejecuta el <code>foreach</code>?»</td>
+                                        <td>Trazar el algoritmo es lo mismo que ejecutar el programa paso a paso, y
+                                            es la misma técnica que usas para encontrar un error.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="callout">
+                            <p><b>Y hay una diferencia:</b> en Algorítmica el coste lo calculas tú; en una base de
+                                datos lo calcula el <strong>optimizador</strong>, y el <code>EXPLAIN</code> te dice
+                                qué ha decidido. La idea es la misma: <strong>el número de operaciones depende de
+                                cómo accedes a los datos</strong>.</p>
+                        </div>
+                    </div>
+                </details>
             </section>
             <section class="blk" id="s2">
                 <h2><span class="num">2</span>SQL en 10 minutos (el lenguaje de la BD)</h2>
@@ -2297,7 +2349,8 @@ foreach ($lineas as $linea) {
                         <p><strong>Problemas:</strong></p>
                         <ul>
                             <li>Si dos usuarios escriben a la vez, se corrompe.</li>
-                            <li>Para buscar "Luis" hay que recorrer todo el fichero.</li>
+                            <li>Para buscar "Luis" hay que recorrer todo el fichero: es <strong>búsqueda secuencial</strong>, y por eso un
+                                índice lo cambia todo (ver el apartado 1.13).</li>
                             <li>No puedes preguntar "¿cuántos alumnos hay?" sin leerlo entero.</li>
                             <li>No hay tipos de datos ni validación.</li>
                         </ul>
@@ -4641,6 +4694,10 @@ echo "&lt;/pre&gt;";
                             <p><strong>Regla:</strong> si <code>type</code> es <code>ALL</code> y <code>rows</code> es
                                 grande, la consulta es lenta. Añade un <strong>índice</strong> en la columna del
                                 <code>WHERE</code>.</p>
+                        <p>Esto es, exactamente, el <strong>análisis de coste</strong> de un algoritmo: el
+                            optimizador te dice cuántas filas va a leer y con qué estrategia. Si en Algorítmica
+                            comparabas <em>O(n)</em> con <em>O(log n)</em>, aquí comparas <code>ALL</code> con
+                            <code>ref</code> (ver el apartado 1.13).</p>
                         </div>
                     </div>
                 </details>
