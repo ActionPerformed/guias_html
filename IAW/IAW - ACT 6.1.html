@@ -1216,16 +1216,16 @@
                 <a href="#s2" data-t="s2"><b>2</b> SQL en 10 minutos (el lenguaje de la BD)</a>
                 <a href="#lab" data-t="lab"><b>▶</b> Laboratorio SQL</a>
                 <a href="#s3" data-t="s3"><b>3</b> ¿Por qué una base de datos? (Criterio a)</a>
-                <a href="#s4" data-t="s4"><b>4</b> Elegir el conector</a>
+                <a href="#s4" data-t="s4"><b>4</b> Elegir el conector (Criterio b)</a>
                 <a href="#s5" data-t="s5"><b>5</b> Conexión a la base de datos (Criterio c — MÍNIMO)</a>
                 <a href="#s6" data-t="s6"><b>6</b> Crear bases de datos y tablas desde PHP (Criterio d)</a>
-                <a href="#s7" data-t="s7"><b>7</b> Recuperar información</a>
-                <a href="#s8" data-t="s8"><b>8</b> Modificar datos</a>
-                <a href="#s9" data-t="s9"><b>9</b> Relaciones entre tablas</a>
-                <a href="#s10" data-t="s10"><b>10</b> Seguridad</a>
+                <a href="#s7" data-t="s7"><b>7</b> Recuperar información (Criterio e)</a>
+                <a href="#s8" data-t="s8"><b>8</b> Modificar datos (Criterio e)</a>
+                <a href="#s9" data-t="s9"><b>9</b> Relaciones entre tablas (Criterio e)</a>
+                <a href="#s10" data-t="s10"><b>10</b> Seguridad (Criterio f)</a>
                 <a href="#sim" data-t="sim"><b>▶</b> Simulador de inyección</a>
                 <a href="#s11" data-t="s11"><b>11</b> Verificar funcionamiento y rendimiento (Criterio g — MÍNIMO)</a>
-                <a href="#s12" data-t="s12"><b>12</b> Proyecto final integrador (realista)</a>
+                <a href="#s12" data-t="s12"><b>12</b> Proyecto final integrador (opcional)</a>
                 <a href="#s13" data-t="s13"><b>13</b> Rúbrica, autoevaluación, examen práctico y metacognición</a>
                 <a href="#s14" data-t="s14"><b>14</b> Recursos y siguientes pasos</a>
             </nav>
@@ -1539,8 +1539,9 @@ INSERT IGNORE INTO alumnos (nombre, email, edad) VALUES
     ('Luis García', 'luis@ies.es', 22),
     ('María Pérez', 'maria@ies.es', 20);</code></pre>
                         </div>
-                        <p><strong>Paso 4.</strong> Crea <code>php-intro/test_conexion.php</code> en tu carpeta montada
-                            como raíz web:</p>
+                        <p><strong>Paso 4.</strong> Crea <code>test_conexion.php</code> en tu carpeta montada como raíz web
+                            (<strong>todos los scripts de esta guía van en esa misma carpeta</strong>, para que el
+                            <code>require "config.php"</code> de los apartados siguientes los encuentre):</p>
                         <div class="code">
                             <div class="ch"><span>php</span><span class="cb"><button class="copy">Copiar</button></span>
                             </div>
@@ -1561,7 +1562,7 @@ try {
 ?&gt;</code></pre>
                         </div>
                         <p><strong>Paso 5.</strong> Abre
-                            <code>http://localhost:PUERTO/php-intro/test_conexion.php</code> (<code>PUERTO</code> es el
+                            <code>http://localhost:PUERTO/test_conexion.php</code> (<code>PUERTO</code> es el
                             que publicaste en el compose). Debes ver el mensaje de éxito con la versión del servidor.
                         </p>
                         <p><strong>Si algo falla:</strong></p>
@@ -1666,6 +1667,15 @@ try {
                         </div>
                     </div>
                 </details>
+                <div class="callout">
+                    <p><b>Una nota sobre la numeración, para que no te líes:</b> dentro de cada apartado hay
+                        <strong>dos series</strong> de números. Los <strong>contenidos</strong> se numeran 3.1, 3.2,
+                        3.3… y los <strong>ítems evaluables</strong> (Reto, Actividad, Para pensar, Ampliación)
+                        <strong>reinician en .1</strong> dentro del mismo apartado. Por eso existen «3.1 ¿Por qué
+                        una base de datos?» (un contenido) y «3.1 — ¿Por qué no un fichero?» (un reto). <strong>Cuando
+                        la guía te remite a uno, siempre dice de qué tipo es</strong>: «el Reto 8.1», «la Actividad
+                        6.1», «la Ampliación 11.2».</p>
+                </div>
             </section>
             <section class="blk" id="flow">
                 <h2><span class="num">▶</span>Viaje de una petición</h2>
@@ -2561,7 +2571,7 @@ try {
     $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass);
     echo "✅ Conectado";
 } catch (PDOException $e) {
-    die("❌ Error de conexión: " . $e-&gt;getMessage());
+    die("❌ Error de conexión: " . $e-&gt;getMessage());   // die() corta el script aqui
 }
 ?&gt;</code></pre>
                         </div>
@@ -3831,8 +3841,8 @@ $alumnos = $pdo-&gt;query("SELECT * FROM alumnos ORDER BY id")-&gt;fetchAll();
                         <div class="callout">
                             <p><strong>Pruébalo:</strong> inserta un alumno y pulsa F5. El navegador reenvía el
                                 formulario y lo duplica. La solución profesional es <em>Post/Redirect/Get</em>:
-                                <code>header("Location: ..."); exit;</code> tras procesar el POST (te toca aplicarlo en
-                                la Ampliación 8.1).</p>
+                                <code>header("Location: ..."); exit;</code> tras procesar el POST. Lo tienes
+                                aplicado en la solución de la <strong>Actividad 8.1</strong>.</p>
                         </div><label class="done"><input type="checkbox" class="chk"> Probado</label>
                     </div>
                 </details>
@@ -4248,8 +4258,16 @@ if (empty($_SESSION["csrf"])) {
 }</code></pre>
                         </div>
                         <div class="callout">
-                            <p><strong>Nota:</strong> el CSRF completo requiere sesiones, que verás en la próxima
-                                unidad. Aquí lo mencionamos para que sepas que existe.</p>
+                            <p><b>Antes del código, dos palabras sobre las sesiones:</b> una <strong>sesión</strong> es un sitio donde
+                                PHP guarda datos <em>entre páginas</em> (normalmente quién está logueado). Se
+                                abre con <code>session_start()</code> y se usa con <code></code>. <strong>Aquí
+                                solo la necesitas para el token</strong>: el login con sesión es la unidad
+                                siguiente.</p>
+                            <p><b>El código de arriba no lo puedes probar todavía</b>, y es normal: sin sesiones
+                                no hay token que comparar. <strong>Lo que sí debes entender de esta unidad</strong> es
+                                la idea: el servidor manda un secreto en cada formulario y comprueba que vuelve
+                                intacto. Un sitio que no lo hace acepta peticiones que tú no has hecho, como el
+                                <code>borrar.php?id=5</code> del ejemplo de arriba.</p>
                         </div>
                     </div>
                 </details>
@@ -4407,6 +4425,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <ul>
                             <li><code>password_verify()</code> compara la contraseña con el hash almacenado.</li>
                             <li><strong>Nunca</strong> se guarda la contraseña en texto plano.</li>
+                            <li>Un <strong>hash no se puede deshacer</strong>, al revés que un cifrado: no hay
+                                «descifrar la contraseña», solo <strong>comparar</strong>. Por eso, si la tabla
+                                <code>usuarios</code> se filtra, las contraseñas siguen a salvo.</li>
                             <li>El mensaje de error es el <strong>mismo</strong> si el usuario no existe o si la
                                 contraseña es incorrecta (no revelar qué falló).</li>
                         </ul><label class="done"><input type="checkbox" class="chk"> Probado</label>
@@ -4665,6 +4686,8 @@ echo "&lt;/pre&gt;";
 ?&gt;</code></pre>
                         </div>
                         <p><strong><code>EXPLAIN</code></strong> muestra:</p>
+                        <p>(<code>print_r()</code> es el <code>echo</code> de los arrays: vuelca una variable para
+                            ver qué contiene. Aquí la usamos para ver el plan tal cual lo devuelve MySQL.)</p>
                         <div class="tw">
                             <table>
                                 <thead>
@@ -4722,6 +4745,50 @@ echo "&lt;/pre&gt;";
                         </ul>
                     </div>
                 </details>
+                <details class="item plain" open>
+                    <summary><span class="ttl">11.5 Pruebas de funcionamiento: casos límite</span></summary>
+                    <div class="ib">
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Caso</th>
+                                        <th>Qué probar</th>
+                                        <th>Resultado esperado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Insertar con email duplicado</td>
+                                        <td><code>INSERT</code> con email que ya existe</td>
+                                        <td>Error de <code>UNIQUE</code> capturado</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Buscar algo que no existe</td>
+                                        <td><code>SELECT ... WHERE nombre = 'ZZZ'</code></td>
+                                        <td>Array vacío, mensaje "no encontrado"</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Borrar id inexistente</td>
+                                        <td><code>DELETE ... WHERE id = 99999</code></td>
+                                        <td><code>rowCount() = 0</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Campo obligatorio vacío</td>
+                                        <td>Insertar <code>nombre = ""</code></td>
+                                        <td>Lo rechaza <strong>tu validación en PHP</strong> (MySQL acepta la cadena
+                                            vacía: <code>NOT NULL</code> solo rechaza <code>NULL</code>)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>SQL Injection</td>
+                                        <td><code>' OR '1'='1</code></td>
+                                        <td>No devuelve datos (con prepared statement)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
                 <details class="item ok" open>
                     <summary><span class="tag">Reto resuelto</span><span class="ttl">11.1 — Benchmark simple</span>
                     </summary>
@@ -4772,50 +4839,6 @@ echo "Mejora: " . round($tiempoSin / max($tiempoCon, 0.001), 1) . "x";
                         </div>
                         <p><strong>Observa:</strong> con 1000 filas la diferencia puede ser pequeña. Con 100.000 sería
                             dramática.</p><label class="done"><input type="checkbox" class="chk"> Probado</label>
-                    </div>
-                </details>
-                <details class="item plain" open>
-                    <summary><span class="ttl">11.5 Pruebas de funcionamiento: casos límite</span></summary>
-                    <div class="ib">
-                        <div class="tw">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Caso</th>
-                                        <th>Qué probar</th>
-                                        <th>Resultado esperado</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Insertar con email duplicado</td>
-                                        <td><code>INSERT</code> con email que ya existe</td>
-                                        <td>Error de <code>UNIQUE</code> capturado</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Buscar algo que no existe</td>
-                                        <td><code>SELECT ... WHERE nombre = 'ZZZ'</code></td>
-                                        <td>Array vacío, mensaje "no encontrado"</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Borrar id inexistente</td>
-                                        <td><code>DELETE ... WHERE id = 99999</code></td>
-                                        <td><code>rowCount() = 0</code></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Campo obligatorio vacío</td>
-                                        <td>Insertar <code>nombre = ""</code></td>
-                                        <td>Lo rechaza <strong>tu validación en PHP</strong> (MySQL acepta la cadena
-                                            vacía: <code>NOT NULL</code> solo rechaza <code>NULL</code>)</td>
-                                    </tr>
-                                    <tr>
-                                        <td>SQL Injection</td>
-                                        <td><code>' OR '1'='1</code></td>
-                                        <td>No devuelve datos (con prepared statement)</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
                     </div>
                 </details>
                 <details class="item think" open>
@@ -4890,7 +4913,11 @@ echo "Alumnos: $total&lt;br&gt;Última consulta: $ms ms&lt;br&gt;MySQL: " . html
                     <div class="ib">
                         <p>Muestra los alumnos de 10 en 10 con enlaces "Anterior / Siguiente". Pista:
                             <code>SELECT * FROM alumnos ORDER BY id LIMIT ? OFFSET ?</code>, enlazando los dos números
-                            con <code>bindValue(..., PDO::PARAM_INT)</code>.</p><label class="done"><input
+                            con <code>bindValue(..., PDO::PARAM_INT)</code>.</p>
+                        <p><b>Qué es <code>bindValue()</code>:</b> «el parámetro 1 es este valor, y además es un
+                            <em>número entero</em>». El tipo se declara porque, con
+                            <code>EMULATE_PREPARES =&gt; false</code> (apartado 5.3), MySQL no puede deducirlo y los
+                            números del <code>LIMIT</code> tienen que viajar como <code>INT</code> de verdad.</p><label class="done"><input
                                 type="checkbox" class="chk"> Hecho</label>
                         <details class="sol">
                             <summary>Ver solución</summary>
@@ -4920,7 +4947,7 @@ $total = (int) $pdo-&gt;query("SELECT COUNT(*) FROM alumnos")-&gt;fetchColumn();
             <section class="blk" id="s12">
                 <h2><span class="num">12</span>Proyecto final integrador (realista)</h2>
                 <details class="item amp" open>
-                    <summary><span class="tag">Ampliación</span><span class="ttl">Proyecto — "Gestor de incidencias ASIR
+                    <summary><span class="tag">Ampliación</span><span class="ttl">12.1 Proyecto — "Gestor de incidencias ASIR
                             (versión mínima)"</span></summary>
                     <div class="ib">
                         <p>Crea una aplicación que gestione <strong>incidencias</strong> de un aula. Debe incluir:</p>
@@ -5140,7 +5167,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
                 </details>
                 <details class="item amp" open>
-                    <summary><span class="tag">Ampliación</span><span class="ttl">Ampliación del proyecto (opcional,
+                    <summary><span class="tag">Ampliación</span><span class="ttl">12.2 Ampliación del proyecto (opcional,
                             sube nota)</span></summary>
                     <div class="ib">
                         <ul>
@@ -5946,7 +5973,7 @@ try {
             /* ================= JS PROPIO DE ESTA GUÍA ================= */
             /* ---------- Viaje de una petición ---------- */
             var FS = [
-                { a: 'n', c: 'GET /php-intro/listar_alumnos.php', t: 'El navegador pide una página. Solo conoce una URL: no sabe que hay PHP ni MySQL detrás.' },
+                { a: 'n', c: 'GET /listar_alumnos.php', t: 'El navegador pide una página. Solo conoce una URL: no sabe que hay PHP ni MySQL detrás.' },
                 { a: 'p', c: 'Apache → intérprete PHP', t: 'Apache ve la extensión <strong>.php</strong> y entrega el fichero a PHP para que lo ejecute.' },
                 { a: 'p', c: 'new PDO("mysql:host=db;…")', t: 'PHP abre una <strong>conexión</strong> con MySQL: host (el servicio <code>db</code>), usuario, contraseña y base de datos.' },
                 { a: 'm', c: 'SELECT id, nombre FROM alumnos', t: 'PHP envía <strong>SQL</strong>. MySQL es quien lee las tablas y filtra.' },
