@@ -903,6 +903,9 @@
                             trabajo: cuando el jugador vaya a la izquierda, el script volteará el sprite con
                             <code>flip_h</code> (apartado 3.4). Si los llegaras a dibujar mirando a la izquierda,
                             el volteo tendría que ir al revés.</p>
+                        <p>Fíjate en que el personaje va <strong>de perfil</strong> (un solo ojo y el flequillo hacia un
+                            lado): así, al voltearlo, se ve de inmediato que está mirando al otro lado. Un
+                            personaje dibujado de frente, simétrico, no se distinguiría.</p>
                     </div>
                     <h4>Generador de frames</h4>
                     <div class="lab" id="frames">
@@ -1653,9 +1656,11 @@ func _physics_process(delta: float) -&gt; void:
             r(7 + d.arms[0][0], 19 + dy + d.arms[0][1], 4, 9, C.piel);
             r(21 + d.arms[1][0], 19 + dy + d.arms[1][1], 4, 9, C.piel);
             r(12, 10 + dy, 8, 8, C.piel);
+            r(11, 10 + dy, 3, 4, C.piel);
             r(11, 7 + dy, 10, 3, C.pelo);
-            r(14, 13 + dy, 1, 2, C.ojo);
-            r(17, 13 + dy, 1, 2, C.ojo);
+            r(16, 10 + dy, 4, 2, C.pelo);
+            r(17, 13 + dy, 1, 2, C.ojo);   // un solo ojo: el personaje mira a la derecha
+            r(18, 16 + dy, 2, 1, C.ojo);   // la boca, al mismo lado
         }
 
         /* ===== Generador de frames ===== */
