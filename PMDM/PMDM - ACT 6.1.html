@@ -481,6 +481,10 @@
             .grid {
                 grid-template-columns: 1fr
             }
+
+            .sls2 {
+                grid-template-columns: 1fr
+            }
         }
 
         .sl {
@@ -515,11 +519,21 @@
             color: var(--mint)
         }
 
+        .sls2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 26px;
+            margin-top: 12px
+        }
+
         .lines {
             font: 400 13px/1.7 var(--mono);
             background: #0c141c;
             border: 2px solid var(--line);
-            padding: 8px 0
+            padding: 8px 10px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere
         }
 
         .lines div {
@@ -1692,7 +1706,7 @@ func _physics_process(delta: float) -&gt; void:
                 host.innerHTML = `<h4>Laboratorio: juega con player.gd</h4><p class="hint">Haz clic en el lienzo y usa ← → y Espacio. Cambia los valores de <code>@export</code> y la <strong>gravedad del proyecto</strong>, y mira qué línea del script actúa en cada frame. Prueba <code>friction = 0</code> (hielo), suelta el salto antes de llegar arriba o camina hasta el borde del suelo (coyote time).</p>
 <canvas id="cv" width="720" height="300" tabindex="0" aria-label="Simulador del personaje"></canvas>
 <div class="tel"><div id="t1">vel.x 0</div><div id="t2">vel.y 0</div><div id="t3">is_on_floor()</div><div id="t4">y 0</div><div id="t5">coyote 0.00</div><div id="t6">animación idle</div></div>
-<div class="grid"><div id="sls"></div><div class="lines" id="ln"></div></div>
+<div class="sls2" id="sls"></div><div class="lines" id="ln"></div>
 <button class="btn" id="rs">↺ Reiniciar posición</button><label class="btn" style="display:inline-block"><input type="checkbox" id="ag"> Gravedad también en el suelo</label>`;
                 const P = { speed: [300, 0, 600, 10], jump_velocity: [-400, -800, -100, 10], gravedad: [980, 200, 2400, 50], friction: [1500, 0, 3000, 50] }, V = {};
                 $('#sls').innerHTML = Object.entries(P).map(([k, [v, a, b, s]]) => { V[k] = v; return `<div class="sl"><label>${k}</label><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${v}"><span id="v_${k}">${v}</span></div>` }).join('');
