@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Act. 6.1 · Primeros pasos con Godot 4.8</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ===== 1. Variables (cambia aquí la paleta) ===== */
+        :root {
+            --bg: #121c26;
+            --panel: #1a2836;
+            --panel2: #223445;
+            --line: #2e4358;
+            --ink: #e6edf3;
+            --mute: #93a7ba;
+            --godot: #478cbf;
+            --sky: #7fc0f0;
+            --coin: #ffc93c;
+            --mint: #5fe3b1;
+            --coral: #ff6b6b;
+            --head: 'Silkscreen', monospace;
+            --body: 'Rubik', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', monospace
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 16px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 16px/1.65 var(--body);
+            background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-attachment: fixed
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 28, 38, .93);
+            z-index: -1
+        }
+
+        /* ===== 2. Estructura ===== */
+        .wrap {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            max-width: 1180px;
+            margin: 0 auto
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: auto;
+            padding: 22px 16px;
+            border-right: 2px solid var(--line)
+        }
+
+        nav b {
+            font: 700 15px var(--head);
+            color: var(--coin);
+            display: block;
+            margin-bottom: 12px
+        }
+
+        nav a {
+            display: block;
+            color: var(--mute);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-left: 3px solid transparent;
+            font-size: 14px
+        }
+
+        nav a:hover,
+        nav a.on {
+            color: var(--ink);
+            border-color: var(--coin);
+            background: var(--panel)
+        }
+
+        .prog {
+            margin: 18px 0 0;
+            font-size: 13px;
+            color: var(--mute)
+        }
+
+        .bar {
+            height: 10px;
+            background: var(--panel2);
+            margin-top: 6px;
+            border: 2px solid var(--line)
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--mint);
+            transition: width .3s
+        }
+
+        main {
+            padding: 0 28px 80px
+        }
+
+        header.hero {
+            padding: 56px 0 30px
+        }
+
+        header.hero h1 {
+            font: 700 clamp(28px, 5vw, 46px)/1.15 var(--head);
+            margin: 0 0 14px;
+            color: #fff;
+            text-shadow: 4px 4px 0 var(--godot)
+        }
+
+        header.hero p {
+            color: var(--mute);
+            max-width: 60ch;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            display: inline-block;
+            border: 2px solid var(--godot);
+            color: var(--sky);
+            padding: 2px 10px;
+            margin: 0 8px 8px 0;
+            font: 600 13px var(--mono)
+        }
+
+        .run {
+            position: relative;
+            height: 70px;
+            margin-top: 18px;
+            overflow: hidden;
+            border-bottom: 8px solid var(--mint)
+        }
+
+        .run i {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 26px;
+            height: 38px;
+            background: var(--coin);
+            border: 3px solid #fff;
+            animation: go 6s linear infinite
+        }
+
+        .run i::after {
+            content: "";
+            position: absolute;
+            top: 8px;
+            right: 4px;
+            width: 5px;
+            height: 5px;
+            background: #121c26
+        }
+
+        @keyframes go {
+            0% {
+                left: -30px;
+                transform: none
+            }
+
+            20% {
+                transform: translateY(-34px)
+            }
+
+            30% {
+                transform: none
+            }
+
+            60% {
+                transform: translateY(-34px)
+            }
+
+            70%,
+            100% {
+                transform: none
+            }
+
+            100% {
+                left: 100%
+            }
+        }
+
+        /* ===== 3. Secciones (acordeón) ===== */
+        .sec {
+            background: var(--panel);
+            border: 2px solid var(--line);
+            margin: 22px 0;
+            box-shadow: 6px 6px 0 #0b121a
+        }
+
+        .sec>h2 {
+            margin: 0;
+            padding: 16px 20px;
+            font: 700 18px/1.3 var(--head);
+            cursor: pointer;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            color: var(--ink)
+        }
+
+        .sec>h2::after {
+            content: "−";
+            margin-left: auto;
+            color: var(--coin)
+        }
+
+        .sec.shut>h2::after {
+            content: "+"
+        }
+
+        .sec.shut>.body {
+            display: none
+        }
+
+        .body {
+            padding: 4px 22px 22px
+        }
+
+        h3 {
+            font: 700 16px var(--head);
+            color: var(--sky);
+            margin: 30px 0 8px
+        }
+
+        p,
+        li {
+            max-width: 78ch
+        }
+
+        code {
+            font: 500 .9em var(--mono);
+            background: var(--panel2);
+            padding: 1px 6px;
+            color: var(--mint)
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 14px 0;
+            font-size: 14.5px;
+            display: block;
+            overflow-x: auto
+        }
+
+        th {
+            background: var(--godot);
+            color: #fff;
+            text-align: left
+        }
+
+        th,
+        td {
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:nth-child(even) td {
+            background: rgba(255, 255, 255, .03)
+        }
+
+        blockquote {
+            margin: 16px 0;
+            padding: 10px 16px;
+            border-left: 5px solid var(--coin);
+            background: rgba(255, 201, 60, .08)
+        }
+
+        blockquote p {
+            margin: 4px 0
+        }
+
+        hr {
+            display: none
+        }
+
+        /* ===== 4. Código ===== */
+        .code {
+            position: relative;
+            margin: 14px 0
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            background: #0c141c;
+            border: 2px solid var(--line);
+            overflow: auto;
+            font: 400 14px/1.6 var(--mono);
+            tab-size: 4
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: #d6e2ee
+        }
+
+        .code button {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            font: 600 12px var(--mono);
+            background: var(--godot);
+            color: #fff;
+            border: 0;
+            padding: 4px 10px;
+            cursor: pointer
+        }
+
+        .code button:hover {
+            background: var(--sky);
+            color: #0c141c
+        }
+
+        .c {
+            color: #6f8aa3
+        }
+
+        .k {
+            color: #ff8fa3
+        }
+
+        .s {
+            color: #ffd37a
+        }
+
+        .n {
+            color: #8fe3ff
+        }
+
+        .a {
+            color: var(--mint)
+        }
+
+        pre.tree code {
+            color: var(--mint)
+        }
+
+        /* ===== 5. Autoevaluación y checklist ===== */
+        .quiz {
+            border: 2px dashed var(--coin);
+            padding: 6px 18px 14px;
+            margin: 26px 0;
+            background: rgba(255, 201, 60, .05)
+        }
+
+        .quiz h3 {
+            color: var(--coin);
+            margin-top: 12px
+        }
+
+        details {
+            margin-top: 10px;
+            border: 2px solid var(--line);
+            background: var(--panel2)
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 8px 14px;
+            font-weight: 600;
+            color: var(--mint)
+        }
+
+        details[open]>summary {
+            border-bottom: 2px solid var(--line)
+        }
+
+        details>*:not(summary) {
+            margin: 12px 14px
+        }
+
+        .ck {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            cursor: pointer
+        }
+
+        .ck input {
+            accent-color: var(--mint);
+            width: 20px;
+            height: 20px;
+            margin-top: 4px;
+            flex: none
+        }
+
+        ul:has(.ck) {
+            list-style: none;
+            padding: 0
+        }
+
+        ul li:has(.ck) {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .ck:has(input:checked) span {
+            color: var(--mute);
+            text-decoration: line-through
+        }
+
+        /* ===== 6. Widgets ===== */
+        .lab,
+        .stepper {
+            border: 2px solid var(--godot);
+            background: #0f1923;
+            padding: 16px;
+            margin: 22px 0
+        }
+
+        .lab h4,
+        .stepper h4 {
+            margin: 0 0 4px;
+            font: 700 15px var(--head);
+            color: var(--coin)
+        }
+
+        .lab p.hint,
+        .stepper p.hint {
+            margin: 0 0 12px;
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 100%;
+            display: block;
+            background: #16273a;
+            border: 2px solid var(--line);
+            outline: none
+        }
+
+        canvas:focus {
+            border-color: var(--coin)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 14px
+        }
+
+        @media(max-width:860px) {
+            .wrap {
+                grid-template-columns: 1fr
+            }
+
+            nav {
+                display: none
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .sl {
+            display: grid;
+            grid-template-columns: 110px 1fr 64px;
+            gap: 8px;
+            align-items: center;
+            font: 500 13px var(--mono);
+            margin: 4px 0
+        }
+
+        .sl input {
+            accent-color: var(--godot)
+        }
+
+        .tel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+            font: 600 13px var(--mono)
+        }
+
+        .tel div {
+            background: var(--panel2);
+            padding: 6px 8px;
+            border-left: 4px solid var(--godot)
+        }
+
+        .tel .on {
+            border-color: var(--mint);
+            color: var(--mint)
+        }
+
+        .lines {
+            font: 400 13px/1.7 var(--mono);
+            background: #0c141c;
+            border: 2px solid var(--line);
+            padding: 8px 0
+        }
+
+        .lines div {
+            padding: 0 12px;
+            border-left: 4px solid transparent;
+            color: #8ba3b8;
+            white-space: pre
+        }
+
+        .lines div.hot {
+            background: rgba(95, 227, 177, .16);
+            border-color: var(--mint);
+            color: #fff
+        }
+
+        .btn {
+            background: var(--panel2);
+            color: var(--ink);
+            border: 2px solid var(--line);
+            padding: 6px 14px;
+            font: 600 13px var(--mono);
+            cursor: pointer;
+            margin: 8px 8px 0 0
+        }
+
+        .btn:hover {
+            border-color: var(--coin)
+        }
+
+        .tr {
+            padding: 3px 0;
+            font: 500 15px var(--mono)
+        }
+
+        .tr em {
+            font-style: normal;
+            color: var(--mute);
+            font-size: 12px;
+            margin-left: 8px
+        }
+
+        .nd {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 8px;
+            border: 2px solid #fff
+        }
+
+        .info {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--panel2);
+            border-left: 5px solid var(--coin)
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--coin);
+            outline-offset: 2px
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .run i {
+                animation: none;
+                left: 40%
+            }
+
+            html {
+                scroll-behavior: auto
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <nav><b>GODOT 4.8</b><a href="#s0">0. Antes de empezar: ¿por qué Godo</a><a href="#s1">1. Instalación de Godot
+                4.8 y prim</a><a href="#s2">2. El árbol de nodos y la escena p</a><a href="#s3">3. El script del
+                jugador: movimien</a><a href="#s4">4. Comparativa 2D vs 3D en Godot (</a><a href="#s5">5. Retos de
+                ampliación (opcionales</a><a href="#s6">6. Lista de verificación de entreg</a><a href="#s7">7. Problemas
+                frecuentes y solucion</a><a href="#s8">8. Cierre y conexión con la siguie</a>
+            <div class="prog">Lista de verificación<div class="bar"><i id="pb"></i></div><span id="pt">0 / 0</span>
+            </div>
+        </nav>
+        <main>
+            <header class="hero">
+                <div class="chips"><span>DAM</span><span>RA4-a</span><span>Godot 4.8 stable</span><span>Actividad 6.1 ·
+                        1 de 4</span></div>
+                <h1>Tu primer personaje en Godot</h1>
+                <p>Instala el motor, monta un árbol de nodos, programa gravedad, movimiento y salto en GDScript. Es el
+                    primer paso del videojuego de plataformas 2D que terminarás en la cuarta actividad.</p>
+                <div class="run" aria-hidden="true"><i></i></div>
+            </header>
+            <section class="sec" id="s0">
+                <h2>0. Antes de empezar: ¿por qué Godot y no Unity?</h2>
+                <div class="body">
+                    <p>Vas a dedicar muchas horas a aprender un motor de juegos. Elegir bien importa. Estas son las
+                        razones concretas por las que este curso usa <strong>Godot 4.8</strong> en lugar de Unity (o
+                        Unreal).</p>
+                    <h3>0.1 Es ligero y no necesita instalación</h3>
+                    <p>Godot se distribuye como <strong>un único ejecutable portátil</strong>. Lo descargas, lo
+                        descomprimes y lo ejecutas. No hay "Godot Hub", no hay cuenta obligatoria, no hay proceso de
+                        instalación con permisos de administrador. En un aula con ordenadores compartidos, esto
+                        significa que puedes llevar Godot en un USB y trabajar en cualquier máquina en menos de un
+                        minuto.</p>
+                    <p>Unity, en cambio, requiere Unity Hub, cuenta de usuario, y un proceso de instalación que consume
+                        varios gigabytes. Unreal Engine 5 es aún más pesado: su editor y sus requisitos de hardware
+                        están pensados para proyectos 3D de gran escala.</p>
+                    <h3>0.2 Está diseñado para 2D desde el principio</h3>
+                    <p>Godot tiene <strong>soporte nativo para 2D</strong>: física, colisiones, animaciones y
+                        renderizado funcionan sin plugins ni configuraciones adicionales. En Unity, el flujo 2D está
+                        adaptado desde un motor pensado originalmente para 3D; algunos usuarios reportan dificultades al
+                        configurar física y animaciones 2D.</p>
+                    <p>Un estudio comparativo (dato orientativo, no una ley universal) con participantes sin experiencia
+                        previa midió el tiempo para implementar un personaje 2D con movimiento en cuatro direcciones:
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Motor</th>
+                                <th>Tiempo medio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Godot 4</strong></td>
+                                <td><strong>42 minutos</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Unity</td>
+                                <td>67 minutos</td>
+                            </tr>
+                            <tr>
+                                <td>Unreal Engine 5</td>
+                                <td>78 minutos</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>Godot 4 fue el más eficiente en tiempo de desarrollo y complejidad de código para 2D.</p>
+                    <h3>0.3 GDScript es más sencillo que C</h3>
+                    <p>Godot usa <strong>GDScript</strong>, un lenguaje de scripting ligero, integrado en el editor y
+                        con sintaxis cercana a Python. Unity usa C#, un lenguaje más verboso. En la comparación del
+                        estudio, la implementación en Godot requirió <strong>157 líneas de código</strong> frente a
+                        <strong>169 líneas en Unity</strong> para el mismo prototipo (un Flappy Bird).</p>
+                    <p>Para alguien que ya sabe programar (como tú, que vienes de 2º de DAM), GDScript es fácil de leer
+                        y escribir. No necesitas aprender un ecosistema de tipos, interfaces y patrones de C# antes de
+                        ver resultados.</p>
+                    <h3>0.4 Es gratuito y de código abierto, sin condiciones</h3>
+                    <p>Godot es <strong>MIT License</strong>: gratis, sin regalías, sin cuotas por ingresos, sin
+                        obligación de mostrar el logo. Unity tiene planes gratuitos con condiciones (límites de
+                        ingresos, históricamente, obligación de mostrar splash screen en algunas versiones) y ha
+                        cambiado sus términos de licencia varias veces en los últimos años.</p>
+                    <h3>0.5 El árbol de nodos es intuitivo para organizar escenas</h3>
+                    <p>La organización de una escena en Godot es un <strong>árbol de nodos</strong>: cada objeto
+                        (personaje, suelo, cámara, UI) es un nodo, y los nodos se agrupan jerárquicamente. Los
+                        participantes del estudio describieron este sistema como "intuitivo" y destacaron que facilita
+                        el desarrollo para principiantes.</p>
+                    <h3>0.6 La comunidad y la documentación son suficientes para 2D</h3>
+                    <p>Godot tiene documentación oficial completa y específica para 2D, además de una comunidad activa.
+                        Aunque Unity tiene un ecosistema más grande (Asset Store, más tutoriales), para un curso
+                        centrado en 2D los recursos de Godot son más que suficientes.</p>
+                    <h3>Resumen: la elección en una frase</h3>
+                    <blockquote>
+                        <p><strong>Godot 4.8 es el motor más adecuado para este curso porque es ligero, gratuito, está
+                                optimizado para 2D y permite ver resultados funcionales en menos tiempo y con menos
+                                código que Unity o Unreal.</strong></p>
+                    </blockquote>
+                    <h3>Autoevaluación 0</h3>
+                    <p><strong>Pregunta:</strong> Si tuvieras que convencer a un compañero de que use Godot en lugar de
+                        Unity para un proyecto 2D sencillo, ¿qué <strong>dos</strong> razones concretas le darías?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Dos razones válidas entre: (1) Godot no requiere instalación ni cuenta, se ejecuta
+                            directamente; (2) está diseñado para 2D desde el inicio, sin configuraciones extra; (3)
+                            GDScript es más sencillo y requiere menos código que C#; (4) es gratuito sin condiciones ni
+                            regalías; (5) el árbol de nodos es intuitivo para organizar escenas.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s1">
+                <h2>1. Instalación de Godot 4.8 y primer proyecto</h2>
+                <div class="body">
+                    <h3>1.1 Descargar Godot 4.8</h3>
+                    <p>Ve a <strong>godotengine.org/download</strong> y descarga la versión <strong>Standard</strong>
+                        (sin C#) para tu sistema operativo. La versión que usamos es <strong>Godot 4.8 stable</strong>.
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sistema</th>
+                                <th>Qué descargar</th>
+                                <th>Cómo ejecutar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Windows</td>
+                                <td>ZIP <code>Godot_v4.8-stable_win64.exe</code></td>
+                                <td>Descomprime y ejecuta el <code>.exe</code></td>
+                            </tr>
+                            <tr>
+                                <td>Linux</td>
+                                <td>Binario <code>Godot_v4.8-stable_linux.x86_64</code></td>
+                                <td><code>chmod +x</code> y ejecuta desde terminal</td>
+                            </tr>
+                            <tr>
+                                <td>macOS</td>
+                                <td>ZIP con <code>Godot.app</code></td>
+                                <td>Descomprime y arrastra a Aplicaciones</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>Godot <strong>no tiene instalador</strong>. Es un ejecutable portátil. Puedes ponerlo en una
+                        carpeta como <code>C:\Godot\</code> y crear un acceso directo en el escritorio.</p>
+                    <blockquote>
+                        <p><strong>Nota sobre versiones:</strong> Si en el aula se usa una versión anterior (por
+                            ejemplo, 4.6.x o 4.7.x), el código de esta guía funciona igual en la mayoría de los casos.
+                            Sin embargo, se recomienda <strong>4.8 stable</strong> porque es la rama con soporte activo
+                            y la que recibirá correcciones de errores y parches de seguridad. Evita mezclar versiones
+                            entre el aula y tu casa: si el profesor usa 4.8, usa 4.8.</p>
+                    </blockquote>
+                    <h3>1.2 Verificar la instalación (opcional)</h3>
+                    <p>Abre una terminal en la carpeta donde descomprimiste Godot y ejecuta:</p>
+                    <pre><code class="language-bash">./Godot_v4.8-stable_linux.x86_64 --version
+</code></pre>
+                    <p>La respuesta debe ser algo como <code>4.8.stable.official</code>. En Windows, ejecuta el
+                        <code>.exe</code> directamente; si se abre el editor, la instalación funciona.</p>
+                    <h3>1.3 Crear el primer proyecto</h3>
+                    <p>Al abrir Godot por primera vez verás el <strong>Project Manager</strong> (Administrador de
+                        Proyectos). Desde aquí se crean y gestionan los proyectos.</p>
+                    <ol>
+                        <li>Haz clic en <strong>Create</strong> (o <strong>Nuevo proyecto</strong>).</li>
+                        <li><strong>Nombre:</strong> <code>Plataformas2D</code> (o el que prefieras).</li>
+                        <li><strong>Ruta:</strong> elige una carpeta <strong>vacía</strong> en tu disco. Puedes activar
+                            <strong>Create Folder</strong> para que Godot cree una subcarpeta con el nombre del
+                            proyecto.</li>
+                        <li><strong>Renderer:</strong> selecciona <strong>Compatibility</strong> (OpenGL 3.3). Es la
+                            opción más compatible con hardware modesto y más que suficiente para 2D.</li>
+                        <li>Haz clic en <strong>Create &amp; Edit</strong>.</li>
+                    </ol>
+                    <p>Godot crea la carpeta del proyecto con un archivo <code>project.godot</code> y abre el editor.
+                    </p>
+                    <h3>Autoevaluación 1</h3>
+                    <p><strong>Pregunta:</strong> ¿Qué diferencia hay entre el <strong>Project Manager</strong> y el
+                        <strong>editor de Godot</strong>? ¿En cuál de los dos se crea un proyecto nuevo?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>El Project Manager es la ventana inicial que aparece al abrir Godot: sirve para crear,
+                            importar o eliminar proyectos. El editor es la interfaz donde se trabaja dentro de un
+                            proyecto (escenas, scripts, recursos). El proyecto nuevo se crea en el <strong>Project
+                                Manager</strong>, no dentro del editor.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s2">
+                <h2>2. El árbol de nodos y la escena principal</h2>
+                <div class="body">
+                    <h3>2.1 ¿Qué es un nodo?</h3>
+                    <p>En Godot, <strong>todo lo que aparece en el juego es un nodo</strong>: el personaje, el suelo, la
+                        cámara, un texto en pantalla. Cada nodo tiene un tipo (por ejemplo,
+                        <code>CharacterBody2D</code>, <code>Sprite2D</code>, <code>Camera2D</code>) y una serie de
+                        propiedades.</p>
+                    <p>Los nodos se organizan en <strong>árboles jerárquicos</strong>: un nodo padre contiene nodos
+                        hijos. El árbol de la escena principal de tu juego será algo como:</p>
+                    <pre><code>Main (Node2D)
+├── Ground (StaticBody2D)
+│   ├── Sprite2D
+│   └── CollisionShape2D
+└── Player (CharacterBody2D)
+    ├── Sprite2D
+    ├── CollisionShape2D
+    └── Camera2D
+</code></pre>
+                    <p>Esta jerarquía es la <strong>representación lógica y espacial</strong> de la escena: el orden y
+                        la relación padre-hijo determinan cómo se organiza el juego.</p>
+                    <h3>2.2 Crear la escena principal</h3>
+                    <p>Al crear el proyecto, Godot abre una escena vacía llamada <code>Node2D</code>. Vamos a
+                        renombrarla y añadir nodos.</p>
+                    <p><strong>Paso 1: Renombrar la raíz</strong></p>
+                    <p>En el panel <strong>Scene</strong> (Escena), haz clic derecho sobre el nodo <code>Node2D</code> y
+                        selecciona <strong>Rename</strong>. Cámbialo a <code>Main</code>.</p>
+                    <p><strong>Paso 2: Añadir el suelo</strong></p>
+                    <ol>
+                        <li>Haz clic derecho sobre <code>Main</code> → <strong>Add Child Node</strong> (Añadir nodo
+                            hijo).</li>
+                        <li>Busca <code>StaticBody2D</code> y añádelo. Renómbralo a <code>Ground</code>.</li>
+                        <li>Selecciona <code>Ground</code> y añade dos hijos:<ul>
+                                <li><code>Sprite2D</code> (para dibujar el suelo)</li>
+                                <li><code>CollisionShape2D</code> (para detectar colisiones)</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p><strong>Paso 3: Añadir el jugador</strong></p>
+                    <ol>
+                        <li>Haz clic derecho sobre <code>Main</code> → <strong>Add Child Node</strong>.</li>
+                        <li>Busca <code>CharacterBody2D</code> y añádelo. Renómbralo a <code>Player</code>.</li>
+                        <li>Selecciona <code>Player</code> y añade dos hijos:<ul>
+                                <li><code>Sprite2D</code> (para dibujar al personaje)</li>
+                                <li><code>CollisionShape2D</code> (para detectar colisiones)</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p><strong>Paso 4: Añadir la cámara</strong></p>
+                    <ol>
+                        <li>Haz clic derecho sobre <code>Player</code> → <strong>Add Child Node</strong>.</li>
+                        <li>Busca <code>Camera2D</code> y añádelo. Al ser hija de <code>Player</code>, la cámara seguirá
+                            al personaje por el nivel.</li>
+                    </ol>
+                    <p><strong>Paso 5: Colocar los nodos</strong></p>
+                    <p>Selecciona cada nodo y, en el Inspector → <strong>Transform → Position</strong>, escribe:
+                        <code>Ground</code> → <code>(576, 580)</code> y <code>Player</code> → <code>(576, 380)</code>.
+                        Así el jugador empieza en el aire, sobre el suelo, y cae al arrancar.</p>
+                    <div id="tree-lab" class="stepper"></div>
+
+                    <p>Tu árbol debe verse así:</p>
+                    <pre><code>Main
+├── Ground (StaticBody2D)
+│   ├── Sprite2D
+│   └── CollisionShape2D
+└── Player (CharacterBody2D)
+    ├── Sprite2D
+    ├── CollisionShape2D
+    └── Camera2D
+</code></pre>
+                    <h3>2.3 Configurar las colisiones</h3>
+                    <p>Cada <code>CollisionShape2D</code> necesita una <strong>forma</strong> para definir su área de
+                        colisión. Sin forma, el nodo no detecta nada.</p>
+                    <p><strong>Para Ground:</strong></p>
+                    <ol>
+                        <li>Selecciona <code>Ground/CollisionShape2D</code>.</li>
+                        <li>En el Inspector (panel derecho), busca <strong>Shape</strong> y haz clic en
+                            <code>&lt;empty&gt;</code>.</li>
+                        <li>Selecciona <strong>New RectangleShape2D</strong>.</li>
+                        <li>En el Inspector, ajusta <strong>Size</strong> a <code>(1000, 40)</code> aproximadamente (un
+                            suelo ancho).</li>
+                    </ol>
+                    <p><strong>Para Player:</strong></p>
+                    <ol>
+                        <li>Selecciona <code>Player/CollisionShape2D</code>.</li>
+                        <li>En <strong>Shape</strong>, selecciona <strong>New RectangleShape2D</strong>.</li>
+                        <li>Ajusta <strong>Size</strong> a <code>(32, 48)</code> (un personaje más alto que ancho).</li>
+                    </ol>
+                    <h3>2.4 Añadir sprites (o placeholders)</h3>
+                    <p>Si no tienes imágenes, puedes usar <strong>PlaceholderTexture2D</strong> para ver algo en
+                        pantalla. Las colisiones funcionarán igual aunque no se vea nada.</p>
+                    <ol>
+                        <li>Selecciona <code>Ground/Sprite2D</code>.</li>
+                        <li>En el Inspector, busca <strong>Texture</strong> y haz clic en <code>&lt;empty&gt;</code> →
+                            <strong>New PlaceholderTexture2D</strong>.</li>
+                        <li>Ajusta <strong>Size</strong> a <code>(1000, 40)</code>.</li>
+                    </ol>
+                    <p>Repite para <code>Player/Sprite2D</code> con tamaño <code>(32, 48)</code>.</p>
+                    <blockquote>
+                        <p><strong>Nota:</strong> Un <code>PlaceholderTexture2D</code> se ve como un rectángulo de color
+                            gris. Es suficiente para probar el movimiento y las colisiones. Más adelante puedes
+                            reemplazarlo por un sprite real.</p>
+                    </blockquote>
+                    <h3>Autoevaluación 2</h3>
+                    <p><strong>Pregunta:</strong> ¿Por qué un <code>CharacterBody2D</code> necesita un
+                        <code>CollisionShape2D</code> hijo para poder colisionar con el suelo? ¿Qué pasaría si no lo
+                        tuviera?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Porque el <code>CharacterBody2D</code> por sí solo no tiene una forma física definida. El
+                            <code>CollisionShape2D</code> es el que proporciona el área de colisión (un rectángulo, un
+                            círculo, etc.) que el motor usa para detectar contactos. Sin él, el nodo no tiene forma y el
+                            motor no puede determinar si choca con otro objeto; el personaje atravesaría el suelo.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s3">
+                <h2>3. El script del jugador: movimiento y salto</h2>
+                <div class="body">
+                    <h3>3.1 Crear el script</h3>
+                    <ol>
+                        <li>Selecciona el nodo <code>Player</code> en el árbol.</li>
+                        <li>Haz clic en el icono <strong>Attach Script</strong> (el símbolo de pergamino con un
+                            <code>+</code>) en la parte superior del panel Scene, o haz clic derecho sobre
+                            <code>Player</code> → <strong>Attach Script</strong>.</li>
+                        <li>Godot te preguntará por el nombre del archivo. Déjalo como <code>player.gd</code>.</li>
+                        <li>Haz clic en <strong>Create</strong>.</li>
+                    </ol>
+                    <p>Godot 4.8 <strong>no te deja en blanco</strong>: al adjuntar el script a un
+                        <code>CharacterBody2D</code>, genera por ti una plantilla que <strong>ya funciona</strong>:</p>
+                    <pre><code class="language-gdscript">extends CharacterBody2D
+
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -400.0
+
+
+func _physics_process(delta: float) -&gt; void:
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Handle jump.
+	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var direction := Input.get_axis("ui_left", "ui_right")
+	if direction:
+		velocity.x = direction * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+
+	move_and_slide()
+</code></pre>
+                    <div class="info">
+                        <p><b>Para antes de escribir nada: esa plantilla ya es un jugador que se mueve y salta.</b> Si
+                            guardas y pulsas <strong>F5</strong> ahora mismo, tu personaje camina con las flechas y salta
+                            con el espacio. <strong>Lo que harás en el resto del apartado es entenderla y mejorarla</strong>,
+                            no escribirla de cero: partir de un código que funciona es la mejor forma de aprender qué
+                            hace cada línea.</p>
+                    </div>
+                    <p>Y fíjate en dos detalles de la plantilla, porque los explicas más abajo:</p>
+                    <ul>
+                        <li>El movimiento está en <code>_physics_process</code>, y no en <code>_process</code>
+                            (apartado 3.2).</li>
+                        <li>La gravedad la pone el motor con <code>get_gravity()</code>, y los números del
+                            movimiento son <strong>constantes</strong> (<code>const SPEED</code>,
+                            <code>const JUMP_VELOCITY</code>): se pueden leer, pero no se pueden cambiar desde el
+                            Inspector.</li>
+                    </ul>
+                    <h3>3.2 Entender <code>_physics_process</code> vs <code>_process</code></h3>
+                    <p>Godot tiene dos funciones principales que se ejecutan automáticamente en cada frame:</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Función</th>
+                                <th>Cuándo se ejecuta</th>
+                                <th>Para qué sirve</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>_process(delta)</code></td>
+                                <td>Cada frame renderizado</td>
+                                <td>Animaciones, UI, lógica que no depende de física</td>
+                            </tr>
+                            <tr>
+                                <td><code>_physics_process(delta)</code></td>
+                                <td>A intervalo fijo (por defecto 60 veces/segundo)</td>
+                                <td>Movimiento, colisiones, física</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>Para el movimiento del jugador usaremos <strong><code>_physics_process</code></strong> porque el
+                        movimiento y las colisiones deben ser estables y predecibles. La documentación oficial de Godot
+                        recomienda explícitamente manejar el movimiento de <code>CharacterBody2D</code> en
+                        <code>_physics_process()</code>.</p>
+                    <h3>3.3 ¿<code>move_and_slide()</code> o <code>move_and_collide()</code>?</h3>
+                    <p>Godot ofrece dos funciones para mover un <code>CharacterBody2D</code>:</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Función</th>
+                                <th>Qué hace</th>
+                                <th>Cuándo usarla</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>move_and_collide(velocity * delta)</code></td>
+                                <td>Mueve el cuerpo y <strong>detiene</strong> el movimiento al chocar</td>
+                                <td>Cuando quieres control total sobre la respuesta a colisiones</td>
+                            </tr>
+                            <tr>
+                                <td><code>move_and_slide()</code></td>
+                                <td>Mueve el cuerpo y <strong>resuelve colisiones automáticamente</strong> (se desliza
+                                    por paredes, se detiene en el suelo)</td>
+                                <td>Para movimiento de personajes en plataformas, shooters, etc.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><code>move_and_slide()</code> es la opción habitual para un personaje de plataformas porque
+                        <strong>recalcula <code>velocity</code> internamente</strong> cuando choca con el entorno: si el
+                        personaje está en el suelo, la velocidad vertical se resetea a cero; si choca con una pared, se
+                        desliza. Esto es exactamente lo que necesitas para un platformer.</p>
+                    <h3>3.4 Código completo del movimiento</h3>
+                    <p>Vamos a <strong>ampliar la plantilla</strong> en dos cosas. El resto se queda como Godot lo
+                        escribió, porque ya está bien:</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Qué</th>
+                                <th>En la plantilla</th>
+                                <th>En el nuestro</th>
+                                <th>Por qué</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Velocidad y salto</td>
+                                <td><code>const SPEED</code>, <code>const JUMP_VELOCITY</code></td>
+                                <td><code>@export var speed</code>, <code>@export var jump_velocity</code></td>
+                                <td>Con <code>@export</code> aparecen en el <strong>Inspector</strong>: los ajustas
+                                    sin tocar el código.</td>
+                            </tr>
+                            <tr>
+                                <td>Frenado</td>
+                                <td><code>move_toward(velocity.x, 0, SPEED)</code> (frena de golpe)</td>
+                                <td><code>move_toward(velocity.x, 0, friction * delta)</code></td>
+                                <td>Con rozamiento el personaje <strong>frena poco a poco</strong> en vez de pararse
+                                    en seco.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="info">
+                        <p><b>La gravedad no la cambiamos, y es a propósito.</b> La plantilla usa
+                            <code>get_gravity()</code>, que devuelve la gravedad que tiene el <strong>proyecto</strong> en
+                            sus ajustes (Project Settings → Physics → 2D → Default Gravity). <strong>Respetarla es lo
+                            correcto</strong>: la gravedad es una decisión del juego entero, no de cada personaje, y si
+                            cada script se inventara la suya acabarías con dos verdades distintas (la del proyecto y la
+                            del script) que además se desincronizan en cuanto alguien cambia un ajuste.</p>
+                        <p><b>¿Y si un personaje necesita otra gravedad?</b> Entonces sí: defines
+                            <code>@export var gravity</code> y multiplicas solo en la vertical
+                            (<code>velocity.y += gravity * delta</code>). Es un caso real —un enemigo que flota, una
+                            bola que cae más despacio—, pero para el jugador normal la del proyecto vale.</p>
+                    </div>
+                    <p>El resultado es este código:</p>
+                    <pre><code class="language-gdscript">extends CharacterBody2D
+
+# Velocidad de movimiento horizontal (píxeles por segundo)
+@export var speed: float = 300.0
+
+# Fuerza del salto (píxeles por segundo hacia arriba)
+@export var jump_velocity: float = -400.0
+
+# Rozamiento al soltar la tecla (píxeles por segundo al cuadrado)
+@export var friction: float = 1500.0
+
+func _physics_process(delta: float) -&gt; void:
+	# 1. Aplicar la gravedad del proyecto si el personaje no está en el suelo
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# 2. Saltar si se pulsa la acción &quot;ui_accept&quot; y el personaje está en el suelo
+	if Input.is_action_just_pressed(&quot;ui_accept&quot;) and is_on_floor():
+		velocity.y = jump_velocity
+
+	# 3. Leer la dirección horizontal (izquierda/derecha)
+	var direction := Input.get_axis(&quot;ui_left&quot;, &quot;ui_right&quot;)
+
+	# 4. Aplicar velocidad horizontal
+	if direction != 0:
+		velocity.x = direction * speed
+	else:
+		velocity.x = move_toward(velocity.x, 0, friction * delta)
+
+	# 5. Mover el personaje y resolver colisiones
+	move_and_slide()
+</code></pre>
+                    <div class="info">
+                        <p><b>Un detalle de formato:</b> Godot indenta GDScript con <strong>tabuladores</strong>. Si
+                            editas la plantilla, mantén el mismo tipo de sangría en todo el fichero: si mezclas
+                            tabuladores y espacios, Godot te avisa con «inconsistent indentation».</p>
+                    </div>
+                    <h3>3.5 Explicación línea por línea</h3>
+                    <p><strong><code>@export var speed: float = 300.0</code></strong></p>
+                    <p><code>@export</code> hace que la variable aparezca en el Inspector, para que puedas ajustarla sin
+                        tocar el código. <code>float</code> indica que es un número decimal. <code>friction</code>
+                        controla lo rápido que frena el personaje al soltar la tecla.</p>
+                    <div class="info">
+                        <p><b>Por qué la plantilla usa <code>const</code> y nosotros <code>@export var</code>:</b> las
+                            dos cosas sirven para lo mismo —guardar un número que se usa en el movimiento—, pero una
+                            <strong>constante</strong> es fija para siempre y una <strong>variable exportada</strong>
+                            se puede cambiar desde el Inspector sin tocar el código. Para un prototipo, da igual; para un
+                            juego con distintos personajes (un tanque que no puede correr, una nave que corre el doble),
+                            lo que quieres es poder cambiarlo por nodo.</p>
+                    </div>
+                    <div id="lab" class="lab"></div>
+
+                    <p><strong><code>if not is_on_floor(): velocity += get_gravity() * delta</code></strong></p>
+                    <p><code>is_on_floor()</code> es una función de <code>CharacterBody2D</code> que devuelve
+                        <code>true</code> si el cuerpo está tocando el suelo. Si no está en el suelo, aplicamos
+                        gravedad: <code>velocity.y</code> aumenta (recuerda: en 2D, el eje Y positivo apunta
+                        <strong>hacia abajo</strong>). <code>delta</code> es el tiempo transcurrido desde el frame
+                        anterior; multiplicar por <code>delta</code> hace que la gravedad sea independiente de la
+                        velocidad de frames.</p>
+                    <p><code>get_gravity()</code> devuelve la gravedad que tiene el <strong>proyecto</strong> en sus ajustes
+                        (Project Settings → Physics → 2D → Default Gravity). Dos detalles importantes:</p>
+                    <ul>
+                        <li>Se aplica al <strong>vector entero</strong> (<code>velocity +=</code>), no solo a la parte
+                            vertical. Así, si algún día tu juego tiene gravedad lateral, funciona sin tocar el código.</li>
+                        <li>Todos los personajes del juego comparten el mismo valor, y se cambia en un único sitio: los
+                            ajustes del proyecto. Por eso aquí no la cambiamos.</li>
+                    </ul>
+                    <p><strong><code>if Input.is_action_just_pressed("ui_accept") and is_on_floor():</code></strong></p>
+                    <p><code>ui_accept</code> es una acción predefinida en Godot que corresponde a
+                        <strong>Espacio</strong> o <strong>Enter</strong>. <code>is_action_just_pressed</code> devuelve
+                        <code>true</code> solo en el frame exacto en que se pulsa la tecla. La condición
+                        <code>and is_on_floor()</code> impide saltar en el aire (no hay doble salto).</p>
+                    <p><strong><code>var direction := Input.get_axis("ui_left", "ui_right")</code></strong></p>
+                    <p><code>Input.get_axis</code> devuelve un valor entre <code>-1</code> y <code>1</code>:
+                        <code>-1</code> si se pulsa izquierda, <code>1</code> si se pulsa derecha, <code>0</code> si no
+                        se pulsa ninguna. <code>ui_left</code> y <code>ui_right</code> corresponden a las flechas
+                        izquierda/derecha.</p>
+                    <p><strong><code>move_and_slide()</code></strong></p>
+                    <p>Esta función de <code>CharacterBody2D</code> mueve el cuerpo según <code>velocity</code> y
+                        <strong>resuelve las colisiones automáticamente</strong>: si el personaje choca con el suelo, se
+                        detiene; si choca con una pared, se desliza. Es la función clave que hace que el movimiento sea
+                        físico y no una simple teletransportación.</p>
+                    <h3>3.6 Probar la escena</h3>
+                    <ol>
+                        <li>Guarda el script (<code>Ctrl+S</code>).</li>
+                        <li>Guarda la escena (<code>Ctrl+S</code> sobre la escena, o <code>Scene → Save Scene</code>).
+                            Godot te pedirá un nombre; usa <code>main.tscn</code>.</li>
+                        <li>Pulsa <strong>F5</strong> (o el botón de Play). Godot te preguntará qué escena usar como
+                            principal; selecciona <code>main.tscn</code>.</li>
+                        <li>Usa las <strong>flechas izquierda/derecha</strong> para moverte y <strong>Espacio</strong>
+                            para saltar.</li>
+                    </ol>
+                    <p>Si el personaje no se mueve o atraviesa el suelo, revisa:
+                        - Que el <code>CollisionShape2D</code> del <code>Player</code> tenga una forma asignada.
+                        - Que el <code>CollisionShape2D</code> del <code>Ground</code> tenga una forma asignada.
+                        - Que el script esté adjunto al nodo <code>Player</code> (no a otro).</p>
+                    <h3>Autoevaluación 3</h3>
+                    <p><strong>Pregunta:</strong> En el código, ¿por qué la gravedad se aplica solo cuando
+                        <code>not is_on_floor()</code>? ¿Qué pasaría si la aplicáramos siempre?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Porque solo cae quien está en el aire. En la práctica, <code>move_and_slide()</code> anula la
+                            velocidad contra el suelo, así que aplicarla siempre también funcionaría (el laboratorio de
+                            la sección 3 lo demuestra con su casilla). Condicionarla hace el código más legible y
+                            predecible: expresa la intención y evita valores residuales en <code>velocity.y</code> si
+                            <code>is_on_floor()</code> cambia entre frames.</p>
+                    </details>
+                    <h3>Autoevaluación 4 (lectura de código)</h3>
+                    <p><strong>Pregunta:</strong> Observa esta línea del script:</p>
+                    <pre><code class="language-gdscript">velocity.x = move_toward(velocity.x, 0, friction * delta)
+</code></pre>
+                    <p>¿Qué crees que hace <code>move_toward</code> y por qué se usa en el bloque <code>else</code>
+                        (cuando no se pulsa ninguna dirección)?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p><code>move_toward(a, b, paso)</code> acerca <code>a</code> hacia <code>b</code> como mucho
+                            <code>paso</code> unidades por llamada, sin pasarse. Aquí acerca <code>velocity.x</code> a
+                            <code>0</code> en <code>friction * delta</code> por frame: con <code>friction = 1500</code>
+                            y 60 fps son 25 px/s por frame, así que desde 300 tarda unos 12 frames (0,2 s) en parar:
+                            frenada suave. Con un paso igual a la velocidad máxima pararía en un solo frame, y con
+                            <code>friction = 0</code> nunca frenaría (como en hielo). Está en el <code>else</code>
+                            porque solo debe frenar cuando no hay dirección; si la hay, la velocidad se impone
+                            directamente.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s4">
+                <h2>4. Comparativa 2D vs 3D en Godot (RA4-a)</h2>
+                <div class="body">
+                    <p>Aunque este curso se centra en 2D, el criterio RA4-a pide identificar los elementos de la
+                        arquitectura de un juego <strong>2D y 3D</strong>. Esta sección cubre ese requisito mediante
+                        comparación y observación, sin que tengas que desarrollar un juego 3D.</p>
+                    <h3>4.1 Tipos de nodo equivalentes</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Función</th>
+                                <th>Nodo 2D</th>
+                                <th>Nodo 3D</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Cuerpo físico con movimiento</td>
+                                <td><code>CharacterBody2D</code></td>
+                                <td><code>CharacterBody3D</code></td>
+                            </tr>
+                            <tr>
+                                <td>Cuerpo estático (suelo, paredes)</td>
+                                <td><code>StaticBody2D</code></td>
+                                <td><code>StaticBody3D</code></td>
+                            </tr>
+                            <tr>
+                                <td>Detección de área</td>
+                                <td><code>Area2D</code></td>
+                                <td><code>Area3D</code></td>
+                            </tr>
+                            <tr>
+                                <td>Dibujo de imagen</td>
+                                <td><code>Sprite2D</code></td>
+                                <td><code>MeshInstance3D</code></td>
+                            </tr>
+                            <tr>
+                                <td>Cámara</td>
+                                <td><code>Camera2D</code></td>
+                                <td><code>Camera3D</code></td>
+                            </tr>
+                            <tr>
+                                <td>Forma de colisión</td>
+                                <td><code>CollisionShape2D</code></td>
+                                <td><code>CollisionShape3D</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h3>4.2 Diferencias clave</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aspecto</th>
+                                <th>2D</th>
+                                <th>3D</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Espacio de coordenadas</td>
+                                <td>X (horizontal), Y (vertical, <strong>positivo hacia abajo</strong>)</td>
+                                <td>X, Y, Z (Y positivo hacia arriba)</td>
+                            </tr>
+                            <tr>
+                                <td>Renderizado</td>
+                                <td>Un plano (píxeles)</td>
+                                <td>Mallas, materiales, luces</td>
+                            </tr>
+                            <tr>
+                                <td>Complejidad</td>
+                                <td>Menor</td>
+                                <td>Mayor (iluminación, cámaras, profundidad)</td>
+                            </tr>
+                            <tr>
+                                <td>Nodos por objeto</td>
+                                <td>2-3 (cuerpo + sprite + colisión)</td>
+                                <td>4-6 (cuerpo + malla + colisión + luz + material)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h3>4.3 Observación de una escena 3D (ejercicio en clase)</h3>
+                    <p>Tu profesor te mostrará una escena 3D de ejemplo en Godot 4.8. Obsérvala y responde:</p>
+                    <ol>
+                        <li>¿Qué tipo de nodo es el equivalente 3D del <code>CharacterBody2D</code> que usaste?</li>
+                        <li>¿Cuántos nodos tiene el objeto 3D de ejemplo? ¿Cuáles son?</li>
+                        <li>¿En qué dirección apunta el eje Y en la escena 3D? ¿Es igual que en tu escena 2D?</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>No se requiere modificar la escena 3D.</strong> El objetivo es que identifiques la
+                            correspondencia entre nodos 2D y 3D y comprendas que la arquitectura es análoga, aunque el
+                            3D añade complejidad.</p>
+                    </blockquote>
+                    <h3>Autoevaluación 5</h3>
+                    <p><strong>Pregunta:</strong> Si tuvieras que convertir tu escena 2D en una escena 3D mínima, ¿qué
+                        nodos cambiarías y por cuáles? Nombra al menos tres cambios.</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Tres cambios válidos: (1) <code>CharacterBody2D</code> → <code>CharacterBody3D</code>; (2)
+                            <code>Sprite2D</code> → <code>MeshInstance3D</code>; (3) <code>CollisionShape2D</code> →
+                            <code>CollisionShape3D</code>; (4) <code>Camera2D</code> → <code>Camera3D</code>; (5)
+                            <code>StaticBody2D</code> → <code>StaticBody3D</code>. También habría que ajustar el código
+                            (el eje Y cambia de dirección, <code>move_and_slide()</code> funciona igual pero en 3D).</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s5">
+                <h2>5. Retos de ampliación (opcionales)</h2>
+                <div class="body">
+                    <p>Si terminas antes o quieres profundizar, prueba alguno de estos retos. <strong>No son
+                            obligatorios</strong> para superar la actividad.</p>
+                    <h3>Reto 1: Salto variable (nivel básico)</h3>
+                    <p>Ahora mismo el salto tiene una fuerza fija. Modifica el código para que, si el jugador
+                        <strong>suelta la tecla de salto antes de alcanzar la altura máxima</strong>, el personaje salte
+                        menos.</p>
+                    <p><strong>Pista:</strong> Usa <code>Input.is_action_just_released("ui_accept")</code> y reduce
+                        <code>velocity.y</code> cuando se suelte (por ejemplo, multiplicándolo por 0.5), pero solo si
+                        <code>velocity.y &lt; 0</code>, es decir, mientras aún sube.</p>
+                    <h3>Reto 2: Coyote time (nivel intermedio)</h3>
+                    <p>El "coyote time" permite al jugador saltar durante un breve instante (por ejemplo, 0.1 segundos)
+                        <strong>después de haber dejado el suelo</strong>. Esto hace que el salto se sienta más justo en
+                        los bordes de las plataformas.</p>
+                    <p><strong>Pista:</strong> Lleva un temporizador (<code>var coyote_timer: float = 0.0</code>) que se
+                        reinicie mientras <code>is_on_floor()</code> sea <code>true</code>. En cada frame, si no está en
+                        el suelo, decrementa el temporizador. Permite saltar si <code>coyote_timer &gt; 0</code> en
+                        lugar de <code>is_on_floor()</code>.</p>
+                    <h3>Reto 3: Buffer de salto (nivel intermedio)</h3>
+                    <p>El "buffer de salto" permite que, si el jugador pulsa saltar <strong>justo antes de tocar el
+                            suelo</strong>, el salto se ejecute en cuanto aterrice.</p>
+                    <p><strong>Pista:</strong> Guarda un temporizador cuando se pulse <code>ui_accept</code>, y si el
+                        personaje toca el suelo antes de que expire, salta automáticamente.</p>
+                    <h3>Reto 4: Animación de sprite (nivel avanzado)</h3>
+                    <p>Sustituye el <code>PlaceholderTexture2D</code> por un <code>AnimatedSprite2D</code> con al menos
+                        dos animaciones: <code>idle</code> (quieto) y <code>run</code> (corriendo). Cambia la animación
+                        según <code>velocity.x</code>.</p>
+                    <p><strong>Pista:</strong> Necesitarás descargar o crear dos o tres frames de sprite. En el script,
+                        usa <code>$AnimatedSprite2D.play("run")</code> o <code>.play("idle")</code> según la velocidad.
+                    </p>
+                    <h3>Reto 5: Doble salto (nivel avanzado)</h3>
+                    <p>Permite que el personaje salte una segunda vez en el aire.</p>
+                    <p><strong>Pista:</strong> Lleva un contador de saltos restantes
+                        (<code>var jumps_left: int = 2</code>) que se reinicie al tocar el suelo
+                        (<code>if is_on_floor(): jumps_left = 2</code>). Al saltar, decrementa el contador.</p>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s6">
+                <h2>6. Lista de verificación de entrega</h2>
+                <div class="body">
+                    <p>Antes de dar por terminada la actividad, comprueba que tu proyecto cumple:</p>
+                    <ul>
+                        <li><label class="ck"><input type="checkbox"><span>Godot <strong>4.8 stable</strong> está
+                                    instalado y el proyecto <code>Plataformas2D</code> existe.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>La escena <code>main.tscn</code> contiene los
+                                    nodos <code>Main</code>, <code>Ground</code>, <code>Player</code> y
+                                    <code>Camera2D</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>Ground</code> y <code>Player</code>
+                                    tienen <code>CollisionShape2D</code> con forma asignada.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El script <code>player.gd</code> está adjunto
+                                    al nodo <code>Player</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El personaje se mueve con las flechas
+                                    izquierda/derecha.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El personaje salta con Espacio (o Enter) solo
+                                    cuando está en el suelo.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El personaje no atraviesa el
+                                    suelo.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has respondido las preguntas de
+                                    autoevaluación (0 a 5) en tu cuaderno o documento.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has observado la escena 3D de ejemplo e
+                                    identificado al menos tres equivalencias de nodos.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has completado la tabla comparativa 2D/3D
+                                    (sección 4.1 y 4.2) como evidencia de RA4-a.</span></label></li>
+                    </ul>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s7">
+                <h2>7. Problemas frecuentes y soluciones</h2>
+                <div class="body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Problema</th>
+                                <th>Causa probable</th>
+                                <th>Solución</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>El personaje no se mueve</td>
+                                <td>El script no está adjunto a <code>Player</code>, o hay un error de sintaxis</td>
+                                <td>Revisa la pestaña <strong>Output</strong> (Salida) en busca de errores en rojo.
+                                    Verifica que <code>player.gd</code> esté en <code>Player</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El personaje atraviesa el suelo</td>
+                                <td>Falta <code>CollisionShape2D</code> o no tiene forma</td>
+                                <td>Selecciona <code>Ground/CollisionShape2D</code> y
+                                    <code>Player/CollisionShape2D</code>; asegúrate de que <strong>Shape</strong> no
+                                    esté <code>&lt;empty&gt;</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El personaje cae infinitamente</td>
+                                <td>La gravedad se aplica pero no hay suelo con colisión</td>
+                                <td>Verifica que <code>Ground</code> tenga <code>StaticBody2D</code> +
+                                    <code>CollisionShape2D</code> con forma.</td>
+                            </tr>
+                            <tr>
+                                <td>El salto no funciona</td>
+                                <td><code>ui_accept</code> no está configurado, o el personaje no está en el suelo</td>
+                                <td>Prueba con <strong>Espacio</strong>. Si no, ve a <strong>Project → Project Settings
+                                        → Input Map</strong> y verifica que <code>ui_accept</code> tenga una tecla
+                                    asignada.</td>
+                            </tr>
+                            <tr>
+                                <td>El personaje se mueve solo hacia la izquierda</td>
+                                <td><code>direction</code> está recibiendo un valor negativo constante</td>
+                                <td>Revisa que no haya una tecla "izquierda" pulsada por error, o que el código no tenga
+                                    un <code>velocity.x = -speed</code> fijo.</td>
+                            </tr>
+                            <tr>
+                                <td>La escena no se ejecuta con F5</td>
+                                <td>No hay escena principal definida</td>
+                                <td>Godot te pregunta al pulsar F5; selecciona <code>main.tscn</code>. Si no pregunta,
+                                    ve a <strong>Project → Project Settings → Application → Run → Main Scene</strong> y
+                                    selecciona <code>main.tscn</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>Error "Mixed use of tabs and spaces"</td>
+                                <td>Mezcla de tabuladores y espacios en <code>player.gd</code></td>
+                                <td>Usa siempre <strong>Tab</strong> para indentar, o
+                                    <code>Edit → Convert Indent to Tabs</code> en el editor de scripts.</td>
+                            </tr>
+                            <tr>
+                                <td>El personaje patina sin frenar</td>
+                                <td><code>friction</code> es 0 o muy baja</td>
+                                <td>Sube <code>friction</code> en el Inspector del nodo <code>Player</code> (valor
+                                    orientativo: 1500).</td>
+                            </tr>
+                            <tr>
+                                <td>Godot no arranca en el aula</td>
+                                <td>Versión descargada incorrecta o falta de permisos</td>
+                                <td>Verifica que descargaste la versión <strong>Standard</strong> (no.NET) para tu
+                                    sistema. En Linux, ejecuta <code>chmod +x</code> sobre el binario.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s8">
+                <h2>8. Cierre y conexión con la siguiente actividad</h2>
+                <div class="body">
+                    <p>En esta guía has:</p>
+                    <ol>
+                        <li>Instalado <strong>Godot 4.8 stable</strong> y creado un proyecto 2D.</li>
+                        <li>Construido un árbol de nodos con suelo, jugador y cámara.</li>
+                        <li>Configurado colisiones con <code>CollisionShape2D</code>.</li>
+                        <li>Escrito un script en GDScript que aplica gravedad, lee input y mueve al personaje con
+                            <code>move_and_slide()</code>.</li>
+                        <li>Identificado las correspondencias entre nodos 2D y 3D (RA4-a).</li>
+                    </ol>
+                    <p>En la <strong>Act.6.2</strong> construirás un nivel con <code>TileMapLayer</code>, añadirás
+                        enemigos simples y explorarás la jerarquía de escena como representación espacial del juego.</p>
+                    <blockquote>
+                        <p><strong>Recuerda:</strong> el código de esta guía es una base. Los retos de ampliación son el
+                            espacio donde puedes experimentar y hacer tuyo el proyecto. Si algo no funciona, el error es
+                            parte del aprendizaje: lee el mensaje de la pestaña <strong>Output</strong> y prueba a
+                            cambiar una cosa cada vez.</p>
+                    </blockquote>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        /* ===== A. Utilidades ===== */
+        const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        /* ===== B. Resaltado de sintaxis mínimo (GDScript y bash) ===== */
+        function hl(s) {
+            return esc(s).replace(/(#.*$)|("[^"\n]*")|(@\w+)|\b(extends|func|var|const|if|elif|else|not|and|or|return|pass|void|float|int|true|false)\b|(-?\b\d+\.?\d*\b)/gm,
+                (m, c, st, a, k, n) => c ? `<i class="c">${c}</i>` : st ? `<i class="s">${st}</i>` : a ? `<i class="a">${a}</i>` : k ? `<i class="k">${k}</i>` : `<i class="n">${n}</i>`)
+        }
+        $$('pre code').forEach(c => {
+            const pre = c.parentElement, box = document.createElement('div'); box.className = 'code'; pre.replaceWith(box); box.appendChild(pre);
+            if (/gdscript|bash/.test(c.className)) c.innerHTML = hl(c.textContent); else pre.classList.add('tree');
+            const b = document.createElement('button'); b.textContent = 'Copiar'; box.appendChild(b);
+            b.onclick = () => navigator.clipboard.writeText(c.textContent).then(() => { b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = 'Copiar', 1400) });
+        });
+        /* ===== C. Secciones plegables + navegación ===== */
+        $$('.sec>h2').forEach(h => h.onclick = () => h.parentElement.classList.toggle('shut'));
+        $$('nav a').forEach(a => a.onclick = () => { const s = $(a.getAttribute('href')); s && s.classList.remove('shut') });
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') == '#' + e.target.id)) }), { rootMargin: '-20% 0px -70% 0px' });
+        $$('.sec').forEach(s => io.observe(s));
+        /* ===== D. Autoevaluaciones: agrupa cada h3 "Autoevaluación" con su contenido ===== */
+        $$('h3').filter(h => h.textContent.startsWith('Autoevaluación')).forEach(h => {
+            const q = document.createElement('div'); q.className = 'quiz'; h.before(q); q.appendChild(h);
+            while (q.nextElementSibling && !/^H[23]$/.test(q.nextElementSibling.tagName)) q.appendChild(q.nextElementSibling);
+        });
+        /* ===== E. Lista de verificación con barra de progreso ===== */
+        const cks = $$('.ck input'), upd = () => { const n = cks.filter(c => c.checked).length; $('#pb').style.width = 100 * n / cks.length + '%'; $('#pt').textContent = n + ' / ' + cks.length };
+        cks.forEach(c => c.onchange = upd); upd();
+        /* ===== F. Stepper del árbol de nodos ===== */
+        (function () {
+            const host = $('#tree-lab'); if (!host) return;
+            const T = [ // [nombre, tipo, profundidad, color, explicación]
+                ['Main', 'Node2D', 0, '#93a7ba', 'Raíz de la escena: agrupa todo el nivel. Un Node2D solo aporta posición, rotación y escala.'],
+                ['Ground', 'StaticBody2D', 1, '#5fe3b1', 'Cuerpo estático: las físicas lo tratan como inmóvil (suelo, paredes).'],
+                ['Sprite2D', 'hijo de Ground', 2, '#ff6b6b', 'Dibuja el suelo. Solo es visual: no participa en la física.'],
+                ['CollisionShape2D', 'hijo de Ground', 2, '#7fc0f0', 'Define la forma física (RectangleShape2D 1000×40). Sin forma, el suelo no existe para el motor.'],
+                ['Player', 'CharacterBody2D', 1, '#ffc93c', 'Cuerpo que mueves tú con código (velocity + move_and_slide).'],
+                ['Sprite2D', 'hijo de Player', 2, '#ff6b6b', 'Dibuja al personaje (PlaceholderTexture2D 32×48).'],
+                ['CollisionShape2D', 'hijo de Player', 2, '#7fc0f0', 'Cuerpo físico del personaje (RectangleShape2D 32×48).'],
+                ['Camera2D', 'hijo de Player', 2, '#478cbf', 'Al ser hija de Player, la cámara lo sigue por el nivel automáticamente.']];
+            let n = 1; host.innerHTML = '<h4>Construye el árbol paso a paso</h4><p class="hint">Avanza y observa qué aporta cada nodo y por qué está donde está.</p><div id="tl"></div><div class="info" id="ti"></div><button class="btn" id="tp">◀ Quitar</button><button class="btn" id="tn">Añadir ▶</button>';
+            function r() { $('#tl').innerHTML = T.slice(0, n).map((t, i) => `<div class="tr" style="padding-left:${t[2] * 26}px;${i == n - 1 ? 'background:rgba(255,201,60,.12)' : ''}"><span class="nd" style="background:${t[3]}"></span>${t[0]}<em>${t[1]}</em></div>`).join(''); const l = T[n - 1]; $('#ti').innerHTML = `<b>${l[0]}</b> — ${l[4]}`; $('#tp').disabled = n < 2; $('#tn').disabled = n >= T.length }
+            $('#tp').onclick = () => { n--; r() }; $('#tn').onclick = () => { n++; r() }; r()
+        })();
+        /* ===== G. Laboratorio de física: réplica exacta de player.gd ===== */
+        (function () {
+            const host = $('#lab'); if (!host) return;
+            host.innerHTML = `<h4>Laboratorio: juega con player.gd</h4><p class="hint">Haz clic en el lienzo y usa ← → y Espacio. Cambia los valores de <code>@export</code> y la <strong>gravedad del proyecto</strong>, y mira qué línea del script actúa en cada frame. Prueba <code>friction = 0</code> (hielo) o camina hasta el borde del suelo.</p>
+<canvas id="cv" width="720" height="300" tabindex="0" aria-label="Simulador del personaje"></canvas>
+<div class="tel"><div id="t1">vel.x 0</div><div id="t2">vel.y 0</div><div id="t3">is_on_floor()</div><div id="t4">y 0</div></div>
+<div class="grid"><div id="sls"></div><div class="lines" id="ln"></div></div>
+<button class="btn" id="rs">↺ Reiniciar posición</button><label class="btn" style="display:inline-block"><input type="checkbox" id="ag"> Gravedad también en el suelo</label>`;
+            const P = { speed: [300, 0, 600, 10], jump_velocity: [-400, -800, -100, 10], gravedad: [980, 200, 2400, 50], friction: [1500, 0, 3000, 50] }, V = {};
+            $('#sls').innerHTML = Object.entries(P).map(([k, [v, a, b, s]]) => { V[k] = v; return `<div class="sl"><label>${k}</label><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${v}"><span id="v_${k}">${v}</span></div>` }).join('');
+            Object.keys(P).forEach(k => $('#s_' + k).oninput = e => { V[k] = +e.target.value; $('#v_' + k).textContent = V[k] });
+            const L = ['if not is_on_floor():  velocity += get_gravity() * delta', 'if just_pressed("ui_accept") and is_on_floor():  velocity.y = jump_velocity', 'var direction := Input.get_axis("ui_left","ui_right")', 'if direction != 0:  velocity.x = direction * speed', 'else:  velocity.x = move_toward(velocity.x, 0, friction * delta)', 'move_and_slide()'];
+            $('#ln').innerHTML = L.map(l => `<div>${esc(l)}</div>`).join(''); const rows = $$('#ln div');
+            const cv = $('#cv'), g = cv.getContext('2d'), K = {}, GX = -500, GW = 1000, FY = 240; let p, jp = false;
+            const reset = () => { p = { x: 0, y: -120, vx: 0, vy: 0 } }; reset(); $('#rs').onclick = reset;
+            addEventListener('keydown', e => { if (document.activeElement !== cv) return; if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) { e.preventDefault(); if (e.code == 'Space' && !K.Space) jp = true; K[e.code] = 1 } });
+            addEventListener('keyup', e => { K[e.code] = 0 });
+            const mt = (a, b, d) => a < b ? Math.min(a + d, b) : Math.max(a - d, b);
+            function step(dt) {
+                const fl = p.y >= 0 && p.x + 16 > GX && p.x - 16 < GX + GW, hot = [0, 0, 1, 0, 0, 1], dir = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0);
+                if (!fl || $('#ag').checked) { p.vy += V.gravedad * dt; hot[0] = 1 }
+                if (jp && fl) { p.vy = V.jump_velocity; hot[1] = 1 } jp = false;
+                if (dir) { p.vx = dir * V.speed; hot[3] = 1 } else { p.vx = mt(p.vx, 0, V.friction * dt); hot[4] = 1 }
+                const oy = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
+                if (p.vy >= 0 && oy <= 0 && p.y >= 0 && p.x + 16 > GX && p.x - 16 < GX + GW) { p.y = 0; p.vy = 0 }
+                if (p.y > 700) reset();
+                rows.forEach((r, i) => r.classList.toggle('hot', !!hot[i]));
+                $('#t1').textContent = 'vel.x ' + p.vx.toFixed(0); $('#t2').textContent = 'vel.y ' + p.vy.toFixed(0); $('#t4').textContent = 'y ' + (-p.y).toFixed(0);
+                const f = $('#t3'); f.textContent = 'is_on_floor() ' + (fl ? 'true' : 'false'); f.className = fl ? 'on' : ''
+            }
+            function draw() {
+                const w = cv.width, cx = w / 2 - p.x; g.clearRect(0, 0, w, 300); g.strokeStyle = '#223445'; g.lineWidth = 1;
+                for (let x = ((cx % 48) + 48) % 48; x < w; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 300); g.stroke() }
+                g.fillStyle = '#5fe3b1'; g.fillRect(GX + cx, FY, GW, 40); g.fillStyle = '#2f8f6c'; g.fillRect(GX + cx, FY + 40, GW, 4);
+                g.fillStyle = '#ffc93c'; g.fillRect(w / 2 - 16, FY + p.y - 48, 32, 48); g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(w / 2 - 16, FY + p.y - 48, 32, 48);
+                g.fillStyle = '#121c26'; g.fillRect(w / 2 + (K.ArrowLeft ? -12 : 4), FY + p.y - 40, 8, 8)
+            }
+            let last = 0, acc = 0; (function loop(t) { acc += Math.min((t - last) / 1000, .1); last = t; while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60 } draw(); requestAnimationFrame(loop) })(0);
+        })();
+    </script>
+</body>
+
+</html>
