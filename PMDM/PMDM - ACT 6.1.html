@@ -791,7 +791,7 @@
 │   ├── Sprite2D
 │   └── CollisionShape2D
 └── Player (CharacterBody2D)
-    ├── Sprite2D
+    ├── AnimatedSprite2D
     ├── CollisionShape2D
     └── Camera2D
 </code></pre>
@@ -819,7 +819,8 @@
                         <li>Haz clic derecho sobre <code>Main</code> → <strong>Add Child Node</strong>.</li>
                         <li>Busca <code>CharacterBody2D</code> y añádelo. Renómbralo a <code>Player</code>.</li>
                         <li>Selecciona <code>Player</code> y añade dos hijos:<ul>
-                                <li><code>Sprite2D</code> (para dibujar al personaje)</li>
+                                <li><code>AnimatedSprite2D</code> (para dibujar al personaje, con sus
+                                    animaciones)</li>
                                 <li><code>CollisionShape2D</code> (para detectar colisiones)</li>
                             </ul>
                         </li>
@@ -842,7 +843,7 @@
 │   ├── Sprite2D
 │   └── CollisionShape2D
 └── Player (CharacterBody2D)
-    ├── Sprite2D
+    ├── AnimatedSprite2D
     ├── CollisionShape2D
     └── Camera2D
 </code></pre>
@@ -864,22 +865,57 @@
                         <li>En <strong>Shape</strong>, selecciona <strong>New RectangleShape2D</strong>.</li>
                         <li>Ajusta <strong>Size</strong> a <code>(32, 48)</code> (un personaje más alto que ancho).</li>
                     </ol>
-                    <h3>2.4 Añadir sprites (o placeholders)</h3>
-                    <p>Si no tienes imágenes, puedes usar <strong>PlaceholderTexture2D</strong> para ver algo en
-                        pantalla. Las colisiones funcionarán igual aunque no se vea nada.</p>
+                                        <h3>2.4 El sprite del personaje (idle y run)</h3>
+                    <p>El <code>Player</code> necesita un sprite con <strong>dos animaciones</strong>:
+                        <code>idle</code> (quieto, <strong>2 frames</strong>) y <code>run</code> (corriendo,
+                        <strong>4 frames</strong>). Para no depender de descargar imágenes de ningún sitio, esta guía
+                        te incluye un <strong>generador</strong> que te dibuja los seis frames y te los descarga
+                        como PNG.</p>
                     <ol>
-                        <li>Selecciona <code>Ground/Sprite2D</code>.</li>
-                        <li>En el Inspector, busca <strong>Texture</strong> y haz clic en <code>&lt;empty&gt;</code> →
-                            <strong>New PlaceholderTexture2D</strong>.</li>
-                        <li>Ajusta <strong>Size</strong> a <code>(1000, 40)</code>.</li>
+                        <li><strong>Descarga los seis frames</strong> del generador de más abajo y guárdalos en la
+                            carpeta <code>res://frames/</code> del proyecto (en el explorador de archivos de Godot,
+                            <em>Create Folder</em>).</li>
+                        <li>Selecciona el nodo <code>Player</code> y <strong>borra</strong> su hijo
+                            <code>Sprite2D</code>: a partir de ahora el personaje se dibuja con un
+                            <code>AnimatedSprite2D</code>.</li>
+                        <li>Añade un nodo hijo: clic derecho sobre <code>Player</code> →
+                            <strong>Add Child Node</strong> → <strong>AnimatedSprite2D</strong>. Y
+                            <strong>renómbralo a <code>AnimatedSprite2D</code></strong> (es exactamente el nombre
+                            que busca el script del apartado 3).</li>
+                        <li>En el Inspector, <strong>SpriteFrames</strong> → <code>&lt;empty&gt;</code> →
+                            <strong>New SpriteFrames</strong>.</li>
+                        <li>En el panel <strong>SpriteFrames</strong> (abajo, junto al canvas) con la animación
+                            <code>default</code> seleccionada, pulsa <strong>Add Frame from Image</strong> seis
+                            veces y elige, <strong>en este orden</strong>: <code>idle_1.png</code>,
+                            <code>idle_2.png</code>, <code>run_1.png</code>, <code>run_2.png</code>,
+                            <code>run_3.png</code>, <code>run_4.png</code>.</li>
+                        <li>Renombra la animación <code>default</code>: doble clic sobre su nombre → escribe
+                            <code>idle</code>.</li>
+                        <li>Con el botón <strong>+</strong> de las animaciones, crea una nueva y llámala
+                            <code>run</code>. Selecciona los cuatro frames de carrera (los 3, 4, 5 y 6) y pulsa
+                            <strong>Add Frame (Existing)</strong>: se copiarán a la animación <code>run</code>.</li>
+                        <li>Marca <strong>Loop</strong> en las dos animaciones (el botón del reloj) y pon su
+                            velocidad: <strong>6 FPS</strong> para <code>idle</code> y <strong>12 FPS</strong> para
+                            <code>run</code>.</li>
                     </ol>
-                    <p>Repite para <code>Player/Sprite2D</code> con tamaño <code>(32, 48)</code>.</p>
-                    <blockquote>
-                        <p><strong>Nota:</strong> Un <code>PlaceholderTexture2D</code> se ve como un rectángulo de color
-                            gris. Es suficiente para probar el movimiento y las colisiones. Más adelante puedes
-                            reemplazarlo por un sprite real.</p>
-                    </blockquote>
-                    <h3>Autoevaluación 2</h3>
+                    <div class="info">
+                        <p><b>Los frames se dibujan mirando a la derecha.</b> Es una convención que te ahorra
+                            trabajo: cuando el jugador vaya a la izquierda, el script volteará el sprite con
+                            <code>flip_h</code> (apartado 3.4). Si los llegaras a dibujar mirando a la izquierda,
+                            el volteo tendría que ir al revés.</p>
+                    </div>
+                    <h4>Generador de frames</h4>
+                    <div class="lab" id="frames">
+                        <div class="lb">
+                            <h4>Generador de frames del personaje</h4>
+                            <p class="hint">Estos son los seis frames que vas a usar: dos de <code>idle</code> y cuatro
+                                de <code>run</code>. Pulsa el botón de cada uno para descargarlo como PNG y guárdalos
+                                en <code>res://frames/</code>.</p>
+                            <canvas id="frTira" width="192" height="48"></canvas>
+                            <div class="grid" id="frBotones"></div>
+                        </div>
+                    </div>
+<h3>Autoevaluación 2</h3>
                     <p><strong>Pregunta:</strong> ¿Por qué un <code>CharacterBody2D</code> necesita un
                         <code>CollisionShape2D</code> hijo para poder colisionar con el suelo? ¿Qué pasaría si no lo
                         tuviera?</p>
@@ -1004,48 +1040,94 @@ func _physics_process(delta: float) -&gt; void:
                         <strong>recalcula <code>velocity</code> internamente</strong> cuando choca con el entorno: si el
                         personaje está en el suelo, la velocidad vertical se resetea a cero; si choca con una pared, se
                         desliza. Esto es exactamente lo que necesitas para un platformer.</p>
-                    <h3>3.4 Código completo del movimiento</h3>
-                    <p>Vamos a <strong>ampliar la plantilla</strong> en dos cosas. El resto se queda como Godot lo
-                        escribió, porque ya está bien:</p>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Qué</th>
-                                <th>En la plantilla</th>
-                                <th>En el nuestro</th>
-                                <th>Por qué</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Velocidad y salto</td>
-                                <td><code>const SPEED</code>, <code>const JUMP_VELOCITY</code></td>
-                                <td><code>@export var speed</code>, <code>@export var jump_velocity</code></td>
-                                <td>Con <code>@export</code> aparecen en el <strong>Inspector</strong>: los ajustas
-                                    sin tocar el código.</td>
-                            </tr>
-                            <tr>
-                                <td>Frenado</td>
-                                <td><code>move_toward(velocity.x, 0, SPEED)</code> (frena de golpe)</td>
-                                <td><code>move_toward(velocity.x, 0, friction * delta)</code></td>
-                                <td>Con rozamiento el personaje <strong>frena poco a poco</strong> en vez de pararse
-                                    en seco.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div class="info">
-                        <p><b>La gravedad no la cambiamos, y es a propósito.</b> La plantilla usa
-                            <code>get_gravity()</code>, que devuelve la gravedad que tiene el <strong>proyecto</strong> en
-                            sus ajustes (Project Settings → Physics → 2D → Default Gravity). <strong>Respetarla es lo
-                            correcto</strong>: la gravedad es una decisión del juego entero, no de cada personaje, y si
-                            cada script se inventara la suya acabarías con dos verdades distintas (la del proyecto y la
-                            del script) que además se desincronizan en cuanto alguien cambia un ajuste.</p>
-                        <p><b>¿Y si un personaje necesita otra gravedad?</b> Entonces sí: defines
-                            <code>@export var gravity</code> y multiplicas solo en la vertical
-                            (<code>velocity.y += gravity * delta</code>). Es un caso real —un enemigo que flota, una
-                            bola que cae más despacio—, pero para el jugador normal la del proyecto vale.</p>
+                                        <h3>3.4 Animación: <code>idle</code> y <code>run</code></h3>
+                    <p>Un <code>AnimatedSprite2D</code> no tiene una imagen: tiene un <strong>SpriteFrames</strong>,
+                        que es una biblioteca de <strong>animaciones</strong>, y cada animación es una lista de
+                        <strong>frames</strong> (imágenes) que se van mostrando seguidas. En el Inspector,
+                        <code>SpriteFrames</code> es esa biblioteca: a la izquierda las animaciones, a la derecha
+                        los frames de la animación seleccionada.</p>
+                    <div class="tw">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Animación</th>
+                                    <th>Frames</th>
+                                    <th>Velocidad</th>
+                                    <th>Cuándo se reproduce</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>idle</code></td>
+                                    <td>2</td>
+                                    <td>6 FPS</td>
+                                    <td>El personaje está quieto</td>
+                                </tr>
+                                <tr>
+                                    <td><code>run</code></td>
+                                    <td>4</td>
+                                    <td>12 FPS</td>
+                                    <td>El personaje se está moviendo</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
-                    <p>El resultado es este código:</p>
+                    <p>Para cambiar de animación se llama a <code>play()</code>:</p>
+                    <pre><code class="language-gdscript">animated_sprite.play("run")   # reproduce (o sigue) la animación de correr
+animated_sprite.play("idle")  # vuelve a la de estar quieto
+</code></pre>
+                    <p>Y para <strong>mirar hacia donde se mueve</strong> hay una propiedad que refleja el sprite
+                        horizontalmente, <code>flip_h</code>:</p>
+                    <pre><code class="language-gdscript">animated_sprite.flip_h = true   # el sprite se ve reflejado: mira a la izquierda
+animated_sprite.flip_h = false  # mira a la derecha (como están dibujados los frames)
+</code></pre>
+                    <div class="info">
+                        <p><b>¿Por qué no dos juegos de frames, uno mirando a cada lado?</b> Porque duplicarías los
+                            PNG (y el trabajo de dibujarlos) para tener el mismo personaje reflejado. Con
+                            <code>flip_h</code> los frames se dibujan <strong>una sola vez</strong> y el motor los
+                            voltea por ti. <strong>La convención es que el sprite "natural" mira a la derecha</strong> y
+                            el volteo es la excepción; por eso los frames del generador van mirando a ese lado.</p>
+                    </div>
+                    <h3>3.5 Un salto que se siente bien: coyote time y salto variable</h3>
+                    <p>Con el salto básico, el personaje se mueve y salta, pero el salto se siente <strong>duro</strong>.
+                        Son dos detalles concretos, y son los que separan un juego que se siente bien de uno que no.</p>
+                    <h4>El coyote time (0,15 s)</h4>
+                    <p><strong>El problema:</strong> el jugador pulsa saltar un frame después de haber salido de la
+                        plataforma, y el salto no se ejecuta. Parece un fallo del juego, pero es la física: si ya no
+                        estás en el suelo, no saltas.</p>
+                    <p><strong>La solución</strong> que usan los plataformas es el <strong>coyote time</strong>: dar al
+                        jugador un margen de un instante (aquí <strong>0,15 segundos</strong>) para saltar aunque ya no
+                        esté tocando el suelo. Como un coyote, que tarda una fracción de segundo en saltar después de
+                        abandonar el borde.</p>
+                    <pre><code class="language-gdscript">var coyote_timer: float = 0.0
+
+func _physics_process(delta: float) -&gt; void:
+    if is_on_floor():
+        coyote_timer = 0.15      # cada frame en el suelo, se renueva el margen
+    else:
+        coyote_timer -= delta     # fuera del suelo, el margen se consume
+    ...
+    if Input.is_action_just_pressed("ui_accept") and coyote_timer &gt; 0.0:
+        velocity.y = jump_velocity
+</code></pre>
+                    <p>Fíjate en el cambio: la condición del salto ya no es <code>is_on_floor()</code>, sino
+                        <code>coyote_timer &gt; 0.0</code>. El margen lo decide el temporizador, no la posición
+                        exacta.</p>
+                    <h4>El salto variable</h4>
+                    <p><strong>El problema:</strong> el salto siempre dura lo mismo y tiene la misma altura. Si el
+                        jugador mantiene el botón, debería subir más; si lo suelta enseguida, menos.</p>
+                    <pre><code class="language-gdscript">if Input.is_action_just_released("ui_accept") and velocity.y &lt; 0.0:
+    velocity.y *= 0.5
+</code></pre>
+                    <div class="info">
+                        <p><b>La condición <code>velocity.y &lt; 0.0</code> es imprescindible.</b> En 2D el eje Y
+                            positivo apunta <strong>hacia abajo</strong>, así que <code>velocity.y &lt; 0</code> significa
+                            «todavía subiendo». Si multiplicas la velocidad al soltar <strong>mientras caes</strong>, la
+                            caída se hace más lenta y el personaje <strong>flota</strong>: es el bug clásico del salto
+                            variable, y por eso la condición va antes del <code>*= 0.5</code>.</p>
+                    </div>
+                    <h3>3.6 Código completo del movimiento</h3>
+                    <p>Con todo lo de los apartados anteriores, el <code>player.gd</code> completo queda así:</p>
                     <pre><code class="language-gdscript">extends CharacterBody2D
 
 # Velocidad de movimiento horizontal (píxeles por segundo)
@@ -1057,17 +1139,28 @@ func _physics_process(delta: float) -&gt; void:
 # Rozamiento al soltar la tecla (píxeles por segundo al cuadrado)
 @export var friction: float = 1500.0
 
+# Margen para saltar poco después de dejar el suelo (segundos)
+var coyote_timer: float = 0.0
+
+@onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+
 func _physics_process(delta: float) -&gt; void:
-	# 1. Aplicar la gravedad del proyecto si el personaje no está en el suelo
-	if not is_on_floor():
+	# 1. Gravedad del proyecto; y renovar el margen de salto mientras estamos en el suelo
+	if is_on_floor():
+		coyote_timer = 0.15
+	else:
+		coyote_timer -= delta
 		velocity += get_gravity() * delta
 
-	# 2. Saltar si se pulsa la acción &quot;ui_accept&quot; y el personaje está en el suelo
-	if Input.is_action_just_pressed(&quot;ui_accept&quot;) and is_on_floor():
+	# 2. Saltar (dentro del margen) y cortar el salto si se suelta antes
+	if Input.is_action_just_pressed("ui_accept") and coyote_timer &gt; 0.0:
 		velocity.y = jump_velocity
+		coyote_timer = 0.0
+	if Input.is_action_just_released("ui_accept") and velocity.y &lt; 0.0:
+		velocity.y *= 0.5
 
 	# 3. Leer la dirección horizontal (izquierda/derecha)
-	var direction := Input.get_axis(&quot;ui_left&quot;, &quot;ui_right&quot;)
+	var direction := Input.get_axis("ui_left", "ui_right")
 
 	# 4. Aplicar velocidad horizontal
 	if direction != 0:
@@ -1075,7 +1168,19 @@ func _physics_process(delta: float) -&gt; void:
 	else:
 		velocity.x = move_toward(velocity.x, 0, friction * delta)
 
-	# 5. Mover el personaje y resolver colisiones
+	# 5. Animación: correr o estar quieto
+	if direction != 0:
+		animated_sprite.play("run")
+	else:
+		animated_sprite.play("idle")
+
+	# 6. Orientación: mirar a la izquierda o a la derecha
+	if direction &lt; 0:
+		animated_sprite.flip_h = true
+	elif direction &gt; 0:
+		animated_sprite.flip_h = false
+
+	# 7. Mover el personaje y resolver colisiones
 	move_and_slide()
 </code></pre>
                     <div class="info">
@@ -1083,7 +1188,8 @@ func _physics_process(delta: float) -&gt; void:
                             editas la plantilla, mantén el mismo tipo de sangría en todo el fichero: si mezclas
                             tabuladores y espacios, Godot te avisa con «inconsistent indentation».</p>
                     </div>
-                    <h3>3.5 Explicación línea por línea</h3>
+                    <div id="lab" class="lab"></div>
+<h3>3.7 Explicación línea por línea</h3>
                     <p><strong><code>@export var speed: float = 300.0</code></strong></p>
                     <p><code>@export</code> hace que la variable aparezca en el Inspector, para que puedas ajustarla sin
                         tocar el código. <code>float</code> indica que es un número decimal. <code>friction</code>
@@ -1096,7 +1202,6 @@ func _physics_process(delta: float) -&gt; void:
                             juego con distintos personajes (un tanque que no puede correr, una nave que corre el doble),
                             lo que quieres es poder cambiarlo por nodo.</p>
                     </div>
-                    <div id="lab" class="lab"></div>
 
                     <p><strong><code>if not is_on_floor(): velocity += get_gravity() * delta</code></strong></p>
                     <p><code>is_on_floor()</code> es una función de <code>CharacterBody2D</code> que devuelve
@@ -1128,7 +1233,30 @@ func _physics_process(delta: float) -&gt; void:
                         <strong>resuelve las colisiones automáticamente</strong>: si el personaje choca con el suelo, se
                         detiene; si choca con una pared, se desliza. Es la función clave que hace que el movimiento sea
                         físico y no una simple teletransportación.</p>
-                    <h3>3.6 Probar la escena</h3>
+
+                    <p><strong><code>@onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D</code></strong></p>
+                    <p><code>@onready</code> significa «esto se resuelve cuando el nodo está listo», no al cargar el
+                        fichero. Antes de eso, el nodo hijo <code>AnimatedSprite2D</code> todavía no existe, así que
+                        <code>$AnimatedSprite2D</code> daría error. Con <code>@onready</code> Godot espera a que la
+                        escena esté construida y entonces guarda la referencia.</p>
+                    <p><strong><code>animated_sprite.play("run")</code></strong></p>
+                    <p>Cambia a la animación indicada. En Godot 4, llamar a <code>play()</code> con la animación que
+                        ya se está reproduciendo <strong>no la reinicia</strong>: el ciclo sigue donde estaba. Por eso
+                        puedes llamar a <code>play()</code> en cada frame sin que la animación se reinicie a cada
+                        paso.</p>
+                    <p><strong><code>animated_sprite.flip_h = true</code></strong></p>
+                    <p>Refleja el sprite horizontalmente. Como los frames se dibujan mirando a la derecha
+                        (apartado 2.4), con <code>flip_h = true</code> el personaje se ve mirando a la izquierda. Es un
+                        volteo <strong>visual</strong>: la caja de colisión no cambia, así que las colisiones
+                        siguen siendo exactamente las mismas.</p>
+                    <p><strong><code>coyote_timer</code></strong></p>
+                    <p>El margen de salto del apartado 3.5. mientras el personaje está en el suelo vale 0,15 y se
+                        renueva cada frame; en el aire baja con el tiempo, así que se agota solo.</p>
+                    <p><strong><code>if Input.is_action_just_released("ui_accept") and velocity.y &lt; 0.0:</code></strong></p>
+                    <p>El salto variable: si sueltas el botón mientras todavía subes, la velocidad vertical se reduce a
+                        la mitad y el salto se corta. La condición <code>velocity.y &lt; 0.0</code> (todavía subiendo)
+                        es lo que evita que el personaje flote al caer.</p>
+<h3>3.8 Probar la escena</h3>
                     <ol>
                         <li>Guarda el script (<code>Ctrl+S</code>).</li>
                         <li>Guarda la escena (<code>Ctrl+S</code> sobre la escena, o <code>Scene → Save Scene</code>).
@@ -1283,35 +1411,14 @@ func _physics_process(delta: float) -&gt; void:
                 <h2>5. Retos de ampliación (opcionales)</h2>
                 <div class="body">
                     <p>Si terminas antes o quieres profundizar, prueba alguno de estos retos. <strong>No son
-                            obligatorios</strong> para superar la actividad.</p>
-                    <h3>Reto 1: Salto variable (nivel básico)</h3>
-                    <p>Ahora mismo el salto tiene una fuerza fija. Modifica el código para que, si el jugador
-                        <strong>suelta la tecla de salto antes de alcanzar la altura máxima</strong>, el personaje salte
-                        menos.</p>
-                    <p><strong>Pista:</strong> Usa <code>Input.is_action_just_released("ui_accept")</code> y reduce
-                        <code>velocity.y</code> cuando se suelte (por ejemplo, multiplicándolo por 0.5), pero solo si
-                        <code>velocity.y &lt; 0</code>, es decir, mientras aún sube.</p>
-                    <h3>Reto 2: Coyote time (nivel intermedio)</h3>
-                    <p>El "coyote time" permite al jugador saltar durante un breve instante (por ejemplo, 0.1 segundos)
-                        <strong>después de haber dejado el suelo</strong>. Esto hace que el salto se sienta más justo en
-                        los bordes de las plataformas.</p>
-                    <p><strong>Pista:</strong> Lleva un temporizador (<code>var coyote_timer: float = 0.0</code>) que se
-                        reinicie mientras <code>is_on_floor()</code> sea <code>true</code>. En cada frame, si no está en
-                        el suelo, decrementa el temporizador. Permite saltar si <code>coyote_timer &gt; 0</code> en
-                        lugar de <code>is_on_floor()</code>.</p>
-                    <h3>Reto 3: Buffer de salto (nivel intermedio)</h3>
+                            obligatorios</strong> para superar la actividad. (El salto variable, el coyote time y la
+                            animación del sprite ya son obligatorios: los tienes explicados en el apartado 3.)</p>
+                    <h3>Reto 1: Buffer de salto (nivel intermedio)</h3>
                     <p>El "buffer de salto" permite que, si el jugador pulsa saltar <strong>justo antes de tocar el
                             suelo</strong>, el salto se ejecute en cuanto aterrice.</p>
                     <p><strong>Pista:</strong> Guarda un temporizador cuando se pulse <code>ui_accept</code>, y si el
                         personaje toca el suelo antes de que expire, salta automáticamente.</p>
-                    <h3>Reto 4: Animación de sprite (nivel avanzado)</h3>
-                    <p>Sustituye el <code>PlaceholderTexture2D</code> por un <code>AnimatedSprite2D</code> con al menos
-                        dos animaciones: <code>idle</code> (quieto) y <code>run</code> (corriendo). Cambia la animación
-                        según <code>velocity.x</code>.</p>
-                    <p><strong>Pista:</strong> Necesitarás descargar o crear dos o tres frames de sprite. En el script,
-                        usa <code>$AnimatedSprite2D.play("run")</code> o <code>.play("idle")</code> según la velocidad.
-                    </p>
-                    <h3>Reto 5: Doble salto (nivel avanzado)</h3>
+                    <h3>Reto 2: Doble salto (nivel avanzado)</h3>
                     <p>Permite que el personaje salte una segunda vez en el aire.</p>
                     <p><strong>Pista:</strong> Lleva un contador de saltos restantes
                         (<code>var jumps_left: int = 2</code>) que se reinicie al tocar el suelo
@@ -1335,8 +1442,17 @@ func _physics_process(delta: float) -&gt; void:
                                     al nodo <code>Player</code>.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span>El personaje se mueve con las flechas
                                     izquierda/derecha.</span></label></li>
-                        <li><label class="ck"><input type="checkbox"><span>El personaje salta con Espacio (o Enter) solo
-                                    cuando está en el suelo.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El personaje salta con Espacio (o Enter),
+                                    y puede hacerlo justo al llegar al borde de la plataforma.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El <code>Player</code> tiene un nodo hijo
+                                    <code>AnimatedSprite2D</code> con las animaciones <code>idle</code> (2 frames) y
+                                    <code>run</code> (4 frames).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El sprite cambia a la animación
+                                    <code>run</code> al moverte y vuelve a <code>idle</code> al parar.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El personaje <strong>mira hacia donde se
+                                    mueve</strong>: a la izquierda cuando pulsas la flecha izquierda.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Si sueltas el botón del salto antes de
+                                    llegar arriba, el salto sale más corto.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span>El personaje no atraviesa el
                                     suelo.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span>Has respondido las preguntas de
@@ -1407,6 +1523,28 @@ func _physics_process(delta: float) -&gt; void:
                                     <code>Edit → Convert Indent to Tabs</code> en el editor de scripts.</td>
                             </tr>
                             <tr>
+                                <td>La animación no cambia nunca</td>
+                                <td>El script llama a <code>play("run")</code> pero la animación no se llama así, o el
+                                    nodo no se llama <code>AnimatedSprite2D</code></td>
+                                <td>En el Inspector, <strong>SpriteFrames</strong>: las animaciones deben llamarse
+                                    exactamente <code>idle</code> y <code>run</code>. Y el nodo hijo del
+                                    <code>Player</code> debe llamarse <code>AnimatedSprite2D</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El sprite siempre mira a la derecha</td>
+                                <td><code>flip_h</code> se pone a <code>false</code> en todos los casos</td>
+                                <td>El volteo va en su propio bloque: <code>flip_h = true</code> cuando
+                                    <code>direction &lt; 0</code>. Y recuerda que los frames se dibujan mirando a la
+                                    derecha.</td>
+                            </tr>
+                            <tr>
+                                <td>El salto se corta también al caer</td>
+                                <td>Falta la condición <code>velocity.y &lt; 0</code> en el
+                                    <code>just_released</code></td>
+                                <td>El corte del salto solo debe aplicarse <strong>mientras se sube</strong>:
+                                    <code>if ... and velocity.y &lt; 0.0:</code>.</td>
+                            </tr>
+                            <tr>
                                 <td>El personaje patina sin frenar</td>
                                 <td><code>friction</code> es 0 o muy baja</td>
                                 <td>Sube <code>friction</code> en el Inspector del nodo <code>Player</code> (valor
@@ -1433,6 +1571,9 @@ func _physics_process(delta: float) -&gt; void:
                         <li>Configurado colisiones con <code>CollisionShape2D</code>.</li>
                         <li>Escrito un script en GDScript que aplica gravedad, lee input y mueve al personaje con
                             <code>move_and_slide()</code>.</li>
+                        <li>Animado el personaje con un <code>AnimatedSprite2D</code> (idle y run) y hecho que
+                            <strong>encare hacia donde se mueve</strong>.</li>
+                        <li>Mejorado el salto con <strong>coyote time</strong> y <strong>salto variable</strong>.</li>
                         <li>Identificado las correspondencias entre nodos 2D y 3D (RA4-a).</li>
                     </ol>
                     <p>En la <strong>Act.6.2</strong> construirás un nivel con <code>TileMapLayer</code>, añadirás
@@ -1484,51 +1625,108 @@ func _physics_process(delta: float) -&gt; void:
                 ['Sprite2D', 'hijo de Ground', 2, '#ff6b6b', 'Dibuja el suelo. Solo es visual: no participa en la física.'],
                 ['CollisionShape2D', 'hijo de Ground', 2, '#7fc0f0', 'Define la forma física (RectangleShape2D 1000×40). Sin forma, el suelo no existe para el motor.'],
                 ['Player', 'CharacterBody2D', 1, '#ffc93c', 'Cuerpo que mueves tú con código (velocity + move_and_slide).'],
-                ['Sprite2D', 'hijo de Player', 2, '#ff6b6b', 'Dibuja al personaje (PlaceholderTexture2D 32×48).'],
+                ['AnimatedSprite2D', 'hijo de Player', 2, '#ff6b6b', 'Dibuja al personaje: animaciones idle (2 frames) y run (4 frames).'],
                 ['CollisionShape2D', 'hijo de Player', 2, '#7fc0f0', 'Cuerpo físico del personaje (RectangleShape2D 32×48).'],
                 ['Camera2D', 'hijo de Player', 2, '#478cbf', 'Al ser hija de Player, la cámara lo sigue por el nivel automáticamente.']];
             let n = 1; host.innerHTML = '<h4>Construye el árbol paso a paso</h4><p class="hint">Avanza y observa qué aporta cada nodo y por qué está donde está.</p><div id="tl"></div><div class="info" id="ti"></div><button class="btn" id="tp">◀ Quitar</button><button class="btn" id="tn">Añadir ▶</button>';
             function r() { $('#tl').innerHTML = T.slice(0, n).map((t, i) => `<div class="tr" style="padding-left:${t[2] * 26}px;${i == n - 1 ? 'background:rgba(255,201,60,.12)' : ''}"><span class="nd" style="background:${t[3]}"></span>${t[0]}<em>${t[1]}</em></div>`).join(''); const l = T[n - 1]; $('#ti').innerHTML = `<b>${l[0]}</b> — ${l[4]}`; $('#tp').disabled = n < 2; $('#tn').disabled = n >= T.length }
             $('#tp').onclick = () => { n--; r() }; $('#tn').onclick = () => { n++; r() }; r()
         })();
-        /* ===== G. Laboratorio de física: réplica exacta de player.gd ===== */
+        /* ===== Personaje pixel-art: 6 poses (compartido por el generador y el simulador) ===== */
+        var POSES = {
+            idle_1: { dy: 0, legs: [[0, 0], [0, 0]], arms: [[0, 0], [0, 0]] },
+            idle_2: { dy: -1, legs: [[0, 0], [0, 0]], arms: [[0, 0], [0, 0]] },
+            run_1: { dy: 0, legs: [[-4, 0], [4, 0]], arms: [[-2, 0], [2, 0]] },
+            run_2: { dy: -2, legs: [[0, 0], [0, 0]], arms: [[2, 0], [-2, 0]] },
+            run_3: { dy: 0, legs: [[4, 0], [-4, 0]], arms: [[2, 0], [-2, 0]] },
+            run_4: { dy: 0, legs: [[0, 0], [0, 0]], arms: [[-2, 0], [2, 0]] }
+        };
+        var COLORES = { pelo: '#3d2b1f', piel: '#f0c088', camiseta: '#e4572e', pantalon: '#3b5bdb', zapato: '#1f2430', ojo: '#22242e' };
+        function dibujarPersonaje(ctx, pose, ox, oy) {
+            var d = POSES[pose] || POSES.idle_1, C = COLORES, dy = d.dy;
+            var r = function (x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(ox + x, oy + y, w, h) };
+            r(12 + d.legs[0][0], 30 + dy, 4, 10, C.pantalon);
+            r(16 + d.legs[1][0], 30 + dy, 4, 10, C.pantalon);
+            r(10 + d.legs[0][0], 40 + dy, 6, 3, C.zapato);
+            r(16 + d.legs[1][0], 40 + dy, 6, 3, C.zapato);
+            r(10, 18 + dy, 12, 12, C.camiseta);
+            r(7 + d.arms[0][0], 19 + dy + d.arms[0][1], 4, 9, C.piel);
+            r(21 + d.arms[1][0], 19 + dy + d.arms[1][1], 4, 9, C.piel);
+            r(12, 10 + dy, 8, 8, C.piel);
+            r(11, 7 + dy, 10, 3, C.pelo);
+            r(14, 13 + dy, 1, 2, C.ojo);
+            r(17, 13 + dy, 1, 2, C.ojo);
+        }
+
+        /* ===== Generador de frames ===== */
         (function () {
-            const host = $('#lab'); if (!host) return;
-            host.innerHTML = `<h4>Laboratorio: juega con player.gd</h4><p class="hint">Haz clic en el lienzo y usa ← → y Espacio. Cambia los valores de <code>@export</code> y la <strong>gravedad del proyecto</strong>, y mira qué línea del script actúa en cada frame. Prueba <code>friction = 0</code> (hielo) o camina hasta el borde del suelo.</p>
+            var host = $('#frames'); if (!host) return;
+            var FRAMES = [['idle_1', 'Idle 1'], ['idle_2', 'Idle 2'], ['run_1', 'Run 1'], ['run_2', 'Run 2'], ['run_3', 'Run 3'], ['run_4', 'Run 4']];
+            var tira = $('#frTira').getContext('2d');
+            FRAMES.forEach(function (f, i) {
+                dibujarPersonaje(tira, f[0], i * 32, 0);
+                if (i) { tira.fillStyle = 'rgba(255,255,255,.18)'; tira.fillRect(i * 32, 0, 1, 48) }
+            });
+            $('#frBotones').innerHTML = FRAMES.map(function (f) {
+                return '<div class="sl"><label>' + f[1] + '</label><button class="btn" data-f="' + f[0] + '">Descargar ' + f[0] + '.png</button></div>';
+            }).join('');
+            $$('#frBotones button').forEach(function (b) {
+                b.onclick = function () {
+                    var c = document.createElement('canvas'); c.width = 32; c.height = 48;
+                    dibujarPersonaje(c.getContext('2d'), b.dataset.f, 0, 0);
+                    var a = document.createElement('a');
+                    a.download = b.dataset.f + '.png'; a.href = c.toDataURL('image/png');
+                    document.body.append(a); a.click(); a.remove();
+                };
+            });
+        })();
+
+            /* ---------- Laboratorio: juega con player.gd ---------- */
+            (function () {
+                const host = $('#lab'); if (!host) return;
+                host.innerHTML = `<h4>Laboratorio: juega con player.gd</h4><p class="hint">Haz clic en el lienzo y usa ← → y Espacio. Cambia los valores de <code>@export</code> y la <strong>gravedad del proyecto</strong>, y mira qué línea del script actúa en cada frame. Prueba <code>friction = 0</code> (hielo), suelta el salto antes de llegar arriba o camina hasta el borde del suelo (coyote time).</p>
 <canvas id="cv" width="720" height="300" tabindex="0" aria-label="Simulador del personaje"></canvas>
-<div class="tel"><div id="t1">vel.x 0</div><div id="t2">vel.y 0</div><div id="t3">is_on_floor()</div><div id="t4">y 0</div></div>
+<div class="tel"><div id="t1">vel.x 0</div><div id="t2">vel.y 0</div><div id="t3">is_on_floor()</div><div id="t4">y 0</div><div id="t5">coyote 0.00</div><div id="t6">animación idle</div></div>
 <div class="grid"><div id="sls"></div><div class="lines" id="ln"></div></div>
 <button class="btn" id="rs">↺ Reiniciar posición</button><label class="btn" style="display:inline-block"><input type="checkbox" id="ag"> Gravedad también en el suelo</label>`;
-            const P = { speed: [300, 0, 600, 10], jump_velocity: [-400, -800, -100, 10], gravedad: [980, 200, 2400, 50], friction: [1500, 0, 3000, 50] }, V = {};
-            $('#sls').innerHTML = Object.entries(P).map(([k, [v, a, b, s]]) => { V[k] = v; return `<div class="sl"><label>${k}</label><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${v}"><span id="v_${k}">${v}</span></div>` }).join('');
-            Object.keys(P).forEach(k => $('#s_' + k).oninput = e => { V[k] = +e.target.value; $('#v_' + k).textContent = V[k] });
-            const L = ['if not is_on_floor():  velocity += get_gravity() * delta', 'if just_pressed("ui_accept") and is_on_floor():  velocity.y = jump_velocity', 'var direction := Input.get_axis("ui_left","ui_right")', 'if direction != 0:  velocity.x = direction * speed', 'else:  velocity.x = move_toward(velocity.x, 0, friction * delta)', 'move_and_slide()'];
-            $('#ln').innerHTML = L.map(l => `<div>${esc(l)}</div>`).join(''); const rows = $$('#ln div');
-            const cv = $('#cv'), g = cv.getContext('2d'), K = {}, GX = -500, GW = 1000, FY = 240; let p, jp = false;
-            const reset = () => { p = { x: 0, y: -120, vx: 0, vy: 0 } }; reset(); $('#rs').onclick = reset;
-            addEventListener('keydown', e => { if (document.activeElement !== cv) return; if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) { e.preventDefault(); if (e.code == 'Space' && !K.Space) jp = true; K[e.code] = 1 } });
-            addEventListener('keyup', e => { K[e.code] = 0 });
-            const mt = (a, b, d) => a < b ? Math.min(a + d, b) : Math.max(a - d, b);
-            function step(dt) {
-                const fl = p.y >= 0 && p.x + 16 > GX && p.x - 16 < GX + GW, hot = [0, 0, 1, 0, 0, 1], dir = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0);
-                if (!fl || $('#ag').checked) { p.vy += V.gravedad * dt; hot[0] = 1 }
-                if (jp && fl) { p.vy = V.jump_velocity; hot[1] = 1 } jp = false;
-                if (dir) { p.vx = dir * V.speed; hot[3] = 1 } else { p.vx = mt(p.vx, 0, V.friction * dt); hot[4] = 1 }
-                const oy = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
-                if (p.vy >= 0 && oy <= 0 && p.y >= 0 && p.x + 16 > GX && p.x - 16 < GX + GW) { p.y = 0; p.vy = 0 }
-                if (p.y > 700) reset();
-                rows.forEach((r, i) => r.classList.toggle('hot', !!hot[i]));
-                $('#t1').textContent = 'vel.x ' + p.vx.toFixed(0); $('#t2').textContent = 'vel.y ' + p.vy.toFixed(0); $('#t4').textContent = 'y ' + (-p.y).toFixed(0);
-                const f = $('#t3'); f.textContent = 'is_on_floor() ' + (fl ? 'true' : 'false'); f.className = fl ? 'on' : ''
-            }
-            function draw() {
-                const w = cv.width, cx = w / 2 - p.x; g.clearRect(0, 0, w, 300); g.strokeStyle = '#223445'; g.lineWidth = 1;
-                for (let x = ((cx % 48) + 48) % 48; x < w; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 300); g.stroke() }
-                g.fillStyle = '#5fe3b1'; g.fillRect(GX + cx, FY, GW, 40); g.fillStyle = '#2f8f6c'; g.fillRect(GX + cx, FY + 40, GW, 4);
-                g.fillStyle = '#ffc93c'; g.fillRect(w / 2 - 16, FY + p.y - 48, 32, 48); g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(w / 2 - 16, FY + p.y - 48, 32, 48);
-                g.fillStyle = '#121c26'; g.fillRect(w / 2 + (K.ArrowLeft ? -12 : 4), FY + p.y - 40, 8, 8)
-            }
-            let last = 0, acc = 0; (function loop(t) { acc += Math.min((t - last) / 1000, .1); last = t; while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60 } draw(); requestAnimationFrame(loop) })(0);
+                const P = { speed: [300, 0, 600, 10], jump_velocity: [-400, -800, -100, 10], gravedad: [980, 200, 2400, 50], friction: [1500, 0, 3000, 50] }, V = {};
+                $('#sls').innerHTML = Object.entries(P).map(([k, [v, a, b, s]]) => { V[k] = v; return `<div class="sl"><label>${k}</label><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${v}"><span id="v_${k}">${v}</span></div>` }).join('');
+                Object.keys(P).forEach(k => $('#s_' + k).oninput = e => { V[k] = +e.target.value; $('#v_' + k).textContent = V[k] });
+                const L = ['if is_on_floor():  coyote_timer = 0.15', 'else:  coyote_timer -= delta;  velocity += get_gravity() * delta', 'if just_pressed("ui_accept") and coyote_timer > 0:  velocity.y = jump_velocity', 'if just_released("ui_accept") and velocity.y < 0:  velocity.y *= 0.5', 'var direction := Input.get_axis("ui_left","ui_right")', 'if direction != 0:  velocity.x = direction * speed', 'else:  velocity.x = move_toward(velocity.x, 0, friction * delta)', 'if direction != 0:  play("run")  else:  play("idle")', 'if direction < 0:  flip_h = true  elif direction > 0:  flip_h = false', 'move_and_slide()'];
+                $('#ln').innerHTML = L.map(l => `<div>${esc(l)}</div>`).join(''); const rows = $$('#ln div');
+                const cv = $('#cv'), g = cv.getContext('2d'), K = {}, GX = -500, GW = 1000, FY = 240; let p, jp = false, jr = false, coyote = 0, tick = 0;
+                const reset = () => { p = { x: 0, y: -120, vx: 0, vy: 0 }; coyote = 0 }; reset(); $('#rs').onclick = reset;
+                addEventListener('keydown', e => { if (document.activeElement !== cv) return; if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) { e.preventDefault(); if (e.code == 'Space' && !K.Space) jp = true; K[e.code] = 1 } });
+                addEventListener('keyup', e => { if (e.code == 'Space') jr = true; K[e.code] = 0 });
+                const mt = (a, b, d) => a < b ? Math.min(a + d, b) : Math.max(a - d, b);
+                function step(dt) {
+                    const fl = p.y >= 0 && p.x + 16 > GX && p.x - 16 < GX + GW, hot = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], dir = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0);
+                    if (fl) { coyote = 0.15; hot[0] = 1 } else { coyote -= dt; p.vy += V.gravedad * dt; hot[1] = 1 }
+                    if (jp && coyote > 0) { p.vy = V.jump_velocity; coyote = 0; hot[2] = 1 } jp = false;
+                    if (jr && p.vy < 0) { p.vy *= 0.5; hot[3] = 1 } jr = false;
+                    if (dir) { p.vx = dir * V.speed; hot[5] = 1; hot[7] = 1; hot[8] = dir < 0 ? 1 : 0 } else { p.vx = mt(p.vx, 0, V.friction * dt); hot[6] = 1 }
+                    const oy = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
+                    if (p.vy >= 0 && oy <= 0 && p.y >= 0 && p.x + 16 > GX && p.x - 16 < GX + GW) { p.y = 0; p.vy = 0 }
+                    if (p.y > 700) reset();
+                    rows.forEach((r, i) => r.classList.toggle('hot', !!hot[i]));
+                    $('#t1').textContent = 'vel.x ' + p.vx.toFixed(0); $('#t2').textContent = 'vel.y ' + p.vy.toFixed(0); $('#t4').textContent = 'y ' + (-p.y).toFixed(0);
+                    $('#t5').textContent = 'coyote ' + coyote.toFixed(2);
+                    $('#t6').textContent = 'animación ' + (Math.abs(p.vx) > 1 ? 'run' : 'idle') + (p.vx < 0 ? ' (mirando a la izquierda)' : '');
+                    const f = $('#t3'); f.textContent = 'is_on_floor() ' + (fl ? 'true' : 'false'); f.className = fl ? 'on' : ''
+                }
+                function draw() {
+                    const w = cv.width, cx = w / 2 - p.x; g.clearRect(0, 0, w, 300); g.strokeStyle = '#223445'; g.lineWidth = 1;
+                    for (let x = ((cx % 48) + 48) % 48; x < w; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 300); g.stroke() }
+                    g.fillStyle = '#5fe3b1'; g.fillRect(GX + cx, FY, GW, 40); g.fillStyle = '#2f8f6c'; g.fillRect(GX + cx, FY + 40, GW, 4);
+                    const corre = Math.abs(p.vx) > 1;
+                    const pose = corre ? 'run_' + (1 + Math.floor(tick / 5) % 4) : (Math.floor(tick / 10) % 2 ? 'idle_2' : 'idle_1');
+                    g.save();
+                    if (p.vx < 0) { g.translate(w / 2 + 16, FY + p.y - 48); g.scale(-1, 1); dibujarPersonaje(g, pose, 0, 0) }
+                    else { dibujarPersonaje(g, pose, w / 2 - 16, FY + p.y - 48) }
+                    g.restore();
+                    tick++;
+                }
+                let last = 0, acc = 0; (function loop(t) { acc += Math.min((t - last) / 1000, .1); last = t; while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60 } draw(); requestAnimationFrame(loop) })(0);
         })();
     </script>
 </body>
