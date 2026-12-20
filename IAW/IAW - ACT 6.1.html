@@ -6106,7 +6106,7 @@ try {
             $('#sqlSrc').value = SP['Ver todo']; renderLab(); runLab();
 
             /* ---------- Simulador de inyección ---------- */
-            var IP = { 'Login normal': ['ana', '1234'], 'Comentario #': ["admin' #", 'x'], 'OR 1=1': ["' OR 1=1 -- ", 'x'], 'En la contraseña': ['admin', "' OR '1'='1"], "admin'-- (sin espacio)": ["admin'--", 'x'], 'Usuario inexistente': ['pepe', '1234'] };
+            var IP = { 'Login normal': ['ana', '1234'], 'Comentario #': ["admin' #", 'x'], 'OR 1=1': ["' OR 1=1 #", 'x'], 'En la contraseña': ['admin', "' OR '1'='1"], "admin'-- (sin espacio)": ["admin'--", 'x'], 'Usuario inexistente': ['pepe', '1234'] };
             Object.keys(IP).forEach(function (k) { var b = document.createElement('button'); b.textContent = k; b.onclick = function () { $('#simU').value = IP[k][0]; $('#simP').value = IP[k][1]; sim() }; $('#simPresets').appendChild(b) });
             function sim() {
                 var u = $('#simU').value, p = $('#simP').value, mode = document.querySelector('input[name=simMode]:checked').value, sq = $('#simSql'), rs = $('#simRes');
