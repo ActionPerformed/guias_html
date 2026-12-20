@@ -1201,7 +1201,7 @@
 <body>
     <div id="bar"></div>
     <header class="top"><button id="burger" aria-label="Menú">☰</button><b>&lt;?php + 🐬 Bases de datos</b>
-        <div class="prog"><span id="plabel">0 / 44 tareas</span>
+        <div class="prog"><span id="plabel">0 / 45 tareas</span>
             <div class="pt">
                 <div class="pf" id="pf"></div>
             </div>
@@ -5004,6 +5004,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </section>
             <section class="blk" id="s13">
                 <h2><span class="num">13</span>Rúbrica, autoevaluación, examen práctico y metacognición</h2>
+                <div class="callout">
+                    <p><strong>Lo que se entrega está en el 13.6</strong>: la actividad con el array de Pokémon. Todo
+                        lo demás de este apartado es <strong>cómo se te evalúa</strong>, no qué hay que entregar.</p>
+                </div>
                 <details class="item plain" open>
                     <summary><span class="ttl">13.1 Rúbrica global</span></summary>
                     <div class="ib">
@@ -5157,6 +5161,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                     </tr>
                                     <tr data-crit="g">
                                         <td>Mido tiempos y uso <code>EXPLAIN</code></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr data-crit="h">
+                                        <td>Guardo los cambios en el array y reescribo el fichero</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -5328,6 +5338,333 @@ $pdo-&gt;prepare("DELETE FROM tareas WHERE id = ?")-&gt;execute([(int) $_POST["i
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </details>
+                <details class="item plain" open>
+                    <summary><span class="ttl">13.6 Actividad entregable: CRUD sobre un array de Pokémon</span></summary>
+                    <div class="ib">
+                        <p><strong>Esta es la actividad que entregas</strong> (junto con la reflexión del 13.4).
+                            Aquí <strong>no hay base de datos</strong>: los datos viven en un array dentro del propio
+                            fichero PHP, y tu trabajo es añadirle el CRUD y <strong>guardar los cambios reescribiendo
+                            el fichero</strong>.</p>
+                        <div class="callout">
+                            <p><b>Por qué esta actividad y no el proyecto del apartado 12:</b> el proyecto integrador
+                                es una ampliación 🔴 y <strong>no se entrega</strong>. Esta actividad es más corta, se
+                                puede hacer sin Docker y comprueba lo mismo que importa: que sabes
+                                <strong>manipular un array</strong> y <strong>guardar datos en un fichero</strong>.</p>
+                        </div>
+                        <p><strong>Te doy el fichero con los datos dentro</strong> (10 Pokémon). Los cinco bloques con
+                            <code>TODO</code> son lo que tienes que completar:</p>
+                        <div class="code">
+                            <div class="ch"><span>php</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="php">&lt;?php
+/*
+ * ACTIVIDAD ENTREGABLE · 2º ASIR
+ * Guardar Pokémon en un array y reescribir este mismo fichero.
+ *
+ *  1) listar()     → devuelve una tabla HTML con todos los Pokémon
+ *  2) crear()      → añade un Pokémon nuevo con el siguiente id libre
+ *  3) actualizar() → sube la experiencia del Pokémon con ese id
+ *  4) borrar()     → elimina el Pokémon con ese id
+ *  5) guardar()    → reescribe el array de ESTE MISMO FICHERO
+ */
+
+$pokemon = /* INICIO_DATOS */ [
+    ['id' =&gt; 1,  'nombre' =&gt; 'Bulbasaur',  'experiencia' =&gt; 64],
+    ['id' =&gt; 2,  'nombre' =&gt; 'Charmander', 'experiencia' =&gt; 39],
+    ['id' =&gt; 3,  'nombre' =&gt; 'Squirtle',   'experiencia' =&gt; 44],
+    ['id' =&gt; 4,  'nombre' =&gt; 'Pikachu',    'experiencia' =&gt; 50],
+    ['id' =&gt; 5,  'nombre' =&gt; 'Jigglypuff', 'experiencia' =&gt; 40],
+    ['id' =&gt; 6,  'nombre' =&gt; 'Gengar',     'experiencia' =&gt; 55],
+    ['id' =&gt; 7,  'nombre' =&gt; 'Machoke',    'experiencia' =&gt; 70],
+    ['id' =&gt; 8,  'nombre' =&gt; 'Eevee',      'experiencia' =&gt; 65],
+    ['id' =&gt; 9,  'nombre' =&gt; 'Onix',       'experiencia' =&gt; 95],
+    ['id' =&gt; 10, 'nombre' =&gt; 'Mewtwo',     'experiencia' =&gt; 100],
+] /* FIN_DATOS */;
+
+// ─────────── TODO 1 ───────────
+function listar(array $pokemon): string {
+    // Devuelve (como texto) el HTML de una tabla con id, nombre y experiencia.
+    // Pista: empieza por $html = '&lt;table&gt;...'; y concatena una fila por Pokémon.
+}
+
+// ─────────── TODO 2 ───────────
+function crear(array &amp;$pokemon, string $nombre, int $experiencia): int {
+    // Añade el Pokémon al final del array con el siguiente id libre y devuelve ese id.
+    // Pista: array_column($pokemon, 'id') te da todos los ids; max() te da el mayor.
+}
+
+// ─────────── TODO 3 ───────────
+function actualizar(array &amp;$pokemon, int $id, int $experiencia): bool {
+    // Sube la experiencia del Pokémon con ese id. Devuelve true si lo has encontrado.
+    // Pista: recorre el array con foreach y compara $p['id'] === $id.
+}
+
+// ─────────── TODO 4 ───────────
+function borrar(array &amp;$pokemon, int $id): bool {
+    // Elimina el Pokémon con ese id. Devuelve true si lo has encontrado.
+    // Pista: array_splice($pokemon, $i, 1) borra el elemento de la posición $i.
+}
+
+// ─────────── TODO 5 ───────────
+function guardar(array $pokemon): void {
+    /*
+     * Reescribe ESTE MISMO FICHERO con el array actualizado.
+     *
+     * Pistas:
+     *  - __FILE__ es la ruta de este mismo fichero.
+     *  - file_get_contents(__FILE__) lo lee entero como texto.
+     *  - El array está entre las marcas /* INICIO_DATOS *\/ y /* FIN_DATOS *\/.
+     *  - strpos($texto, '/* INICIO_DATOS *\/') te dice en qué posición empieza.
+     *  - var_export($pokemon, true) devuelve el array como texto PHP.
+     *  - file_put_contents(__FILE__, $nuevo) lo vuelve a escribir.
+     */
+}</code></pre>
+                        </div>
+                        <p><strong>Dónde va el fichero:</strong> en la <strong>misma carpeta donde has ido poniendo el
+                            resto de scripts</strong> (la que sirve Apache), y se abre en el navegador como
+                            <code>http://localhost:PUERTO/pokemon.php</code>.</p>
+                        <p><strong>Y la parte de arriba también es tuya:</strong> el fichero que te doy solo trae los
+                            datos y las cinco funciones. La tabla, los formularios y el HTML los escribes tú, como
+                            en el CRUD del apartado 8 (mira la solución si te atascas).</p>
+                        <p><strong>Lo que se espera de tu fichero, cuando lo abras en el navegador:</strong></p>
+                        <ol>
+                            <li>Una <strong>tabla</strong> con los 10 Pokémon (id, nombre, experiencia).</li>
+                            <li>Un formulario para <strong>añadir</strong> un Pokémon (nombre y experiencia).</li>
+                            <li>Un formulario o botón por fila para <strong>subir la experiencia</strong> de ese
+                                Pokémon.</li>
+                            <li>Un botón por fila para <strong>borrar</strong> ese Pokémon (con confirmación).</li>
+                            <li>Todo cambio se <strong>guarda en el fichero</strong>: si recargas la página, el Pokémon
+                                nuevo sigue ahí. <strong>Eso es lo que distingue esta actividad de un formulario que no
+                                guarda nada</strong>.</li>
+                        </ol>
+                        <div class="callout">
+                            <p><b>La prueba de fuego:</b> crea un Pokémon, recarga la página y comprueba que sigue
+                                ahí <strong>y que no se ha creado otro igual</strong>. Si desaparece, tu
+                                <code>guardar()</code> no está haciendo su trabajo (o no estás llamando a
+                                <code>guardar()</code> después de cada cambio).</p>
+                        </div>
+                        <div class="co w">
+                            <p><b>Un aviso importante sobre los permisos.</b> Tu <code>guardar()</code> va a
+                                <strong>reescribir el fichero</strong>, así que el usuario del servidor web necesita
+                                permiso de escritura en esa carpeta. Si trabajas en Docker, el servidor corre como otro
+                                usuario y puede no tenerlo: en ese caso <code>file_put_contents()</code> falla en
+                                silencio y tu Pokémon desaparece al recargar. <strong>Por eso la solución comprueba
+                                el resultado y avisa con un error</strong>: si te sale ese mensaje, no es tu código
+                                del CRUD, son los permisos.</p>
+                        </div>
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width:40%">Lo que se evalúa</th>
+                                        <th>Qué tiene que verse</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Lee</strong></td>
+                                        <td>La tabla con los 10 Pokémon y sus datos.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Crea</strong></td>
+                                        <td>Alta de un Pokémon con el siguiente id libre.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Actualiza</strong></td>
+                                        <td>La experiencia de un Pokémon cambia y se ve el cambio.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Borra</strong></td>
+                                        <td>El Pokémon desaparece del array y de la tabla.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Guarda</strong></td>
+                                        <td>Tras recargar, los cambios siguen ahí: el fichero se ha reescrito.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Valida</strong></td>
+                                        <td>No se puede crear un Pokémon sin nombre, ni con la experiencia negativa.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div><label class="done"><input type="checkbox" class="chk"> Hecho y entregado</label>
+                        <details class="sol">
+                            <summary>Ver solución</summary>
+                            <div>
+                                <div class="code">
+                                    <div class="ch"><span>php</span><span class="cb"><button class="copy">Copiar</button></span>
+                                    </div>
+                                    <pre><code data-lang="php">// ─── 1) listar() ───
+function listar(array $pokemon): string {
+    $html = '&lt;table border="1" cellpadding="4" cellspacing="0"&gt;&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Nombre&lt;/th&gt;&lt;th&gt;Experiencia&lt;/th&gt;&lt;/tr&gt;';
+    foreach ($pokemon as $p) {
+        $html .= '&lt;tr&gt;&lt;td&gt;' . (int) $p['id'] . '&lt;/td&gt;'
+               . '&lt;td&gt;' . htmlspecialchars($p['nombre']) . '&lt;/td&gt;'
+               . '&lt;td&gt;' . (int) $p['experiencia'] . '&lt;/td&gt;&lt;/tr&gt;';
+    }
+    return $html . '&lt;/table&gt;';
+}
+
+// ─── 2) crear() ───
+function crear(array &amp;$pokemon, string $nombre, int $experiencia): int {
+    $ids = array_column($pokemon, 'id');
+    $id = $ids ? max($ids) + 1 : 1;
+    $pokemon[] = ['id' =&gt; $id, 'nombre' =&gt; $nombre, 'experiencia' =&gt; $experiencia];
+    return $id;
+}
+
+// ─── 3) actualizar() ───
+function actualizar(array &amp;$pokemon, int $id, int $experiencia): bool {
+    foreach ($pokemon as $i =&gt; $p) {
+        if ((int) $p['id'] === $id) {
+            $pokemon[$i]['experiencia'] = $experiencia;
+            return true;
+        }
+    }
+    return false;
+}
+
+// ─── 4) borrar() ───
+function borrar(array &amp;$pokemon, int $id): bool {
+    foreach ($pokemon as $i =&gt; $p) {
+        if ((int) $p['id'] === $id) {
+            array_splice($pokemon, $i, 1);
+            return true;
+        }
+    }
+    return false;
+}
+
+// ─── 5) guardar() ───
+function guardar(array $pokemon): void {
+    $contenido = file_get_contents(__FILE__);
+    $ini = strpos($contenido, '/* INICIO_DATOS */');
+    $fin = strpos($contenido, '/* FIN_DATOS */');
+    if ($ini === false || $fin === false) {
+        throw new RuntimeException('No se han encontrado las marcas INICIO_DATOS / FIN_DATOS en el fichero.');
+    }
+    $bloque = "/* INICIO_DATOS */\n" . var_export($pokemon, true) . "\n/* FIN_DATOS */";
+    $nuevo = substr($contenido, 0, $ini) . $bloque . substr($contenido, $fin + strlen('/* FIN_DATOS */'));
+    if (file_put_contents(__FILE__, $nuevo) === false) {
+        throw new RuntimeException('No se ha podido escribir el fichero: revisa los permisos de la carpeta.');
+    }
+}
+
+// ══════════════ uso desde el formulario ══════════════
+$msgs = [
+    'crear'      =&gt; 'Pokémon creado y guardado.',
+    'actualizar' =&gt; 'Experiencia actualizada.',
+    'borrar'     =&gt; 'Pokémon borrado.',
+];
+$mensaje = $msgs[$_GET['ok'] ?? ''] ?? '';   // el mensaje viaja en la URL tras redirigir
+
+try {
+    $accion = $_POST['accion'] ?? '';
+
+    if ($accion === 'crear') {
+        $nombre = trim($_POST['nombre'] ?? '');
+        $exp = (int) ($_POST['experiencia'] ?? 0);
+        if ($nombre === '') {
+            $mensaje = 'El nombre es obligatorio.';
+        } elseif ($exp &lt; 0) {
+            $mensaje = 'La experiencia no puede ser negativa.';
+        } else {
+            crear($pokemon, $nombre, $exp);
+            guardar($pokemon);
+            header('Location: pokemon.php?ok=crear');
+            exit;
+        }
+    } elseif ($accion === 'actualizar') {
+        $id = (int) ($_POST['id'] ?? 0);
+        $exp = (int) ($_POST['experiencia'] ?? 0);
+        if ($exp &lt; 0) {
+            $mensaje = 'La experiencia no puede ser negativa.';
+        } elseif (actualizar($pokemon, $id, $exp)) {
+            guardar($pokemon);
+            header('Location: pokemon.php?ok=actualizar');
+            exit;
+        } else {
+            $mensaje = 'No hay ningún Pokémon con esa id.';
+        }
+    } elseif ($accion === 'borrar') {
+        $id = (int) ($_POST['id'] ?? 0);
+        if (borrar($pokemon, $id)) {
+            guardar($pokemon);
+            header('Location: pokemon.php?ok=borrar');
+            exit;
+        } else {
+            $mensaje = 'No hay ningún Pokémon con esa id.';
+        }
+    }
+} catch (RuntimeException $e) {
+    $mensaje = $e->getMessage();
+}
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;title&gt;Pokémon&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Mis Pokémon&lt;/h1&gt;
+
+    &lt;?php if ($mensaje !== ''): ?&gt;
+        &lt;p&gt;&lt;?= htmlspecialchars($mensaje) ?&gt;&lt;/p&gt;
+    &lt;?php endif; ?&gt;
+
+    &lt;h2&gt;Añadir&lt;/h2&gt;
+    &lt;form method="post"&gt;
+        &lt;input type="hidden" name="accion" value="crear"&gt;
+        Nombre: &lt;input type="text" name="nombre" required&gt;
+        Experiencia: &lt;input type="number" name="experiencia" min="0"&gt;
+        &lt;button type="submit"&gt;Guardar Pokémon&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;h2&gt;Listado&lt;/h2&gt;
+    &lt;?= listar($pokemon) ?&gt;
+
+    &lt;h2&gt;Acciones&lt;/h2&gt;
+    &lt;?php foreach ($pokemon as $p): ?&gt;
+        &lt;form method="post" style="display:inline"&gt;
+            &lt;input type="hidden" name="accion" value="actualizar"&gt;
+            &lt;input type="hidden" name="id" value="&lt;?= (int) $p['id'] ?&gt;"&gt;
+            &lt;input type="number" name="experiencia" value="&lt;?= (int) $p['experiencia'] ?&gt;" min="0" style="width:5em"&gt;
+            &lt;button type="submit"&gt;Subir experiencia&lt;/button&gt;
+        &lt;/form&gt;
+        &lt;form method="post" style="display:inline" onsubmit="return confirm('¿Borrar a <?= htmlspecialchars($p['nombre'], ENT_QUOTES) ?>?')"&gt;
+            &lt;input type="hidden" name="accion" value="borrar"&gt;
+            &lt;input type="hidden" name="id" value="&lt;?= (int) $p['id'] ?&gt;"&gt;
+            &lt;button type="submit"&gt;Borrar&lt;/button&gt;
+        &lt;/form&gt;&lt;br&gt;
+    &lt;?php endforeach; ?&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                                </div>
+                                <p><b>Tres detalles que se puntúan:</b></p>
+                                <ul>
+                                    <li><b><code>htmlspecialchars()</code> en el nombre</b>: es un dato que puede venir de
+                                        un formulario. Mismo criterio f) que en el resto de la guía. Y con
+                                        <code>ENT_QUOTES</code>, porque el nombre va dentro de un
+                                        <code>confirm()</code> entre comillas simples.</li>
+                                    <li><b><code>guardar()</code> se llama DESPUÉS de cada cambio</b>, nunca antes: si
+                                        guardas antes de modificar, guardas el array viejo.</li>
+                                    <li><b>El <code>id</code> lo pone el código</b>, no el formulario: si lo pones
+                                        tú, dos altas pueden acabar con la misma id.</li>
+                                </ul>
+                                <p><b>Y una cuarta, que no es de este bloque sino del 8.1:</b> tras guardar hay una
+                                    <strong>redirección</strong> (<code>header('Location: pokemon.php?ok=crear');
+                                    exit;</code>). Sin ella, al pulsar F5 el navegador <strong>reenvía el
+                                    formulario</strong> y te crearía el Pokémon otra vez. El mensaje de confirmación
+                                    viaja en la URL (<code>?ok=crear</code>) en vez de en una sesión, porque las
+                                    sesiones aún no las has visto.</p>
+                                <p><b>Y una trampa:</b> <code>var_export()</code> escribe el array con otro formato
+                                    (una línea por elemento y sin los espacios del enunciado). <strong>Eso es
+                                    correcto</strong>: el fichero se ha reescrito y sigue funcionando. Si te importa
+                                    el formato, construye el texto a mano en vez de usar
+                                    <code>var_export()</code>.</p>
+                            </div>
+                        </details>
                     </div>
                 </details>
             </section>
