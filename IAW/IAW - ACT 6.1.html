@@ -1508,13 +1508,18 @@
                                 </tbody>
                             </table>
                         </div>
-                        <p>Si los tuyos son otros, cámbialos en <code>config.php</code> y el resto funciona igual.</p>
+                        <p>Si los tuyos son otros, cámbialos en el <code>config.php</code> del apartado 5.4 y el resto funciona
+                                igual.</p>
                         <p><strong>Paso 1.</strong> <code>docker compose up -d</code> y después
                             <code>docker compose ps</code>: web y base de datos deben estar <em>Up</em>.</p>
                         <p><strong>Paso 2.</strong> Abre tu cliente SQL: phpMyAdmin si tu stack lo incluye (en el puerto
                             que publicaste), o la consola con <code>docker compose exec db mysql -u root -p</code>.</p>
                         <p><strong>Paso 3.</strong> Crea la base y la tabla de práctica que usaremos en toda la guía.
                             Pega este script (es repetible: puedes ejecutarlo varias veces):</p>
+                        <p><strong>Por qué es repetible:</strong> <code>CREATE TABLE IF NOT EXISTS</code> no falla si la
+                            tabla ya existe, y <code>INSERT IGNORE</code> <strong>ignora las filas que ya están</strong>
+                            en vez de lanzar un error por <code>UNIQUE</code>. Las dos son variantes de «hazlo, y si ya
+                            está hecho, no te quejes».</p>
                         <div class="code">
                             <div class="ch"><span>sql</span><span class="cb"><button class="copy">Copiar</button></span>
                             </div>
@@ -2054,7 +2059,10 @@ SELECT edad FROM alumnos WHERE nombre = 'Ana';</code></pre>
                             <li><code>DELETE FROM alumnos WHERE nombre = 'Test';</code></li>
                         </ol>
                         <p>Anota qué ves después de cada uno. <strong>No tengas miedo:</strong> si rompes algo, vuelve a
-                            ejecutar <code>instalar.php</code> (lo verás en la sección 6).</p><label class="done"><input
+                            ejecutar el <strong>script SQL del apartado 0.3</strong> (el que empieza por
+                            <code>INSERT IGNORE</code>): vuelve a sembrar los tres datos de ejemplo y no falla aunque
+                            ya estén. <code>instalar.php</code> (apartado 6) solo inserta los ejemplos <em>si la
+                            tabla está vacía</em>, así que no repone una fila que hayas borrado.</p><label class="done"><input
                                 type="checkbox" class="chk"> Hecho</label>
                         <details class="sol">
                             <summary>Ver solución</summary>
@@ -2275,7 +2283,7 @@ SELECT edad FROM alumnos WHERE nombre = 'Ana';</code></pre>
                             </div>
                             <pre><code data-lang="php">&lt;?php
 // Guardar
-file_put_contents("alumnos.txt", "Ana\nLuis\nMaría\n", FILE_APPEND);
+file_put_contents("alumnos.txt", "Ana\nLuis\nMaría\n", FILE_APPEND);  // en la carpeta donde sirves Apache
 
 // Leer
 $lineas = file("alumnos.txt");
@@ -3127,7 +3135,7 @@ if ($v === 0) {
     $pdo-&gt;exec("UPDATE migraciones SET version = 1");
     echo "Migrado a la versión 1";
 } elseif ($v === 1) {
-    $pdo-&gt;exec("CREATE TABLE IF NOT EXISTS libros (id INT AUTO_INCREMENT PRIMARY KEY, titulo VARCHAR(100) NOT NULL)");
+    $pdo-&gt;exec("CREATE TABLE IF NOT EXISTS libros (id INT AUTO_INCREMENT PRIMARY KEY, titulo VARCHAR(100) NOT NULL, autor VARCHAR(80), anio INT, disponible BOOLEAN DEFAULT TRUE)");
     $pdo-&gt;exec("UPDATE migraciones SET version = 2");
     echo "Migrado a la versión 2";
 } else {
@@ -3276,7 +3284,7 @@ foreach ($alumnos as $a) {
                             <div class="ch"><span>php</span><span class="cb"><button class="copy">Copiar</button></span>
                             </div>
                             <pre><code data-lang="php">&lt;?php
-// URL: buscar.php?q=ana
+// URL: buscar_alumno.php?q=ana
 $q = $_GET["q"] ?? "";  // ?? = "si existe, úsalo; si no, valor por defecto"
 echo "Buscando: " . htmlspecialchars($q);
 ?&gt;</code></pre>
@@ -3564,6 +3572,11 @@ echo "✅ Filas borradas: " . $stmt-&gt;rowCount();
                         </div>
                         <p> Si la segunda falla, la primera no debería quedar. Eso es una <strong>transacción</strong>.
                         </p>
+                        <div class="callout">
+                            <p><b>Antes de nada, ejecuta este CREATE TABLE en phpMyAdmin</b> (o en la consola
+                                MySQL): es la tabla de apoyo de la transacción. El bloque de PHP la usa, pero
+                                <strong>no la crea</strong>.</p>
+                        </div>
                         <div class="code">
                             <div class="ch"><span>php</span><span class="cb"><button class="copy">Copiar</button></span>
                             </div>
@@ -3574,7 +3587,7 @@ try {
     $pdo-&gt;beginTransaction();
     
     $pdo-&gt;prepare("INSERT INTO alumnos (nombre, email, edad) VALUES (?, ?, ?)")
-        -&gt;execute(["Ana", "ana@ies.es", 21]);
+        -&gt;execute(["Ana Nueva", "ana.nueva@ies.es", 21]);
     
     $pdo-&gt;prepare("INSERT INTO logs (mensaje) VALUES (?)")
         -&gt;execute(["Alumno Ana creado"]);
@@ -3590,6 +3603,14 @@ try {
                         </div>
                         <p><strong>Regla:</strong> <code>beginTransaction()</code> → operaciones → <code>commit()</code>
                             si todo va bien, <code>rollBack()</code> si algo falla.</p>
+                        <div class="co w">
+                            <p><b>Ojo con el email:</b> el ejemplo inserta <code>ana.nueva@ies.es</code>, que no
+                                existe. Si lo cambias por <code>ana@ies.es</code> (que ya está sembrado) la
+                                <code>INSERT</code> falla por <code>UNIQUE</code>, se hace <code>rollBack()</code> y
+                                <strong>no verás el mensaje de éxito</strong>. No es un fallo de la transacción:
+                                es la restricción de la tabla haciendo su trabajo. Ese es justo el caso para el que
+                                existe <code>rollBack()</code>.</p>
+                        </div>
                     </div>
                 </details>
                 <details class="item ok" open>
@@ -3842,12 +3863,26 @@ if (isset($_GET["editar"])) {
 CREATE TABLE incidencias (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titulo VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    estado ENUM('abierta','en_curso','cerrada') NOT NULL DEFAULT 'abierta',
+    prioridad INT NOT NULL DEFAULT 2,
     usuario_id INT,
+    creado TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_estado (estado),
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );</code></pre>
                         </div>
                         <p><strong><code>usuario_id</code> es una clave foránea</strong> que apunta a
                             <code>usuarios.id</code>.</p>
+                        <div class="callout">
+                            <p><b>¿Por qué esta tabla tiene tantas columnas si aquí solo usamos
+                                <code>titulo</code>?</b> Porque <code>descripcion</code>, <code>estado</code> y
+                                <code>prioridad</code> son las que usa el proyecto del apartado 12, y
+                                <strong>una tabla se crea una sola vez</strong>: <code>CREATE TABLE IF NOT
+                                EXISTS</code> <em>no</em> añade columnas a una tabla que ya existe. Si las
+                                añadieras más tarde, el proyecto del 12 fallaría con «Unknown column
+                                'estado'».</p>
+                        </div>
                     </div>
                 </details>
                 <details class="item plain" open>
@@ -3951,7 +3986,12 @@ $pdo-&gt;exec("CREATE TABLE IF NOT EXISTS usuarios (
 $pdo-&gt;exec("CREATE TABLE IF NOT EXISTS incidencias (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titulo VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    estado ENUM('abierta','en_curso','cerrada') NOT NULL DEFAULT 'abierta',
+    prioridad INT NOT NULL DEFAULT 2,
     usuario_id INT,
+    creado TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_estado (estado),
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 )");
 if ($pdo-&gt;query("SELECT COUNT(*) FROM usuarios")-&gt;fetchColumn() == 0) {
@@ -4003,13 +4043,13 @@ Contraseña: cualquiercosa</pre>
                         <div class="code">
                             <div class="ch"><span>php</span><span class="cb"><button class="copy">Copiar</button></span>
                             </div>
-                            <pre><code data-lang="php">$sql = "SELECT * FROM usuarios WHERE usuario = '$usuario' AND password = '$password'";</code></pre>
+                            <pre><code data-lang="php">$sql = "SELECT * FROM usuarios WHERE nombre = '$usuario' AND password_hash = '$password'";</code></pre>
                         </div>
                         <p>El SQL resultante es:</p>
                         <div class="code">
                             <div class="ch"><span>sql</span><span class="cb"><button class="copy">Copiar</button></span>
                             </div>
-                            <pre><code data-lang="sql">SELECT * FROM usuarios WHERE usuario = 'admin' #' AND password = 'cualquiercosa'</code></pre>
+                            <pre><code data-lang="sql">SELECT * FROM usuarios WHERE nombre = 'admin' #' AND password_hash = 'cualquiercosa'</code></pre>
                         </div>
                         <p><code>#</code> inicia un <strong>comentario</strong> en MySQL (también <code>-- </code> con
                             un <strong>espacio</strong> detrás: sin el espacio, <code>--</code> no cuenta). Todo lo que
@@ -4017,7 +4057,7 @@ Contraseña: cualquiercosa</pre>
                         <div class="code">
                             <div class="ch"><span>sql</span><span class="cb"><button class="copy">Copiar</button></span>
                             </div>
-                            <pre><code data-lang="sql">SELECT * FROM usuarios WHERE usuario = 'admin'</code></pre>
+                            <pre><code data-lang="sql">SELECT * FROM usuarios WHERE nombre = 'admin'</code></pre>
                         </div>
                         <p><strong>Has entrado como admin sin saber la contraseña.</strong></p>
                     </div>
@@ -4276,7 +4316,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <details class="sol">
                             <summary>Ver solución</summary>
                             <div>
-                                <p>Versión vulnerable: <code>... WHERE usuario = 'admin' #' AND password = 'x'</code> →
+                                <p>Versión vulnerable: <code>... WHERE nombre = 'admin' #' AND password_hash = 'x'</code> →
                                     el <code>#</code> anula la comprobación de contraseña y entra como admin. Con
                                     <code>prepare()</code>, el texto <code>admin' #</code> viaja <strong>como
                                         dato</strong>: se busca un usuario que se llame literalmente así y no existe.
@@ -4409,10 +4449,18 @@ FLUSH PRIVILEGES;</code></pre>
             </section>
             <section class="blk" id="sim">
                 <h2><span class="num">▶</span>Simulador de inyección SQL</h2>
-                <p>Un formulario de login contra la tabla <code>usuarios</code> (<code>admin / S3cr3ta!</code> y
-                    <code>ana / 1234</code>). Prueba los ataques en la versión <strong>vulnerable</strong> (concatena) y
-                    repítelos en la <strong>segura</strong> (<code>prepare()</code>). Fíjate en el SQL que se construye.
-                </p>
+                <p>Un formulario de login contra una <strong>tabla de mentira</strong> que el simulador lleva dentro:
+                    <code>admin / S3cr3ta!</code> y <code>ana / 1234</code>. Prueba los ataques en la versión
+                    <strong>vulnerable</strong> (concatena) y repítelos en la <strong>segura</strong>
+                    (<code>prepare()</code>). Fíjate en el SQL que se construye.</p>
+                <div class="callout">
+                    <p><b>Ojo: la tabla del simulador no es la tuya.</b> La tuya se llama <code>usuarios</code> y
+                        guarda <code>nombre</code> y <code>password_hash</code> (con hash, nunca en claro). El
+                        simulador usa <code>nombre</code> y <code>password</code> en texto plano, porque para
+                        <strong>enseñar</strong> el ataque necesita poder comparar contraseñas. <strong>El ataque
+                        funciona igual</strong>: lo que cuenta es que el dato va <em>dentro</em> del SQL y no
+                        <em>al lado</em>.</p>
+                </div>
                 <div class="lab sim">
                     <div class="presets" id="simPresets"></div>
                     <div class="sim-form">
@@ -4785,8 +4833,8 @@ $total = (int) $pdo-&gt;query("SELECT COUNT(*) FROM alumnos")-&gt;fetchColumn();
                             <li><strong>Crear</strong> (<code>crear.php</code>): formulario para nueva incidencia
                                 (titulo, descripcion, prioridad, usuario_id).</li>
                             <li><strong>Borrar</strong> (<code>borrar.php?id=X</code>): confirmación y borrado.</li>
-                            <li><strong>Cambiar estado</strong> (botón en el listado): abierta → en_curso → cerrada.
-                            </li>
+                            <li><strong>Cambiar estado</strong> (<code>cambiar_estado.php</code>, botón en el listado): abierta →
+                                en_curso → cerrada.</li>
                         </ol>
                         <p><strong>Requisitos técnicos:</strong></p>
                         <div class="tw">
@@ -4828,7 +4876,7 @@ $total = (int) $pdo-&gt;query("SELECT COUNT(*) FROM alumnos")-&gt;fetchColumn();
                                     </tr>
                                     <tr>
                                         <td>JOIN para mostrar el nombre del usuario</td>
-                                        <td>—</td>
+                                        <td>e</td>
                                     </tr>
                                     <tr>
                                         <td>Código comentado y legible</td>
@@ -4884,14 +4932,15 @@ $total = (int) $pdo-&gt;query("SELECT COUNT(*) FROM alumnos")-&gt;fetchColumn();
 try {
     $pdo = new PDO("mysql:host=db;charset=utf8mb4", "root", "root", [PDO::ATTR_ERRMODE =&gt; PDO::ERRMODE_EXCEPTION]);
     $pdo-&gt;exec("CREATE DATABASE IF NOT EXISTS asir_bd CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-    $pdo-&gt;exec("USE asir_bd");
+    // Reconectamos a la base de datos que acabamos de crear (el patron del apartado 6)
+    $pdo = new PDO("mysql:host=db;dbname=asir_bd;charset=utf8mb4", "root", "root", [PDO::ATTR_ERRMODE =&gt; PDO::ERRMODE_EXCEPTION]);
     $pdo-&gt;exec("CREATE TABLE IF NOT EXISTS usuarios (
         id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(50) NOT NULL,
         email VARCHAR(100) UNIQUE, password_hash VARCHAR(255) NOT NULL)");
     $pdo-&gt;exec("CREATE TABLE IF NOT EXISTS incidencias (
         id INT AUTO_INCREMENT PRIMARY KEY, titulo VARCHAR(100) NOT NULL, descripcion TEXT,
         estado ENUM('abierta','en_curso','cerrada') NOT NULL DEFAULT 'abierta',
-        prioridad INT NOT NULL DEFAULT 2, usuario_id INT NOT NULL,
+        prioridad INT NOT NULL DEFAULT 2, usuario_id INT,
         creado TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_estado (estado),
         FOREIGN KEY (usuario_id) REFERENCES usuarios(id))");
@@ -5199,6 +5248,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <p><strong>Enunciado:</strong> crea una aplicación que gestione una tabla <code>tareas</code>
                             con columnas <code>id</code>, <code>titulo</code>, <code>completada</code> (BOOLEAN). Debe
                             tener:</p>
+                        <div class="callout">
+                            <p><b>Si ya hiciste el proyecto del apartado 12:</b> los nombres de fichero son los
+                                mismos (<code>instalar.php</code>, <code>index.php</code>, <code>crear.php</code>,
+                                <code>borrar.php</code>) pero el esquema es otro: aquí la tabla es <code>tareas</code>, no
+                                <code>incidencias</code>. <strong>Guarda el proyecto en otra carpeta</strong> o renombra
+                                estos ficheros, o el examen sobrescribirá lo que tenías.</p>
+                        </div>
                         <ol>
                             <li><code>instalar.php</code> que cree la tabla e inserte 2 tareas.</li>
                             <li><code>index.php</code> que liste las tareas y permita marcarlas como completadas
@@ -5802,8 +5858,8 @@ try {
                             { id: 1, nombre: 'Ana López', email: 'ana@ies.es', edad: 21 }, { id: 2, nombre: 'Luis García', email: 'luis@ies.es', edad: 22 }, { id: 3, nombre: 'María Pérez', email: 'maria@ies.es', edad: 20 }]
                     },
                     usuarios: {
-                        name: 'usuarios', cols: ['id', 'usuario', 'password'], req: [], uniq: [], num: ['id'], auto: 3, rows: [
-                            { id: 1, usuario: 'admin', password: 'S3cr3ta!' }, { id: 2, usuario: 'ana', password: '1234' }]
+                        name: 'usuarios', cols: ['id', 'nombre', 'password'], req: [], uniq: [], num: ['id'], auto: 3, rows: [
+                            { id: 1, nombre: 'admin', password: 'S3cr3ta!' }, { id: 2, nombre: 'ana', password: '1234' }]
                     }
                 }
             }
@@ -5980,24 +6036,24 @@ try {
             $('#sqlSrc').value = SP['Ver todo']; renderLab(); runLab();
 
             /* ---------- Simulador de inyección ---------- */
-            var IP = { 'Login normal': ['ana', '1234'], 'Comentario #': ["admin' #", 'x'], 'OR 1=1': ["' OR 1=1 #", 'x'], 'En la contraseña': ['admin', "' OR '1'='1"], "admin'-- (sin espacio)": ["admin'--", 'x'], 'Usuario inexistente': ['pepe', '1234'] };
+            var IP = { 'Login normal': ['ana', '1234'], 'Comentario #': ["admin' #", 'x'], 'OR 1=1': ["' OR 1=1 -- ", 'x'], 'En la contraseña': ['admin', "' OR '1'='1"], "admin'-- (sin espacio)": ["admin'--", 'x'], 'Usuario inexistente': ['pepe', '1234'] };
             Object.keys(IP).forEach(function (k) { var b = document.createElement('button'); b.textContent = k; b.onclick = function () { $('#simU').value = IP[k][0]; $('#simP').value = IP[k][1]; sim() }; $('#simPresets').appendChild(b) });
             function sim() {
                 var u = $('#simU').value, p = $('#simP').value, mode = document.querySelector('input[name=simMode]:checked').value, sq = $('#simSql'), rs = $('#simRes');
                 if (mode === 'v') {
-                    var sql = "SELECT * FROM usuarios WHERE usuario = '" + u + "' AND password = '" + p + "'";
-                    sq.innerHTML = esc("SELECT * FROM usuarios WHERE usuario = '") + '<mark>' + esc(u) + '</mark>' + esc("' AND password = '") + '<mark>' + esc(p) + '</mark>' + esc("'");
+                    var sql = "SELECT * FROM usuarios WHERE nombre = '" + u + "' AND password = '" + p + "'";
+                    sq.innerHTML = esc("SELECT * FROM usuarios WHERE nombre = '") + '<mark>' + esc(u) + '</mark>' + esc("' AND password = '") + '<mark>' + esc(p) + '</mark>' + esc("'");
                     try {
                         var parts = splitSQL(stripComments(sql)); if (parts.length > 1) throw new SqlErr(1064, '42000', "You have an error in your SQL syntax near '" + parts[1] + "'");
                         var r = runStmt(parts[0]);
-                        if (r.rows.length) { rs.className = 'simres bad'; rs.innerHTML = '🚨 Login "correcto" como <strong>' + esc(r.rows[0].usuario) + '</strong> (' + r.rows.length + ' fila' + (r.rows.length > 1 ? 's' : '') + ' devuelta' + (r.rows.length > 1 ? 's' : '') + '). Si el atacante no conocía la contraseña, <strong>ha entrado igualmente</strong>.' }
+                        if (r.rows.length) { var entra = r.rows[0].nombre; var ataque = entra.toLowerCase() !== u.trim().toLowerCase(); rs.className = ataque ? 'simres bad' : 'simres good'; rs.innerHTML = ataque ? '🚨 Login "correcto" como <strong>' + esc(entra) + '</strong> (' + r.rows.length + ' fila' + (r.rows.length > 1 ? 's' : '') + ' devuelta' + (r.rows.length > 1 ? 's' : '') + '). Quién escribió <strong>' + esc(u) + '</strong> ha entrado como <strong>' + esc(entra) + '</strong>: el atacante no conocía la contraseña y <strong>ha entrado igualmente</strong>.' : '✅ Login correcto como <strong>' + esc(entra) + '</strong>.' }
                         else { rs.className = 'simres neutral'; rs.textContent = '❌ Usuario o contraseña incorrectos.' }
                     }
                     catch (e) { if (!(e instanceof SqlErr)) throw e; rs.className = 'simres neutral'; rs.innerHTML = '💥 MySQL rechaza la consulta:<br><code style="background:none;color:#ff9a8a">' + esc(e.msg) + '</code>' }
                 } else {
-                    sq.innerHTML = esc("SELECT * FROM usuarios WHERE usuario = ? AND password = ?") + '\n<span style="color:#9db0c4">Parámetros enviados aparte (como datos, nunca como SQL):</span>\n   1 → «<mark>' + esc(u) + '</mark>»\n   2 → «<mark>' + esc(p) + '</mark>»';
-                    var f = DB.usuarios.rows.filter(function (r) { return r.usuario.toLowerCase() === u.toLowerCase() && r.password === p })[0];
-                    if (f) { rs.className = 'simres good'; rs.innerHTML = '✅ Login correcto como <strong>' + esc(f.usuario) + '</strong>.' }
+                    sq.innerHTML = esc("SELECT * FROM usuarios WHERE nombre = ? AND password = ?") + '\n<span style="color:#9db0c4">Parámetros enviados aparte (como datos, nunca como SQL):</span>\n   1 → «<mark>' + esc(u) + '</mark>»\n   2 → «<mark>' + esc(p) + '</mark>»';
+                    var f = DB.usuarios.rows.filter(function (r) { return r.nombre.toLowerCase() === u.toLowerCase() && r.password === p })[0];
+                    if (f) { rs.className = 'simres good'; rs.innerHTML = '✅ Login correcto como <strong>' + esc(f.nombre) + '</strong>.' }
                     else { rs.className = 'simres good'; rs.innerHTML = '🛡️ No hay ningún usuario con <em>exactamente</em> esos datos: el texto malicioso se trató como un valor literal, sin poder alterar la consulta.' }
                 }
             }
