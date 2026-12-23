@@ -809,8 +809,11 @@
                     </ol>
                     <blockquote>
                         <p><strong>Nota:</strong> A partir de ahora trabajarás en <code>level1.tscn</code>, no en
-                            <code>main.tscn</code>. La escena <code>main.tscn</code> de la Guía 6.1 puede quedarse como
-                            referencia o eliminarse.</p>
+                            <code>main.tscn</code>. <strong>Pero no borres <code>main.tscn</code></strong>: es la escena
+                            donde vive tu <code>Player</code>, y en el apartado 2.1 la abres para convertir ese nodo en
+                            una escena reutilizable. Al terminar, <code>level1.tscn</code> será la escena principal
+                            del juego y <code>main.tscn</code> se queda ahí, como la escena de pruebas de la guía
+                            6.1.</p>
                     </blockquote>
                     <h3>1.3 Añadir el TileMapLayer de terreno</h3>
                     <ol>
@@ -827,39 +830,94 @@
                         <code>32×32</code>). El valor por defecto es <code>16×16</code> y, si no coincide, la rejilla se
                         descuadra y los tiles salen cortados.</p>
                     <h3>1.4 Crear el TileSet con una imagen de tiles</h3>
-                    <p>Si no tienes una imagen de tiles, puedes crear una <strong>placeholder</strong> rápidamente:</p>
+                    <p>Un <strong>TileSet</strong> necesita una <strong>imagen que corte en cuadrícula</strong>: la misma
+                        imagen puede contener cuatro tiles distintos, y Godot los separa por las coordenadas de esa
+                        rejilla. Hay dos caminos, y los dos terminan igual.</p>
                     <p><strong>Opción A (recomendada para practicar): usar una imagen de tiles existente</strong></p>
                     <ol>
                         <li>En el panel <strong>TileSet</strong> (abajo), haz clic en el <strong>+</strong> y selecciona
                             <strong>Atlas</strong>.</li>
-                        <li>Navega hasta una imagen de tiles (puedes descargar un tileset gratuito de Kenney.nl o usar
-                            una imagen de prueba).</li>
+                        <li>Navega hasta una imagen de tiles: puedes descargar un tileset de
+                            <a href="https://kenney.nl/assets/tile-platformer-pack" target="_blank" rel="noopener">Kenney</a>
+                            (licencia de uso libre) o usar la imagen de prueba de la opción B.</li>
                         <li>Godot te preguntará si quiere crear los tiles automáticamente. Selecciona
-                            <strong>Yes</strong>.</li>
+                            <strong>Yes</strong>: así calcula las coordenadas de la rejilla por ti, y no te toca
+                            medirlas a mano.</li>
+                        <li>Comprueba el <strong>Tile Size</strong> del Inspector: tiene que coincidir con el tamaño real
+                            de cada tile de la imagen (<strong>32×32</strong> en los packs de Kenney y en la imagen de
+                            prueba). Si se equivoca, la rejilla se descuadra y los tiles salen cortados.</li>
                     </ol>
                     <p><strong>Opción B (sin imágenes): generar un tileset de prueba</strong></p>
-                    <p>Usa el generador de aquí abajo: descarga <code>tiles.png</code>, cópiala a la carpeta del
-                        proyecto y úsala como Atlas con <strong>Tile Size 32×32</strong>, igual que en la opción A.</p>
+                    <p>Usa el generador de aquí abajo: descarga <code>tiles.png</code> y colócalo en la carpeta
+                        <code>res://</code> del proyecto (panel <strong>FileSystem</strong>, abajo a la izquierda: crea
+                        la carpeta <code>tiles</code> y pega dentro el PNG). Después, en el panel <strong>TileSet</strong>
+                        (abajo), haz clic en el <strong>+</strong> → <strong>Atlas</strong>, elige
+                        <code>tiles.png</code> y pon <strong>Tile Size 32×32</strong>.</p>
                     <div id="tgen" class="lab"></div>
-
+                    <p><strong>Los cuatro tiles de la imagen de prueba</strong>, de izquierda a derecha:</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:30%">Tile</th>
+                                <th>Para qué lo usas en el nivel</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Hierba</strong> (el primero)</td>
+                                <td>Decoración: la hierba que crece <em>encima</em> del suelo, en la capa de
+                                    fondo.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tierra</strong> (el segundo)</td>
+                                <td>El <strong>suelo continuo</strong> del nivel.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Piedra</strong> (el tercero)</td>
+                                <td>Las <strong>plataformas</strong>, la <strong>pared</strong> del final y el borde
+                                    del <strong>pozo</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Nube</strong> (el cuarto)</td>
+                                <td>El <strong>cielo</strong> de fondo.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="callout">
+                        <p><b>Un apunte:</b> con estos cuatro tiles tienes justo lo que pide el apartado 1.6 (suelo,
+                            dos plataformas, un pozo y una pared). Si prefieres más variedad, el Atlas admite las
+                            dos cosas: en el panel del Atlas puedes añadir <strong>más tiles de la misma imagen</strong>
+                            o <strong>una segunda imagen</strong> como otro Atlas, y luego le pintas las celdas una a
+                            una.</p>
+                    </div>
                     <h3>1.5 Configurar la colisión de los tiles</h3>
                     <p>Esta es la parte clave: <strong>los tiles del terreno deben tener colisión</strong> para que el
-                        jugador no los atraviese.</p>
+                        jugador no los atraviese. Y ojo con dónde se configura: <strong>la colisión de un
+                        TileMapLayer no está en el mapa, está en el TileSet</strong>. Cada tile de la imagen es una
+                        pieza aparte y hay que decidir cuál tiene forma sólida.</p>
                     <ol>
                         <li>Selecciona <code>Terrain</code>. En el Inspector, haz clic en el botón
-                            <strong>TileSet</strong> (junto al recurso TileSet).</li>
-                        <li>En el panel que se abre, busca <strong>Physics Layers</strong> y haz clic en <strong>Add
-                                Element</strong>. Esto crea la capa de física 0.</li>
-                        <li>Vuelve al panel <strong>TileSet</strong> (abajo). Haz clic en <strong>Paint</strong> y
-                            selecciona <strong>Physics Layer 0</strong> en el desplegable.</li>
-                        <li>Haz clic sobre los tiles que quieras que tengan colisión (suelo, plataformas, paredes).
-                            Aparecerá un <strong>recuadro azul</strong> de colisión sobre cada tile seleccionado.</li>
-                        <li>Ajusta los vértices del polígono de colisión si es necesario (para tiles que no son
-                            cuadrados perfectos).</li>
+                            <strong>TileSet</strong> (junto al recurso TileSet): se abre el editor del TileSet.</li>
+                        <li>En el panel del TileSet busca <strong>Physics Layers</strong> y haz clic en <strong>Add
+                                Element</strong>. Esto crea la <strong>capa de física 0</strong>, que es la que usará
+                                el terreno.</li>
+                        <li>En el panel del TileSet, haz clic en <strong>Paint</strong> y elige <strong>Physics Layer
+                                0</strong> en el desplegable. A partir de ahora el cursor pinta <strong>polígonos de
+                                colisión</strong>.</li>
+                        <li>En el <strong>atlas</strong> (la tira con la imagen, arriba del panel), haz clic en cada tile
+                                que tenga que ser sólido: suelo, plataformas, paredes. Se abre un pequeño editor de
+                                polígonos: haz clic en las esquinas para dibujar la forma y ciérrala con el botón de
+                                abajo.</li>
+                        <li>Los tiles decorativos (hierba, nube) <strong>déjalos sin marcar</strong>: no tendrán
+                            colisión.</li>
+                        <li><strong>Comprueba el resultado:</strong> los tiles marcados llevan un <strong>recuadro
+                            azul</strong> con su polígono, y los que no, nada.</li>
                     </ol>
                     <blockquote>
-                        <p><strong>Importante:</strong> Solo los tiles que marques con Physics Layer 0 tendrán colisión.
-                            Los tiles decorativos (fondo, plantas) no necesitan colisión.</p>
+                        <p><strong>Importante:</strong> solo los tiles que marques con Physics Layer 0 tendrán colisión.
+                            Y si te saltas este paso, el jugador <strong>atravesará el suelo</strong>: es el error más
+                            típico de esta guía, y se ve enseguida (el personaje se hunde en el suelo en cuanto lo
+                            pulsas).</p>
                     </blockquote>
                     <h3>1.6 Pintar el nivel</h3>
                     <ol>
