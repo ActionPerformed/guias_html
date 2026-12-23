@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Act. 7.1 · Monedas, HUD, Game Over y parallax</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ===== 1. Variables (cambia aquí la paleta) ===== */
+        :root {
+            --bg: #121c26;
+            --panel: #1a2836;
+            --panel2: #223445;
+            --line: #2e4358;
+            --ink: #e6edf3;
+            --mute: #93a7ba;
+            --godot: #478cbf;
+            --sky: #7fc0f0;
+            --coin: #ffc93c;
+            --mint: #5fe3b1;
+            --coral: #ff6b6b;
+            --head: 'Silkscreen', monospace;
+            --body: 'Rubik', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', monospace
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 16px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 16px/1.65 var(--body);
+            background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-attachment: fixed
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 28, 38, .93);
+            z-index: -1
+        }
+
+        /* ===== 2. Estructura ===== */
+        .wrap {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            max-width: 1180px;
+            margin: 0 auto
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: auto;
+            padding: 22px 16px;
+            border-right: 2px solid var(--line)
+        }
+
+        nav b {
+            font: 700 15px var(--head);
+            color: var(--coin);
+            display: block;
+            margin-bottom: 12px
+        }
+
+        nav a {
+            display: block;
+            color: var(--mute);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-left: 3px solid transparent;
+            font-size: 14px
+        }
+
+        nav a:hover,
+        nav a.on {
+            color: var(--ink);
+            border-color: var(--coin);
+            background: var(--panel)
+        }
+
+        .prog {
+            margin: 18px 0 0;
+            font-size: 13px;
+            color: var(--mute)
+        }
+
+        .bar {
+            height: 10px;
+            background: var(--panel2);
+            margin-top: 6px;
+            border: 2px solid var(--line)
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--mint);
+            transition: width .3s
+        }
+
+        main {
+            padding: 0 28px 80px
+        }
+
+        header.hero {
+            padding: 56px 0 30px
+        }
+
+        header.hero h1 {
+            font: 700 clamp(28px, 5vw, 46px)/1.15 var(--head);
+            margin: 0 0 14px;
+            color: #fff;
+            text-shadow: 4px 4px 0 var(--godot)
+        }
+
+        header.hero p {
+            color: var(--mute);
+            max-width: 60ch;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            display: inline-block;
+            border: 2px solid var(--godot);
+            color: var(--sky);
+            padding: 2px 10px;
+            margin: 0 8px 8px 0;
+            font: 600 13px var(--mono)
+        }
+
+        .run {
+            position: relative;
+            height: 70px;
+            margin-top: 18px;
+            overflow: hidden;
+            border-bottom: 8px solid var(--mint)
+        }
+
+        .run i {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 26px;
+            height: 38px;
+            background: var(--coin);
+            border: 3px solid #fff;
+            animation: go 6s linear infinite
+        }
+
+        .run i::after {
+            content: "";
+            position: absolute;
+            top: 8px;
+            right: 4px;
+            width: 5px;
+            height: 5px;
+            background: #121c26
+        }
+
+        @keyframes go {
+            0% {
+                left: -30px;
+                transform: none
+            }
+
+            20% {
+                transform: translateY(-34px)
+            }
+
+            30% {
+                transform: none
+            }
+
+            60% {
+                transform: translateY(-34px)
+            }
+
+            70%,
+            100% {
+                transform: none
+            }
+
+            100% {
+                left: 100%
+            }
+        }
+
+        /* ===== 3. Secciones (acordeón) ===== */
+        .sec {
+            background: var(--panel);
+            border: 2px solid var(--line);
+            margin: 22px 0;
+            box-shadow: 6px 6px 0 #0b121a
+        }
+
+        .sec>h2 {
+            margin: 0;
+            padding: 16px 20px;
+            font: 700 18px/1.3 var(--head);
+            cursor: pointer;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            color: var(--ink)
+        }
+
+        .sec>h2::after {
+            content: "−";
+            margin-left: auto;
+            color: var(--coin)
+        }
+
+        .sec.shut>h2::after {
+            content: "+"
+        }
+
+        .sec.shut>.body {
+            display: none
+        }
+
+        .body {
+            padding: 4px 22px 22px
+        }
+
+        h3 {
+            font: 700 16px var(--head);
+            color: var(--sky);
+            margin: 30px 0 8px
+        }
+
+        p,
+        li {
+            max-width: 78ch
+        }
+
+        code {
+            font: 500 .9em var(--mono);
+            background: var(--panel2);
+            padding: 1px 6px;
+            color: var(--mint)
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 14px 0;
+            font-size: 14.5px;
+            display: block;
+            overflow-x: auto
+        }
+
+        th {
+            background: var(--godot);
+            color: #fff;
+            text-align: left
+        }
+
+        th,
+        td {
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:nth-child(even) td {
+            background: rgba(255, 255, 255, .03)
+        }
+
+        blockquote {
+            margin: 16px 0;
+            padding: 10px 16px;
+            border-left: 5px solid var(--coin);
+            background: rgba(255, 201, 60, .08)
+        }
+
+        blockquote p {
+            margin: 4px 0
+        }
+
+        hr {
+            display: none
+        }
+
+        /* ===== 4. Código ===== */
+        .code {
+            position: relative;
+            margin: 14px 0
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            background: #0c141c;
+            border: 2px solid var(--line);
+            overflow: auto;
+            font: 400 14px/1.6 var(--mono);
+            tab-size: 4
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: #d6e2ee
+        }
+
+        .code button {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            font: 600 12px var(--mono);
+            background: var(--godot);
+            color: #fff;
+            border: 0;
+            padding: 4px 10px;
+            cursor: pointer
+        }
+
+        .code button:hover {
+            background: var(--sky);
+            color: #0c141c
+        }
+
+        .c {
+            color: #6f8aa3
+        }
+
+        .k {
+            color: #ff8fa3
+        }
+
+        .s {
+            color: #ffd37a
+        }
+
+        .n {
+            color: #8fe3ff
+        }
+
+        .a {
+            color: var(--mint)
+        }
+
+        pre.tree code {
+            color: var(--mint)
+        }
+
+        /* ===== 5. Autoevaluación y checklist ===== */
+        .quiz {
+            border: 2px dashed var(--coin);
+            padding: 6px 18px 14px;
+            margin: 26px 0;
+            background: rgba(255, 201, 60, .05)
+        }
+
+        .quiz h3 {
+            color: var(--coin);
+            margin-top: 12px
+        }
+
+        details {
+            margin-top: 10px;
+            border: 2px solid var(--line);
+            background: var(--panel2)
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 8px 14px;
+            font-weight: 600;
+            color: var(--mint)
+        }
+
+        details[open]>summary {
+            border-bottom: 2px solid var(--line)
+        }
+
+        details>*:not(summary) {
+            margin: 12px 14px
+        }
+
+        .ck {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            cursor: pointer
+        }
+
+        .ck input {
+            accent-color: var(--mint);
+            width: 20px;
+            height: 20px;
+            margin-top: 4px;
+            flex: none
+        }
+
+        ul:has(.ck) {
+            list-style: none;
+            padding: 0
+        }
+
+        ul li:has(.ck) {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .ck:has(input:checked) span {
+            color: var(--mute);
+            text-decoration: line-through
+        }
+
+        /* ===== 6. Widgets ===== */
+        .lab,
+        .stepper {
+            border: 2px solid var(--godot);
+            background: #0f1923;
+            padding: 16px;
+            margin: 22px 0
+        }
+
+        .lab h4,
+        .stepper h4 {
+            margin: 0 0 4px;
+            font: 700 15px var(--head);
+            color: var(--coin)
+        }
+
+        .lab p.hint,
+        .stepper p.hint {
+            margin: 0 0 12px;
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 100%;
+            display: block;
+            background: #16273a;
+            border: 2px solid var(--line);
+            outline: none
+        }
+
+        canvas:focus {
+            border-color: var(--coin)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 14px
+        }
+
+        @media(max-width:860px) {
+            .wrap {
+                grid-template-columns: 1fr
+            }
+
+            nav {
+                display: none
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .sl {
+            display: grid;
+            grid-template-columns: 110px 1fr 64px;
+            gap: 8px;
+            align-items: center;
+            font: 500 13px var(--mono);
+            margin: 4px 0
+        }
+
+        .sl input {
+            accent-color: var(--godot)
+        }
+
+        .tel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+            font: 600 13px var(--mono)
+        }
+
+        .tel div {
+            background: var(--panel2);
+            padding: 6px 8px;
+            border-left: 4px solid var(--godot)
+        }
+
+        .tel .on {
+            border-color: var(--mint);
+            color: var(--mint)
+        }
+
+        .lines {
+            font: 400 13px/1.7 var(--mono);
+            background: #0c141c;
+            border: 2px solid var(--line);
+            padding: 8px 0
+        }
+
+        .lines div {
+            padding: 0 12px;
+            border-left: 4px solid transparent;
+            color: #8ba3b8;
+            white-space: pre
+        }
+
+        .lines div.hot {
+            background: rgba(95, 227, 177, .16);
+            border-color: var(--mint);
+            color: #fff
+        }
+
+        .btn {
+            background: var(--panel2);
+            color: var(--ink);
+            border: 2px solid var(--line);
+            padding: 6px 14px;
+            font: 600 13px var(--mono);
+            cursor: pointer;
+            margin: 8px 8px 0 0
+        }
+
+        .btn:hover {
+            border-color: var(--coin)
+        }
+
+        .tr {
+            padding: 3px 0;
+            font: 500 15px var(--mono)
+        }
+
+        .tr em {
+            font-style: normal;
+            color: var(--mute);
+            font-size: 12px;
+            margin-left: 8px
+        }
+
+        .nd {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 8px;
+            border: 2px solid #fff
+        }
+
+        .info {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--panel2);
+            border-left: 5px solid var(--coin)
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--coin);
+            outline-offset: 2px
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .run i {
+                animation: none;
+                left: 40%
+            }
+
+            html {
+                scroll-behavior: auto
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <nav><b>GODOT 4.8</b><a href="#s0">0. Qué vas a construir en esta guí</a><a href="#s1">1. Monedas coleccionables
+                y puntua</a><a href="#s2">2. UI (HUD): puntuación y vida</a><a href="#s3">3. Game Over y reinicio</a><a
+                href="#s4">4. Fondo con parallax de dos capas</a><a href="#s5">5. Documentación del diseño y fase</a><a
+                href="#s6">6. Retos de ampliación (opcionales</a><a href="#s7">7. Lista de verificación de entreg</a><a
+                href="#s8">8. Problemas frecuentes y solucion</a><a href="#s9">9. Cierre y conexión con la siguie</a>
+            <div class="prog">Lista de verificación<div class="bar"><i id="pb"></i></div><span id="pt">0 / 0</span>
+            </div>
+        </nav>
+        <main>
+            <header class="hero">
+                <div class="chips"><span>DAM</span><span>RA5-i</span><span>Godot 4.8 stable</span><span>Actividad 7.1 ·
+                        3 de 4</span><span>8 h</span></div>
+                <h1>Monedas, HUD y mundo en capas</h1>
+                <p>Añade monedas con señales, un HUD con CanvasLayer, Game Over con reinicio y un fondo con parallax.
+                    Tercer paso del videojuego de plataformas 2D.</p>
+                <div class="run" aria-hidden="true"><i></i></div>
+            </header>
+            <section class="sec" id="s0">
+                <h2>0. Qué vas a construir en esta guía</h2>
+                <div class="body">
+                    <blockquote>
+                        <p><strong>Requisito previo:</strong> haber completado la Guía 6.2 (nivel
+                            <code>level1.tscn</code> con <code>TileMapLayer</code>, <code>Player</code> y
+                            <code>Enemy</code> funcionando). <strong>Duración:</strong> 8 horas, práctica guiada en
+                            aula.
+                            <strong>Entregable:</strong> un nivel con monedas coleccionables, puntuación, vida, pantalla
+                            de Game Over con reinicio y fondo con parallax de dos capas.
+                        </p>
+                    </blockquote>
+                    <p>En la Guía 6.2 construiste un nivel con terreno, jugador y enemigo. Ahora vas a:</p>
+                    <ol>
+                        <li>Añadir <strong>monedas coleccionables</strong> que sumen puntuación.</li>
+                        <li>Crear una <strong>UI (HUD)</strong> con puntuación y vida, usando <code>CanvasLayer</code>.
+                        </li>
+                        <li>Implementar <strong>Game Over</strong> y <strong>reinicio</strong> de la partida.</li>
+                        <li>Añadir un <strong>fondo con parallax</strong> de dos capas usando <code>Parallax2D</code>.
+                        </li>
+                        <li>Documentar el diseño y las fases de desarrollo (RA5-i).</li>
+                    </ol>
+                    <p>Al terminar, tendrás un prototipo jugable completo de un nivel que será la base de la Act.7.2
+                        (audio, shader mínimo, exportación Android).</p>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s1">
+                <h2>1. Monedas coleccionables y puntuación</h2>
+                <div class="body">
+                    <h3>1.1 Crear la escena de la moneda</h3>
+                    <ol>
+                        <li>Crea una nueva escena (<code>Scene → New Scene</code>) y elige <strong>Other Node</strong> →
+                            <code>Area2D</code>.</li>
+                        <li>Renómbralo a <code>Coin</code>.</li>
+                        <li>Añade dos hijos:<ul>
+                                <li><code>Sprite2D</code> (para verla; usa un <code>PlaceholderTexture2D</code> de
+                                    tamaño <code>(24, 24)</code> si no tienes imagen).</li>
+                                <li><code>CollisionShape2D</code> (con <code>RectangleShape2D</code> de tamaño
+                                    <code>(24, 24)</code>).</li>
+                            </ul>
+                        </li>
+                        <li>Con <code>Coin</code> seleccionado, ve a la pestaña <strong>Node</strong> →
+                            <strong>Groups</strong>, escribe <code>coins</code> y pulsa <strong>Add</strong>. Así todas
+                            las instancias de la moneda pertenecerán al grupo sin configurarlas una a una.</li>
+                        <li>Guarda la escena como <code>coin.tscn</code>.</li>
+                    </ol>
+                    <h3>1.2 Script de la moneda</h3>
+                    <p>Añade un script a <code>Coin</code> (<code>coin.gd</code>):</p>
+                    <pre><code class="language-gdscript">extends Area2D
+
+# Señal que se emite cuando el jugador recoge la moneda
+signal collected
+
+func _ready() -&gt; void:
+    # Conectar la señal body_entered a nuestra función
+    body_entered.connect(_on_body_entered)
+
+func _on_body_entered(body: Node2D) -&gt; void:
+    # Solo reaccionar si el cuerpo es el jugador
+    if body.is_in_group(&quot;player&quot;):
+        collected.emit()
+        queue_free()  # Eliminar la moneda de la escena
+</code></pre>
+                    <p><strong>Explicación:</strong></p>
+                    <ul>
+                        <li><code>signal collected</code>: define una señal personalizada que el nivel escuchará para
+                            sumar puntos.</li>
+                        <li><code>body_entered.connect(_on_body_entered)</code>: conecta la señal incorporada de
+                            <code>Area2D</code> a nuestra función. Esto es equivalente a hacerlo desde el editor, pero
+                            en código.</li>
+                        <li><code>body.is_in_group("player")</code>: comprueba que el cuerpo que entra es el jugador
+                            (recuerda que en la Guía 6.2 añadiste <code>Player</code> al grupo <code>player</code>).
+                        </li>
+                        <li><code>queue_free()</code>: elimina la moneda de la escena de forma segura (se libera al
+                            final del frame).</li>
+                    </ul>
+                    <blockquote>
+                        <p><strong>Nota:</strong> <code>Area2D</code> emite <code>body_entered</code> cuando un
+                            <code>PhysicsBody2D</code> (como <code>CharacterBody2D</code>) entra en su área. La señal
+                            <strong>solo se dispara si <code>monitoring</code> está activado</strong> (por defecto lo
+                            está). El terreno (<code>TileMapLayer</code>) también es un cuerpo físico, pero no supera el
+                            filtro <code>is_in_group("player")</code>.</p>
+                    </blockquote>
+                    <h3>1.3 Colocar monedas en el nivel</h3>
+                    <ol>
+                        <li>Abre <code>level1.tscn</code>.</li>
+                        <li>Arrastra <code>coin.tscn</code> desde el FileSystem al árbol de escena, como hijo de
+                            <code>Level1</code>.</li>
+                        <li>Coloca la moneda sobre una plataforma o en el aire (para que el jugador deba saltar a por
+                            ella).</li>
+                        <li>Instancia varias monedas en distintas posiciones del nivel (por ejemplo, 5 o 6).</li>
+                    </ol>
+                    <h3>1.4 Sistema de puntuación en el nivel</h3>
+                    <p>Para que el nivel lleve la cuenta de las monedas recogidas, añade un script a <code>Level1</code>
+                        (<code>level1.gd</code>):</p>
+                    <pre><code class="language-gdscript">extends Node2D
+
+# Puntuación actual
+var score: int = 0
+
+func _ready() -&gt; void:
+    # Buscar todas las monedas en el nivel y conectar su señal
+    for coin in get_tree().get_nodes_in_group(&quot;coins&quot;):
+        coin.collected.connect(_on_coin_collected)
+
+func _on_coin_collected() -&gt; void:
+    score += 1
+    print(&quot;Puntuación: &quot;, score)
+</code></pre>
+                    <blockquote>
+                        <p><strong>Importante:</strong> <code>get_nodes_in_group("coins")</code> solo encuentra las
+                            monedas cuyo nodo está en el grupo <code>coins</code>; como lo configuraste en
+                            <code>coin.tscn</code>, todas las instancias lo heredan. También puedes conectar la señal
+                            desde el editor (<strong>Node → Signals → collected</strong>). Para monedas creadas por
+                            código con <code>instantiate()</code>, conecta la señal en el momento de crearlas:
+                            <code>_ready()</code> de <code>Level1</code> solo ve las que ya existen.</p>
+                    </blockquote>
+                    <h3>Autoevaluación 1</h3>
+                    <p><strong>Pregunta:</strong> ¿Por qué la moneda usa <code>queue_free()</code> en lugar de
+                        <code>free()</code>? ¿Qué diferencia hay?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p><code>queue_free()</code> marca el nodo para ser eliminado <strong>al final del frame
+                                actual</strong>, de forma segura. <code>free()</code> lo elimina
+                            <strong>inmediatamente</strong>, lo que puede causar errores si otros nodos o señales
+                            todavía están haciendo referencia a él (por ejemplo, si la señal <code>body_entered</code>
+                            se está procesando en ese momento). En general, <code>queue_free()</code> es la forma
+                            recomendada en Godot para eliminar nodos.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s2">
+                <h2>2. UI (HUD): puntuación y vida</h2>
+                <div class="body">
+                    <h3>2.1 ¿Qué es un CanvasLayer?</h3>
+                    <p>Un <code>CanvasLayer</code> es un nodo que dibuja sus hijos <strong>por encima del resto del
+                            juego</strong>, independientemente de la cámara o de la posición en el mundo. Es ideal para
+                        UI (puntuación, vida, mensajes) porque los elementos de UI no deben verse afectados por el
+                        desplazamiento de la cámara ni quedar tapados por el terreno o los enemigos.</p>
+                    <p>El orden de dibujo entre <code>CanvasLayer</code> se controla con la propiedad
+                        <code>layer</code>: índices más bajos se dibujan detrás, índices más altos delante. El juego
+                        base usa el índice <code>0</code>, así que un <code>CanvasLayer</code> con
+                        <code>layer = 1</code> se dibuja por encima.</p>
+                    <blockquote>
+                        <p><strong>Nota:</strong> Si tienes varios <code>CanvasLayer</code> con el <strong>mismo
+                                índice</strong>, el orden de dibujo entre ellos <strong>no es determinista</strong>.
+                            Para el HUD, usa un índice claramente superior al del juego (por ejemplo,
+                            <code>layer = 10</code>).</p>
+                    </blockquote>
+                    <h3>2.2 Crear la escena del HUD</h3>
+                    <ol>
+                        <li>Crea una nueva escena (<code>Scene → New Scene</code>) y elige <strong>Other Node</strong> →
+                            <code>CanvasLayer</code>.</li>
+                        <li>Renómbralo a <code>HUD</code>.</li>
+                        <li>En el Inspector de <code>HUD</code>, ajusta <strong>Layer</strong> a <code>10</code> (para
+                            que se dibuje por encima del juego).</li>
+                        <li>Añade los siguientes hijos a <code>HUD</code>:<ul>
+                                <li><code>Label</code> → renómbralo a <code>ScoreLabel</code></li>
+                                <li><code>Label</code> → renómbralo a <code>HealthLabel</code></li>
+                                <li><code>Label</code> → renómbralo a <code>MessageLabel</code></li>
+                            </ul>
+                        </li>
+                        <li>Guarda la escena como <code>hud.tscn</code>.</li>
+                    </ol>
+                    <h3>2.3 Configurar los Labels</h3>
+                    <p><strong>ScoreLabel (puntuación):</strong></p>
+                    <ol>
+                        <li>Selecciona <code>ScoreLabel</code>.</li>
+                        <li>En el Inspector, en <strong>Text</strong>, escribe <code>Score: 0</code>.</li>
+                        <li>En <strong>Theme Overrides → Font Sizes</strong>, pon <code>32</code> (o el tamaño que
+                            prefieras).</li>
+                        <li>En <strong>Anchor Preset</strong>, selecciona <strong>Top Left</strong>.</li>
+                        <li>Ajusta la posición para que quede en la esquina superior izquierda (por ejemplo,
+                            <code>Position = (20, 20)</code>).</li>
+                    </ol>
+                    <p><strong>HealthLabel (vida):</strong></p>
+                    <ol>
+                        <li>Selecciona <code>HealthLabel</code>.</li>
+                        <li>En <strong>Text</strong>, escribe <code>Health: 3</code>.</li>
+                        <li>En <strong>Theme Overrides → Font Sizes</strong>, pon <code>32</code>.</li>
+                        <li>En <strong>Anchor Preset</strong>, selecciona <strong>Top Right</strong>.</li>
+                        <li>Ajusta la posición para que quede en la esquina superior derecha.</li>
+                    </ol>
+                    <p><strong>MessageLabel (mensajes de Game Over / reinicio):</strong></p>
+                    <ol>
+                        <li>Selecciona <code>MessageLabel</code>.</li>
+                        <li>En <strong>Text</strong>, escribe <code>Game Over</code>.</li>
+                        <li>En <strong>Theme Overrides → Font Sizes</strong>, pon <code>48</code>.</li>
+                        <li>En <strong>Horizontal Alignment</strong> y <strong>Vertical Alignment</strong>, selecciona
+                            <strong>Center</strong>.</li>
+                        <li>En <strong>Anchor Preset</strong>, selecciona <strong>Full Rect</strong> (el label ocupa
+                            toda la pantalla y el texto queda centrado; con <em>Autowrap</em> y anchura 0 se rompería en
+                            una letra por línea).</li>
+                        <li>En <strong>Visible</strong>, desmarca la casilla (el mensaje estará oculto hasta que sea
+                            necesario).</li>
+                    </ol>
+                    <h3>2.4 Script del HUD</h3>
+                    <p>Añade un script a <code>HUD</code> (<code>hud.gd</code>):</p>
+                    <pre><code class="language-gdscript">extends CanvasLayer
+
+# Referencias a los labels (se asignan en _ready)
+@onready var score_label: Label = $ScoreLabel
+@onready var health_label: Label = $HealthLabel
+@onready var message_label: Label = $MessageLabel
+
+func _ready() -&gt; void:
+    # Ocultar el mensaje al inicio
+    message_label.visible = false
+
+func update_score(new_score: int) -&gt; void:
+    score_label.text = &quot;Score: &quot; + str(new_score)
+
+func update_health(new_health: int) -&gt; void:
+    health_label.text = &quot;Health: &quot; + str(new_health)
+
+func show_message(text: String) -&gt; void:
+    message_label.text = text
+    message_label.visible = true
+
+func hide_message() -&gt; void:
+    message_label.visible = false
+</code></pre>
+                    <p><strong>Explicación:</strong></p>
+                    <ul>
+                        <li><code>@onready var score_label: Label = $ScoreLabel</code>: <code>@onready</code> hace que
+                            la variable se asigne cuando el nodo esté listo en la escena (equivalente a hacerlo en
+                            <code>_ready()</code>, pero más conciso). <code>$ScoreLabel</code> es la sintaxis abreviada
+                            de <code>get_node("ScoreLabel")</code>.</li>
+                        <li><code>update_score</code>: actualiza el texto del label de puntuación.</li>
+                        <li><code>show_message</code> / <code>hide_message</code>: controlan la visibilidad del mensaje
+                            de Game Over.</li>
+                    </ul>
+                    <h3>2.5 Instanciar el HUD en el nivel</h3>
+                    <ol>
+                        <li>Abre <code>level1.tscn</code>.</li>
+                        <li>Arrastra <code>hud.tscn</code> desde el FileSystem al árbol de escena, como hijo de
+                            <code>Level1</code>.</li>
+                        <li>Guarda la escena.</li>
+                    </ol>
+                    <h3>2.6 Conectar el HUD con la lógica del nivel</h3>
+                    <p>Modifica <code>level1.gd</code> para actualizar el HUD:</p>
+                    <pre><code class="language-gdscript">extends Node2D
+
+var score: int = 0
+var health: int = 3
+
+# Sin tipo: el script de HUD añade métodos propios (update_score, ...)
+@onready var hud = $HUD
+
+func _ready() -&gt; void:
+    # Conectar monedas
+    for coin in get_tree().get_nodes_in_group(&quot;coins&quot;):
+        coin.collected.connect(_on_coin_collected)
+    # Actualizar HUD al inicio
+    hud.update_score(score)
+    hud.update_health(health)
+
+func _on_coin_collected() -&gt; void:
+    score += 1
+    hud.update_score(score)
+
+func take_damage() -&gt; void:
+    health -= 1
+    hud.update_health(health)
+    if health &lt;= 0:
+        game_over()
+
+func game_over() -&gt; void:
+    hud.show_message(&quot;Game Over&quot;)
+    # Detener el juego (opcional)
+    get_tree().paused = true
+</code></pre>
+                    <blockquote>
+                        <p><strong>Nota:</strong> <code>get_tree().paused = true</code> pausa toda la escena. Si usas
+                            esto, necesitarás un botón o tecla para reanudar/reiniciar. En la sección 3 veremos cómo
+                            manejar el reinicio.</p>
+                    </blockquote>
+                    <h3>Autoevaluación 2</h3>
+                    <p><strong>Pregunta:</strong> ¿Por qué el HUD usa <code>CanvasLayer</code> en lugar de ser un hijo
+                        directo de <code>Level1</code> (que es un <code>Node2D</code>)? ¿Qué pasaría si no usaras
+                        <code>CanvasLayer</code>?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Porque <code>CanvasLayer</code> dibuja sus hijos en una capa superior, independiente de la
+                            cámara y del mundo. Si el HUD fuera hijo directo de <code>Level1</code> (un
+                            <code>Node2D</code>), los labels se moverían con la cámara y podrían quedar tapados por el
+                            terreno o los enemigos. Con <code>CanvasLayer</code>, la UI siempre se ve encima del juego,
+                            sin importar dónde esté la cámara. Además, el índice <code>layer</code> permite controlar el
+                            orden de dibujo entre capas.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s3">
+                <h2>3. Game Over y reinicio</h2>
+                <div class="body">
+                    <h3>3.1 Detectar la muerte del jugador</h3>
+                    <p>En la Guía 6.2, el enemigo detecta la colisión con el jugador mediante <code>Hitbox</code>
+                        (<code>Area2D</code>). Ahora vamos a hacer que esa colisión reste vida al jugador.</p>
+                    <p><strong>Opción A: desde el enemigo</strong></p>
+                    <p>Modifica <code>enemy.gd</code> para que, al tocar al jugador, llame a <code>take_damage()</code>
+                        del nivel:</p>
+                    <pre><code class="language-gdscript">func _on_hitbox_body_entered(body: Node2D) -&gt; void:
+    if body.is_in_group(&quot;player&quot;):
+        # Buscar el nivel (el padre del enemigo, o la raíz de la escena)
+        var level = get_tree().current_scene
+        if level.has_method(&quot;take_damage&quot;):
+            level.take_damage()
+</code></pre>
+                    <p><strong>Opción B: desde el jugador</strong></p>
+                    <p>Si prefieres que el jugador gestione su propia vida, añade un script a <code>Player</code>
+                        (<code>player.gd</code>) que detecte colisiones con enemigos. Pero para mantener la lógica
+                        centralizada en el nivel, la Opción A es más sencilla.</p>
+                    <h3>3.2 Reiniciar la escena</h3>
+                    <p>Para reiniciar el nivel, Godot ofrece <code>get_tree().reload_current_scene()</code>. Esta
+                        función <strong>recarga la escena actual desde su archivo <code>.tscn</code></strong>,
+                        eliminando todos los cambios de estado (puntuación, vida, monedas recogidas) y volviendo al
+                        estado inicial.</p>
+                    <blockquote>
+                        <p><strong>Advertencia importante:</strong> <code>reload_current_scene()</code> descarta la
+                            escena actual y crea una nueva a partir de su <code>.tscn</code>, así que <strong>se pierde
+                                todo el estado</strong> (puntuación, vida, monedas recogidas). Si necesitas conservar
+                            datos entre reinicios (por ejemplo, una puntuación máxima), usa un <strong>Autoload</strong>
+                            (singleton) o guárdalos en un archivo.</p>
+                    </blockquote>
+                    <p><strong>Añadir un botón de reinicio en el HUD:</strong></p>
+                    <ol>
+                        <li>Abre <code>hud.tscn</code>.</li>
+                        <li>Añade un <code>Button</code> hijo de <code>HUD</code>. Renómbralo a
+                            <code>RestartButton</code>.</li>
+                        <li>En <strong>Text</strong>, escribe <code>Restart</code>.</li>
+                        <li>En <strong>Anchor Preset</strong>, selecciona <strong>Bottom Center</strong>.</li>
+                        <li>En <strong>Visible</strong>, desmarca la casilla (el botón estará oculto hasta que sea
+                            necesario).</li>
+                    </ol>
+                    <p><strong>Sustituye <code>hud.gd</code> por esta versión completa</strong> (conserva las funciones
+                        anteriores, añade el botón y reemplaza <code>show_message</code> por
+                        <code>show_game_over</code>):</p>
+                    <pre><code class="language-gdscript">extends CanvasLayer
+
+@onready var score_label: Label = $ScoreLabel
+@onready var health_label: Label = $HealthLabel
+@onready var message_label: Label = $MessageLabel
+@onready var restart_button: Button = $RestartButton
+
+func _ready() -&gt; void:
+    message_label.visible = false
+    restart_button.visible = false
+    restart_button.pressed.connect(_on_restart_pressed)
+
+func update_score(new_score: int) -&gt; void:
+    score_label.text = &quot;Score: &quot; + str(new_score)
+
+func update_health(new_health: int) -&gt; void:
+    health_label.text = &quot;Health: &quot; + str(new_health)
+
+func show_game_over() -&gt; void:
+    message_label.text = &quot;Game Over&quot;
+    message_label.visible = true
+    restart_button.visible = true
+
+func _on_restart_pressed() -&gt; void:
+    # Quitar la pausa ANTES de recargar la escena
+    get_tree().paused = false
+    get_tree().reload_current_scene()
+</code></pre>
+                    <p><strong>Reemplaza la función <code>game_over()</code> en <code>level1.gd</code>:</strong></p>
+                    <pre><code class="language-gdscript">func game_over() -&gt; void:
+    hud.show_game_over()
+    get_tree().paused = true
+</code></pre>
+                    <blockquote>
+                        <p><strong>Nota sobre la pausa:</strong> Cuando <code>get_tree().paused = true</code>, la física
+                            y el procesamiento de la mayoría de nodos se detienen. Sin embargo, <strong>las señales
+                                siguen funcionando</strong>. Esto significa que el botón <code>RestartButton</code>
+                            puede seguir respondiendo a clics si su <code>Process Mode</code> está configurado
+                            correctamente.</p>
+                    </blockquote>
+                    <h3>3.3 Configurar el Process Mode del botón</h3>
+                    <p>Para que <code>RestartButton</code> funcione con el juego pausado, debes configurar su
+                        <strong>Process Mode</strong>:</p>
+                    <ol>
+                        <li>Selecciona <code>RestartButton</code> en <code>hud.tscn</code>.</li>
+                        <li>En el Inspector, busca <strong>Process Mode</strong>.</li>
+                        <li>Selecciona <strong>Always</strong>.</li>
+                    </ol>
+                    <p><strong>Tabla de Process Modes</strong> :</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Modo</th>
+                                <th>Comportamiento</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Inherit</strong></td>
+                                <td>Hereda el modo del padre (por defecto)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pausable</strong></td>
+                                <td>Solo procesa cuando el juego <strong>no</strong> está pausado</td>
+                            </tr>
+                            <tr>
+                                <td><strong>WhenPaused</strong></td>
+                                <td>Solo procesa cuando el juego <strong>está</strong> pausado</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Always</strong></td>
+                                <td>Procesa siempre, pausado o no</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Disabled</strong></td>
+                                <td>No procesa nunca</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>Con <code>Always</code>, el botón responde a clics aunque <code>get_tree().paused = true</code>.
+                    </p>
+                    <h3>3.4 Probar el flujo completo</h3>
+                    <ol>
+                        <li>Guarda todas las escenas.</li>
+                        <li>Ejecuta <code>level1.tscn</code> con <strong>F5</strong>.</li>
+                        <li>Recoge monedas: la puntuación debe subir.</li>
+                        <li>Toca un enemigo: la vida debe bajar.</li>
+                        <li>Cuando la vida llegue a 0: debe aparecer "Game Over" y el botón "Restart".</li>
+                        <li>Pulsa "Restart": el nivel debe reiniciarse con puntuación 0 y vida 3.</li>
+                    </ol>
+                    <h3>Autoevaluación 3</h3>
+                    <p><strong>Pregunta:</strong> ¿Qué hace exactamente <code>get_tree().reload_current_scene()</code>?
+                        ¿Qué pasa con las variables de <code>level1.gd</code> (como <code>score</code> y
+                        <code>health</code>) cuando se llama? ¿Qué alternativa usarías si quisieras conservar la
+                        puntuación máxima entre reinicios?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p><code>reload_current_scene()</code> recarga la escena actual desde el archivo
+                            <code>.tscn</code> en disco, como si fuera la primera vez que se ejecuta. Todas las
+                            variables de <code>level1.gd</code> (como <code>score</code> y <code>health</code>) se
+                            <strong>reinician a sus valores iniciales</strong> (0 y 3), y todas las monedas recogidas
+                            vuelven a aparecer. Es una recarga completa, no una simple reanudación. Si quisieras
+                            conservar la puntuación máxima entre reinicios, usarías un <strong>Autoload</strong>
+                            (singleton) que almacene ese dato fuera de la escena, o guardarías el valor en un archivo.
+                        </p>
+                    </details>
+                    <h3>Autoevaluación 4 (Process Mode)</h3>
+                    <p><strong>Pregunta:</strong> Si <code>RestartButton</code> tuviera
+                        <code>Process Mode = Pausable</code> (el valor por defecto), ¿qué pasaría cuando el juego esté
+                        pausado y el jugador intente hacer clic en el botón? ¿Por qué?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>El botón <strong>no respondería</strong> a los clics. Con
+                            <code>Process Mode = Pausable</code>, el nodo solo procesa cuando el juego
+                            <strong>no</strong> está pausado. Como <code>get_tree().paused = true</code> detiene el
+                            procesamiento de todos los nodos en modo <code>Pausable</code> (y <code>Inherit</code> que
+                            herede de un padre pausable), el botón dejaría de procesar la entrada y no emitiría la señal
+                            <code>pressed</code>. Por eso se configura en <code>Always</code>.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s4">
+                <h2>4. Fondo con parallax de dos capas</h2>
+                <div class="body">
+                    <h3>4.1 ¿Qué es el parallax?</h3>
+                    <p>El parallax es una técnica que simula profundidad haciendo que las capas de fondo se muevan a
+                        <strong>distintas velocidades</strong> que la cámara. Las capas más lejanas se mueven más
+                        despacio; las cercanas, más rápido. Godot 4.8 proporciona el nodo <code>Parallax2D</code> para
+                        lograr este efecto.</p>
+                    <blockquote>
+                        <p><strong>Nota:</strong> <code>Parallax2D</code> reemplaza a los antiguos
+                            <code>ParallaxLayer</code> y <code>ParallaxBackground</code>, que están obsoletos.</p>
+                    </blockquote>
+                    <h3>4.2 Preparar las texturas de fondo</h3>
+                    <p>Para el parallax necesitas al menos dos imágenes:</p>
+                    <ul>
+                        <li><strong>Capa lejana</strong> (por ejemplo, cielo o montañas): se moverá lentamente
+                            (<code>scroll_scale</code> bajo, como <code>0.2</code>).</li>
+                        <li><strong>Capa cercana</strong> (por ejemplo, nubes o colinas): se moverá más rápido
+                            (<code>scroll_scale</code> más alto, como <code>0.7</code>).</li>
+                    </ul>
+                    <p>Si no tienes imágenes, puedes usar <code>PlaceholderTexture2D</code> de colores sólidos para
+                        practicar.</p>
+                    <blockquote>
+                        <p><strong>Importante:</strong> Las texturas deben tener su <strong>esquina superior izquierda
+                                en (0, 0)</strong> para que el parallax funcione correctamente. Si la textura está
+                            centrada en (0, 0), el efecto de repetición infinita no cubrirá toda la pantalla. En el
+                            <code>Sprite2D</code> basta con desmarcar <strong>Centered</strong>.</p>
+                    </blockquote>
+                    <h3>4.3 Crear la escena de parallax</h3>
+                    <ol>
+                        <li>Abre <code>level1.tscn</code>.</li>
+                        <li>Selecciona <code>Level1</code> → <strong>Add Child Node</strong> → <code>Parallax2D</code>.
+                            Renómbralo a <code>ParallaxFar</code>.</li>
+                        <li>Añade un <code>Sprite2D</code> hijo de <code>ParallaxFar</code>. Asígnale la textura de la
+                            capa lejana y desmarca <strong>Centered</strong> en su Inspector.</li>
+                        <li>Selecciona <code>ParallaxFar</code>. En el Inspector:<ul>
+                                <li><strong>Scroll Scale</strong>: <code>(0.2, 1)</code> (se mueve lentamente en
+                                    horizontal).</li>
+                                <li><strong>Repeat Size</strong>: el ancho de tu textura (por ejemplo,
+                                    <code>(480, 0)</code> si la textura mide 480 px de ancho).</li>
+                                <li>Si quedan huecos al desplazarte, sube <strong>Repeat Times</strong> (por ejemplo, a
+                                    <code>3</code>).</li>
+                            </ul>
+                        </li>
+                        <li>Repite el proceso para una segunda capa:<ul>
+                                <li>Añade otro <code>Parallax2D</code> hijo de <code>Level1</code>. Renómbralo a
+                                    <code>ParallaxNear</code>.</li>
+                                <li>Añade un <code>Sprite2D</code> con la textura de la capa cercana.</li>
+                                <li><strong>Scroll Scale</strong>: <code>(0.7, 1)</code>.</li>
+                                <li><strong>Repeat Size</strong>: el ancho de la textura.</li>
+                            </ul>
+                        </li>
+                        <li>Arrastra <code>ParallaxFar</code> y <code>ParallaxNear</code> <strong>por encima</strong> de
+                            <code>Background</code> y <code>Terrain</code> en el árbol de escena (para que se dibujen
+                            detrás).</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>Nota sobre <code>scroll_scale</code>:</strong> con <code>1</code> la capa se desplaza
+                            en pantalla igual que el mundo (como un nodo normal, sin efecto de profundidad). Valores
+                            <strong>menores que 1</strong> la hacen moverse más despacio (parece más lejana); valores
+                            <strong>mayores que 1</strong>, más rápido (parece más cercana). Con <code>0</code> queda
+                            fija en pantalla (como un cielo o un sol).</p>
+                        <p><strong>Advertencia sobre la posición:</strong> Si <code>ignore_camera_scroll</code> es
+                            <code>false</code> (valor por defecto), cualquier cambio que hagas en la posición del
+                            <code>Parallax2D</code> <strong>después de que entre en el árbol de escena será
+                                sobrescrito</strong>. Esto significa que si mueves el <code>Parallax2D</code> en el
+                            editor, el cambio se perderá al ejecutar. Para ajustar la posición inicial, usa
+                            <code>scroll_offset</code> en su lugar.</p>
+                    </blockquote>
+                    <h3>4.4 Ajustar el orden de dibujo</h3>
+                    <p>El árbol de escena debería verse así:</p>
+                    <pre><code>Level1 (Node2D)
+├── ParallaxFar (Parallax2D)       ← capa más lejana
+│   └── Sprite2D
+├── ParallaxNear (Parallax2D)      ← capa cercana
+│   └── Sprite2D
+├── Background (TileMapLayer)      ← fondo del TileMap (opcional)
+├── Terrain (TileMapLayer)         ← con colisión
+├── Player (instancia)
+├── Enemy (instancia)
+└── HUD (CanvasLayer)
+</code></pre>
+                    <blockquote>
+                        <p><strong>Nota:</strong> Si usas <code>Background</code> (TileMapLayer) además del parallax,
+                            asegúrate de que <code>Background</code> tenga <code>collision_enabled = false</code> y esté
+                            <strong>debajo</strong> de <code>ParallaxFar</code> y <code>ParallaxNear</code> en el árbol
+                            (para que el parallax se dibuje detrás del fondo del TileMap). Si no usas
+                            <code>Background</code>, puedes eliminarlo. Si <code>Background</code> pinta cielo o
+                            montañas por toda la pantalla, taparía el parallax: elimínalo o deja en él solo detalles
+                            sueltos.</p>
+                    </blockquote>
+                    <h3>4.5 Probar el parallax</h3>
+                    <ol>
+                        <li>Guarda <code>level1.tscn</code>.</li>
+                        <li>Ejecuta con <strong>F5</strong>.</li>
+                        <li>Muévete hacia la derecha. Deberías ver que las capas de fondo se mueven a distintas
+                            velocidades: la lejana más despacio, la cercana más rápido.</li>
+                    </ol>
+                    <div id="proto" class="lab"></div>
+
+                    <h3>Autoevaluación 5</h3>
+                    <p><strong>Pregunta:</strong> Si configuras <code>scroll_scale</code> de una capa de parallax a
+                        <code>(1, 1)</code>, ¿qué efecto visual produce? ¿Y si lo configuras a <code>(0, 1)</code>? ¿Qué
+                        propiedad usarías para que una capa se mueva automáticamente sin que el jugador se desplace?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Con <code>scroll_scale = (1, 1)</code>, la capa se desplaza en pantalla igual que el mundo:
+                            se comporta como un nodo normal y no hay efecto de profundidad. Con
+                            <code>scroll_scale = (0, 1)</code>, la capa queda <strong>fija en pantalla</strong> en
+                            horizontal, lo que la hace parecer infinitamente lejana (como el cielo o el sol). Para que
+                            una capa se mueva automáticamente sin que el jugador se desplace, usarías la propiedad
+                            <strong><code>autoscroll</code></strong>, que define una velocidad de desplazamiento
+                            automático en píxeles por segundo.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s5">
+                <h2>5. Documentación del diseño y fases de desarrollo (RA5-i)</h2>
+                <div class="body">
+                    <h3>5.1 Plantilla de documento de diseño</h3>
+                    <p>Crea un archivo <code>diseno.md</code> (o un documento en tu cuaderno) con la siguiente
+                        estructura:</p>
+                    <pre><code class="language-markdown"># Diseño del juego — Plataformas2D
+
+## 1. Concepto
+Juego de plataformas 2D lateral. El jugador debe recorrer un nivel,
+recoger monedas y evitar enemigos.
+
+## 2. Mecánicas
+- Movimiento horizontal (flechas izquierda/derecha)
+- Salto (Espacio)
+- Recoger monedas (+1 punto)
+- Colisión con enemigos (-1 vida)
+- Game Over al llegar a 0 vidas
+- Reinicio de nivel
+
+## 3. Controles
+- Flechas izquierda/derecha: mover
+- Espacio: saltar
+- Clic en &quot;Restart&quot;: reiniciar (en Game Over)
+
+## 4. Fases de desarrollo
+1. **Act.6.1**: Movimiento del jugador y colisiones básicas.
+2. **Act.6.2**: TileMapLayer, nivel, enemigo que patrulla.
+3. **Act.7.1**: Monedas, UI, Game Over, parallax.
+4. **Act.7.2**: Audio, shader mínimo, exportación Android.
+
+## 5. Estado actual
+- [x] Movimiento del jugador
+- [x] Nivel con TileMapLayer
+- [x] Enemigo con patrulla
+- [x] Monedas y puntuación
+- [x] HUD con puntuación y vida
+- [x] Game Over y reinicio
+- [x] Parallax de dos capas
+- [ ] Audio (pendiente Act.7.2)
+- [ ] Exportación Android (pendiente Act.7.2)
+</code></pre>
+                    <h3>5.2 Por qué documentar</h3>
+                    <p>La documentación del diseño y las fases de desarrollo es parte del criterio RA5-i. Además, te
+                        servirá para:</p>
+                    <ul>
+                        <li>Recordar qué has hecho y por qué.</li>
+                        <li>Explicar el proyecto a otra persona (profesor, compañero).</li>
+                        <li>Tener una base para las ampliaciones futuras (retos, Act.7.2).</li>
+                    </ul>
+                    <h3>Autoevaluación 6</h3>
+                    <p><strong>Pregunta:</strong> ¿Por qué es útil documentar las fases de desarrollo de un juego aunque
+                        el proyecto sea pequeño? Nombra al menos dos razones.</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Dos razones válidas: (1) <strong>Trazabilidad</strong>: permite saber qué se hizo en cada
+                            fase y volver atrás si algo falla. (2) <strong>Comunicación</strong>: facilita explicar el
+                            proyecto a otros (profesor, equipo). (3) <strong>Planificación</strong>: ayuda a identificar
+                            qué falta y qué se puede ampliar. (4) <strong>Aprendizaje</strong>: reflexionar sobre el
+                            proceso mejora la práctica futura.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s6">
+                <h2>6. Retos de ampliación (opcionales)</h2>
+                <div class="body">
+                    <h3>Reto 1: Contador de monedas totales (nivel básico)</h3>
+                    <p>Muestra en el HUD el número de monedas recogidas <strong>y</strong> el total de monedas del nivel
+                        (por ejemplo, <code>Coins: 3 / 6</code>). Pista: cuenta las monedas en <code>_ready()</code> con
+                        <code>get_tree().get_nodes_in_group("coins").size()</code>.</p>
+                    <h3>Reto 2: Animación de moneda (nivel básico)</h3>
+                    <p>Sustituye el <code>PlaceholderTexture2D</code> de la moneda por un <code>AnimatedSprite2D</code>
+                        con dos frames que simulen una rotación. Pista: usa <code>AnimatedSprite2D</code> y reproduce la
+                        animación en <code>_ready()</code>.</p>
+                    <h3>Reto 3: Invulnerabilidad temporal tras daño (nivel intermedio)</h3>
+                    <p>Cuando el jugador recibe daño, que sea invulnerable durante 1 segundo (para evitar perder toda la
+                        vida en un solo contacto con el enemigo). Pista: usa un temporizador (<code>Timer</code> o una
+                        variable con <code>delta</code>) y un booleano <code>is_invulnerable</code>.</p>
+                    <h3>Reto 4: Parallax con tres capas y <code>autoscroll</code> (nivel intermedio)</h3>
+                    <p>Añade una tercera capa de parallax y ajusta <code>autoscroll</code> para que una de las capas se
+                        mueva automáticamente (por ejemplo, nubes que se desplazan lentamente). Pista:
+                        <code>autoscroll</code> define la velocidad de desplazamiento automático en píxeles por segundo.
+                    </p>
+                    <h3>Reto 5: Pantalla de inicio con botón "Start" (nivel avanzado)</h3>
+                    <p>Crea una pantalla de inicio (otra escena o un estado dentro de <code>level1.tscn</code>) con un
+                        botón "Start" que inicie el juego. Pista: usa <code>CanvasLayer</code> con un
+                        <code>Button</code> y conecta su señal <code>pressed</code> a una función que oculte la pantalla
+                        de inicio y active el juego.</p>
+                    <blockquote>
+                        <p><strong>Advertencia:</strong> Si usas <code>reload_current_scene()</code> para reiniciar,
+                            <strong>pierdes todo el estado</strong> de la escena (puntuación, vida, monedas). Si quieres
+                            conservar datos entre reinicios (por ejemplo, la puntuación máxima), usa un
+                            <strong>Autoload</strong> (singleton) que almacene esos datos fuera de la escena.</p>
+                    </blockquote>
+                    <h3>Reto 6: Zona de muerte (nivel básico)</h3>
+                    <p>Ahora mismo, si el jugador cae por un pozo, sigue cayendo para siempre. Coloca un
+                        <code>Area2D</code> ancho bajo el nivel que, al detectar al jugador, llame a
+                        <code>game_over()</code>.</p>
+                    <p><strong>Pista:</strong> reutiliza el patrón de <code>coin.gd</code>: señal
+                        <code>body_entered</code>, comprobación del grupo <code>player</code> y
+                        <code>get_tree().current_scene</code>.</p>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s7">
+                <h2>7. Lista de verificación de entrega</h2>
+                <div class="body">
+                    <ul>
+                        <li><label class="ck"><input type="checkbox"><span><code>coin.tscn</code> existe y contiene
+                                    <code>Area2D</code> + <code>Sprite2D</code> +
+                                    <code>CollisionShape2D</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>coin.gd</code> emite la señal
+                                    <code>collected</code> y llama a <code>queue_free()</code> al
+                                    recoger.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>Coin</code> tiene
+                                    <code>monitoring = true</code> en el Inspector.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>coin.tscn</code> tiene el grupo
+                                    <code>coins</code> (lo heredan todas sus instancias).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>level1.gd</code> conecta las señales de
+                                    las monedas y actualiza la puntuación.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>hud.tscn</code> existe y contiene
+                                    <code>ScoreLabel</code>, <code>HealthLabel</code>, <code>MessageLabel</code> y
+                                    <code>RestartButton</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>HUD</code> tiene
+                                    <code>Layer = 10</code> (o un valor superior al del juego).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>hud.gd</code> tiene funciones
+                                    <code>update_score</code>, <code>update_health</code>,
+                                    <code>show_game_over</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>RestartButton</code> tiene
+                                    <code>Process Mode = Always</code> (para funcionar con el juego
+                                    pausado).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Al recoger una moneda, la puntuación sube en
+                                    el HUD.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Al tocar un enemigo, la vida baja en el
+                                    HUD.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Al llegar a 0 vidas, aparece "Game Over" y el
+                                    botón "Restart".</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Al pulsar "Restart", el nivel se reinicia con
+                                    puntuación 0 y vida 3.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Hay al menos dos <code>Parallax2D</code> en
+                                    <code>level1.tscn</code> con <code>scroll_scale</code> distintos.</span></label>
+                        </li>
+                        <li><label class="ck"><input type="checkbox"><span>El parallax se mueve a distintas velocidades
+                                    al desplazarse.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has creado el documento
+                                    <code>diseno.md</code> con las fases de desarrollo.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has respondido las preguntas de
+                                    autoevaluación 1 a 6.</span></label></li>
+                    </ul>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s8">
+                <h2>8. Problemas frecuentes y soluciones</h2>
+                <div class="body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Problema</th>
+                                <th>Causa probable</th>
+                                <th>Solución</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>La moneda no se recoge</td>
+                                <td>El <code>Player</code> no está en el grupo <code>player</code>, o
+                                    <code>monitoring</code> está desactivado en el <code>Area2D</code></td>
+                                <td>Verifica que <code>Player</code> esté en el grupo <code>player</code> (Node →
+                                    Groups). Comprueba que <code>Coin</code> tenga <code>monitoring = true</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>La puntuación no sube</td>
+                                <td>La señal <code>collected</code> no está conectada, o la moneda no está en el grupo
+                                    <code>coins</code></td>
+                                <td>Revisa que <code>level1.gd</code> conecte las señales en <code>_ready()</code>.
+                                    Verifica que cada moneda esté en el grupo <code>coins</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El HUD no se ve</td>
+                                <td><code>HUD</code> no está instanciado en <code>level1.tscn</code>, o los labels están
+                                    fuera de la pantalla</td>
+                                <td>Verifica que <code>hud.tscn</code> esté como hijo de <code>Level1</code>. Revisa que
+                                    los labels tengan <code>Anchor Preset</code> y posición visibles.</td>
+                            </tr>
+                            <tr>
+                                <td>El botón "Restart" no responde</td>
+                                <td>El juego está pausado y el botón no tiene <code>Process Mode = Always</code></td>
+                                <td>Selecciona <code>RestartButton</code> → Inspector → <strong>Process Mode</strong> →
+                                    <strong>Always</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td>El reinicio no funciona</td>
+                                <td><code>get_tree().paused</code> sigue en <code>true</code></td>
+                                <td>Asegúrate de que <code>_on_restart_pressed()</code> haga
+                                    <code>get_tree().paused = false</code> antes de <code>reload_current_scene()</code>.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>El parallax no se mueve</td>
+                                <td><code>Parallax2D</code> no tiene hijos con textura, o <code>scroll_scale</code> es
+                                    <code>(1, 1)</code></td>
+                                <td>Verifica que cada <code>Parallax2D</code> tenga un <code>Sprite2D</code> hijo con
+                                    textura. Ajusta <code>scroll_scale</code> a valores distintos de 1.</td>
+                            </tr>
+                            <tr>
+                                <td>El parallax se ve cortado o con huecos</td>
+                                <td>La textura no cubre el viewport, o <code>repeat_size</code> no coincide con el ancho
+                                    de la textura</td>
+                                <td>Ajusta <code>repeat_size</code> al ancho de la textura. Si la textura es más pequeña
+                                    que la pantalla, usa una textura más grande o ajusta el viewport.</td>
+                            </tr>
+                            <tr>
+                                <td>El parallax tapa al jugador</td>
+                                <td>El orden en el árbol de escena es incorrecto</td>
+                                <td>Arrastra <code>ParallaxFar</code> y <code>ParallaxNear</code>
+                                    <strong>encima</strong> de <code>Terrain</code> y <code>Player</code> en el árbol
+                                    (para que se dibujen detrás).</td>
+                            </tr>
+                            <tr>
+                                <td>Error «Function update_score() not found in base CanvasLayer»</td>
+                                <td><code>hud</code> declarado con tipo <code>CanvasLayer</code> en
+                                    <code>level1.gd</code></td>
+                                <td>Declara <code>@onready var hud = $HUD</code> sin tipo.</td>
+                            </tr>
+                            <tr>
+                                <td>El texto de Game Over sale en vertical (una letra por línea)</td>
+                                <td><code>MessageLabel</code> con Autowrap y anchura 0</td>
+                                <td>Usa <strong>Anchor Preset → Full Rect</strong> y quita el autowrap.</td>
+                            </tr>
+                            <tr>
+                                <td>La posición del <code>Parallax2D</code> no se mantiene</td>
+                                <td><code>ignore_camera_scroll</code> es <code>false</code> (por defecto) y se movió el
+                                    nodo después de entrar en el árbol</td>
+                                <td>Usa <code>scroll_offset</code> para ajustar la posición inicial en lugar de mover el
+                                    nodo.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s9">
+                <h2>9. Cierre y conexión con la siguiente actividad</h2>
+                <div class="body">
+                    <p>En esta guía has:</p>
+                    <ol>
+                        <li>Creado <strong>monedas coleccionables</strong> con <code>Area2D</code> y señales
+                            personalizadas.</li>
+                        <li>Implementado un <strong>sistema de puntuación</strong> centralizado en el nivel.</li>
+                        <li>Construido un <strong>HUD</strong> con <code>CanvasLayer</code> para puntuación, vida y
+                            mensajes.</li>
+                        <li>Implementado <strong>Game Over</strong> y <strong>reinicio</strong> de nivel con
+                            <code>reload_current_scene()</code>.</li>
+                        <li>Configurado el <strong>Process Mode</strong> del botón de reinicio para que funcione con el
+                            juego pausado.</li>
+                        <li>Añadido un <strong>fondo con parallax</strong> de dos capas usando <code>Parallax2D</code>.
+                        </li>
+                        <li>Documentado el <strong>diseño y las fases de desarrollo</strong> (RA5-i).</li>
+                    </ol>
+                    <p>En la <strong>Act.7.2</strong> añadirás audio (efectos de sonido para salto, moneda y daño), un
+                        shader mínimo (parpadeo al recibir daño) y exportarás el juego a Android como APK. El prototipo
+                        que has construido aquí será la base sobre la que se añadirán esos elementos.</p>
+                    <blockquote>
+                        <p><strong>Recuerda:</strong> el código de esta guía es una base. Los retos de ampliación son el
+                            espacio donde puedes experimentar. Si algo no funciona, lee el mensaje de la pestaña
+                            <strong>Output</strong> y prueba a cambiar una cosa cada vez.</p>
+                    </blockquote>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        /* ===== A. Utilidades ===== */
+        const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        /* ===== B. Resaltado de sintaxis mínimo (GDScript y bash) ===== */
+        function hl(s) {
+            return esc(s).replace(/(#.*$)|("[^"\n]*")|(@\w+)|\b(extends|func|var|const|if|elif|else|not|and|or|return|pass|void|float|int|true|false)\b|(-?\b\d+\.?\d*\b)/gm,
+                (m, c, st, a, k, n) => c ? `<i class="c">${c}</i>` : st ? `<i class="s">${st}</i>` : a ? `<i class="a">${a}</i>` : k ? `<i class="k">${k}</i>` : `<i class="n">${n}</i>`)
+        }
+        $$('pre code').forEach(c => {
+            const pre = c.parentElement, box = document.createElement('div'); box.className = 'code'; pre.replaceWith(box); box.appendChild(pre);
+            if (/gdscript|bash/.test(c.className)) c.innerHTML = hl(c.textContent); else pre.classList.add('tree');
+            const b = document.createElement('button'); b.textContent = 'Copiar'; box.appendChild(b);
+            b.onclick = () => navigator.clipboard.writeText(c.textContent).then(() => { b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = 'Copiar', 1400) });
+        });
+        /* ===== C. Secciones plegables + navegación ===== */
+        $$('.sec>h2').forEach(h => h.onclick = () => h.parentElement.classList.toggle('shut'));
+        $$('nav a').forEach(a => a.onclick = () => { const s = $(a.getAttribute('href')); s && s.classList.remove('shut') });
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') == '#' + e.target.id)) }), { rootMargin: '-20% 0px -70% 0px' });
+        $$('.sec').forEach(s => io.observe(s));
+        /* ===== D. Autoevaluaciones: agrupa cada h3 "Autoevaluación" con su contenido ===== */
+        $$('h3').filter(h => h.textContent.startsWith('Autoevaluación')).forEach(h => {
+            const q = document.createElement('div'); q.className = 'quiz'; h.before(q); q.appendChild(h);
+            while (q.nextElementSibling && !/^H[23]$/.test(q.nextElementSibling.tagName)) q.appendChild(q.nextElementSibling);
+        });
+        /* ===== E. Lista de verificación con barra de progreso ===== */
+        const cks = $$('.ck input'), upd = () => { const n = cks.filter(c => c.checked).length; $('#pb').style.width = 100 * n / cks.length + '%'; $('#pt').textContent = n + ' / ' + cks.length };
+        cks.forEach(c => c.onchange = upd); upd();
+        /* ===== F. Laboratorio: prototipo completo (monedas + HUD + Game Over + parallax) ===== */
+        (function () {
+            const host = $('#proto'); if (!host) return;
+            const TS = 32, C = 60, R = 10, W = 720, H = 320, WW = C * TS, V = { far: .2, near: .7 }, O = { hud: true, rp: true };
+            host.innerHTML = `<h4>Laboratorio: el prototipo completo</h4><p class="hint">Haz clic en el lienzo y juega con ← → y Espacio. Recoge monedas, toca un enemigo hasta llegar a Game Over y mueve los interruptores y sliders para ver qué rompe cada ajuste de la guía.</p>
+<canvas id="pc" width="${W}" height="${H}" tabindex="0" aria-label="Prototipo jugable"></canvas>
+<div class="grid"><div id="po"></div><div class="lines" id="pout"></div></div><div class="info" id="ps"></div>`;
+            $('#po').innerHTML = ['far', 'near'].map(k => `<div class="sl"><label>scale ${k == 'far' ? 'lejana' : 'cercana'}</label><input type="range" id="p_${k}" min="0" max="1.5" step=".05" value="${V[k]}"><span id="pv_${k}">${V[k]}</span></div>`).join('') +
+                `<label class="btn" style="display:block"><input type="checkbox" id="o_hud" checked> HUD dentro de un CanvasLayer</label><label class="btn" style="display:block"><input type="checkbox" id="o_rp" checked> RestartButton · Process Mode = Always</label><button class="btn" id="p_rs">↺ Reiniciar partida</button>`;
+            ['far', 'near'].forEach(k => $('#p_' + k).oninput = e => { V[k] = +e.target.value; $('#pv_' + k).textContent = V[k] });
+            $('#o_hud').onchange = e => O.hud = e.target.checked; $('#o_rp').onchange = e => O.rp = e.target.checked;
+            /* Nivel: suelo con dos pozos y cinco plataformas */
+            const map = [...Array(R)].map(() => Array(C).fill(0));
+            for (let x = 0; x < C; x++)if (!(x > 15 && x < 19) && !(x > 35 && x < 39)) map[8][x] = map[9][x] = 1;
+            [[6, 6, 4], [22, 6, 4], [28, 4, 3], [44, 6, 4], [50, 5, 3]].forEach(([x, y, w]) => { for (let i = 0; i < w; i++)map[y][x + i] = 1 });
+            const cv = $('#pc'), g = cv.getContext('2d'), K = {}, LOG = []; let P, Es, coins, score, health, over, jp = false;
+            const log = s => { LOG.push(s); if (LOG.length > 6) LOG.shift(); $('#pout').innerHTML = '<div style="color:#5fe3b1">Output</div>' + LOG.map(l => `<div>${esc(l)}</div>`).join('') };
+            function init() {
+                P = { x: 64, y: 200, w: 24, h: 40, vx: 0, vy: 0 }; Es = [832, 1408].map(x => ({ x, y: 228, w: 28, h: 28, vx: 0, vy: 0, dir: 1, sx: x, t: false }));
+                coins = [[7, 5], [8, 5], [23, 5], [29, 3], [30, 3], [45, 5], [51, 4], [57, 7]].map(([x, y]) => ({ x: x * TS + 16, y: y * TS + 16, on: true })); score = 0; health = 3; over = false; LOG.length = 0; log('Score: 0 · Health: 3')
+            }
+            init(); $('#p_rs').onclick = init;
+            addEventListener('keydown', e => { if (document.activeElement !== cv) return; if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) { e.preventDefault(); if (e.code == 'Space' && !K.Space) jp = true; K[e.code] = 1 } });
+            addEventListener('keyup', e => { K[e.code] = 0 });
+            /* Física (misma que en la guía 6.2) */
+            const solid = (tx, ty) => tx < 0 || tx >= C || (!!map[ty] && map[ty][tx] == 1);
+            const hit = o => { for (let ty = Math.floor(o.y / TS); ty <= Math.floor((o.y + o.h - .01) / TS); ty++)for (let tx = Math.floor(o.x / TS); tx <= Math.floor((o.x + o.w - .01) / TS); tx++)if (solid(tx, ty)) return 1; return 0 };
+            function move(o, dt) {
+                o.fl = o.wl = false; o.x += o.vx * dt; if (hit(o)) { o.wl = true; o.x = o.vx > 0 ? Math.floor((o.x + o.w) / TS) * TS - o.w - .01 : (Math.floor(o.x / TS) + 1) * TS + .01 }
+                o.y += o.vy * dt; if (hit(o)) { if (o.vy > 0) { o.fl = true; o.y = Math.floor((o.y + o.h) / TS) * TS - o.h - .01 } else o.y = (Math.floor(o.y / TS) + 1) * TS + .01; o.vy = 0 }
+            }
+            function step(dt) {
+                if (over) return; // over = get_tree().paused
+                const d = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0); P.vx = d * 250; if (jp && P.fl) P.vy = -450; jp = false; P.vy += 1200 * dt; move(P, dt);
+                if (P.y > H + 200) { P.x = 64; P.y = 200; P.vy = 0; log('Caíste al vacío (Reto 6: ¿y si fuera Game Over?)') }
+                coins.forEach(c => { if (c.on && Math.abs(P.x + P.w / 2 - c.x) < 22 && Math.abs(P.y + P.h / 2 - c.y) < 30) { c.on = false; score++; log('collected.emit() → score = ' + score) } });
+                Es.forEach(E => {
+                    E.vy += 1200 * dt; E.vx = E.dir * 80; if (E.x > E.sx + 100) E.dir = -1; else if (E.x < E.sx - 100) E.dir = 1; move(E, dt); if (E.wl) E.dir *= -1; if (E.y > H + 200) { E.x = E.sx; E.y = 228; E.vy = 0 }
+                    const ov = P.x < E.x + E.w + 6 && P.x + P.w > E.x - 6 && P.y < E.y + E.h + 6 && P.y + P.h > E.y - 6;
+                    if (ov && !E.t && !over) { health--; log('take_damage() → health = ' + health); if (health <= 0) { over = true; log('game_over() → get_tree().paused = true') } } E.t = ov
+                })
+            }
+            let cam = 0; const mod = (a, m) => ((a % m) + m) % m, hx = () => O.hud ? 0 : -cam;
+            /* Botón Restart: solo responde si su Process Mode es Always (el juego está en pausa) */
+            cv.onpointerdown = e => {
+                cv.focus(); if (!over) return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width - hx(), y = (e.clientY - r.top) * H / r.height;
+                if (x > W / 2 - 60 && x < W / 2 + 60 && y > H / 2 + 30 && y < H / 2 + 66) { if (O.rp) { log('reload_current_scene()'); init() } else log('El botón no responde: Process Mode = Pausable con el juego en pausa') }
+            };
+            function par(s, per, col, fn) { g.fillStyle = col; const o = -mod(cam * s, per); for (let k = 0; k < 4; k++)fn(o + k * per) } // x en pantalla = x_mundo − cam·scroll_scale
+            function draw() {
+                cam = Math.max(0, Math.min(WW - W, P.x + P.w / 2 - W / 2)); g.fillStyle = '#16273a'; g.fillRect(0, 0, W, H);
+                par(V.far, 480, '#243d57', x => { g.beginPath(); g.moveTo(x, 260); g.lineTo(x + 140, 110); g.lineTo(x + 280, 260); g.moveTo(x + 200, 260); g.lineTo(x + 340, 150); g.lineTo(x + 480, 260); g.fill() });
+                par(V.near, 360, '#2c6a6b', x => { g.beginPath(); g.ellipse(x + 90, 275, 110, 62, 0, 0, 7); g.ellipse(x + 270, 282, 100, 48, 0, 0, 7); g.fill() });
+                for (let ty = 0; ty < R; ty++)for (let tx = Math.floor(cam / TS); tx <= Math.floor((cam + W) / TS); tx++)if (map[ty][tx] == 1) { const x = tx * TS - cam, y = ty * TS; g.fillStyle = '#5fe3b1'; g.fillRect(x, y, TS, TS); if (!map[ty - 1] || map[ty - 1][tx] != 1) { g.fillStyle = '#2f8f6c'; g.fillRect(x, y, TS, 6) } }
+                coins.forEach(c => { if (!c.on) return; g.fillStyle = '#ffc93c'; g.beginPath(); g.arc(c.x - cam, c.y, 10, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(c.x - cam - 3, c.y - 6, 3, 5) });
+                Es.forEach(E => { g.fillStyle = '#ff6b6b'; g.fillRect(E.x - cam, E.y, E.w, E.h) });
+                g.fillStyle = '#ffc93c'; g.fillRect(P.x - cam, P.y, P.w, P.h); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(P.x - cam, P.y, P.w, P.h);
+                /* HUD: con CanvasLayer queda fijo en pantalla; sin él se desplaza con el mundo */
+                const h = hx(); g.fillStyle = '#fff'; g.font = '700 20px JetBrains Mono'; g.textAlign = 'left'; g.fillText('Score: ' + score, 20 + h, 30); g.textAlign = 'right'; g.fillText('Health: ' + health, W - 20 + h, 30);
+                if (over) {
+                    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(h, 0, W, H); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '700 44px JetBrains Mono'; g.fillText('Game Over', W / 2 + h, H / 2);
+                    g.fillStyle = '#478cbf'; g.fillRect(W / 2 - 60 + h, H / 2 + 30, 120, 36); g.fillStyle = '#fff'; g.font = '700 18px JetBrains Mono'; g.fillText('Restart', W / 2 + h, H / 2 + 54)
+                }
+                $('#ps').textContent = `Desplazamiento en pantalla → mundo: ${cam | 0} px · capa cercana: ${cam * V.near | 0} px · capa lejana: ${cam * V.far | 0} px`
+            }
+            let last = 0, acc = 0; (function loop(t) { acc += Math.min((t - last) / 1000, .1); last = t; while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60 } draw(); requestAnimationFrame(loop) })(0);
+        })();
+    </script>
+</body>
+
+</html>

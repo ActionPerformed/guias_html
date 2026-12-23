@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Act. 7.2 · Audio, shader, Android y pruebas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ===== 1. Variables (cambia aquí la paleta) ===== */
+        :root {
+            --bg: #121c26;
+            --panel: #1a2836;
+            --panel2: #223445;
+            --line: #2e4358;
+            --ink: #e6edf3;
+            --mute: #93a7ba;
+            --godot: #478cbf;
+            --sky: #7fc0f0;
+            --coin: #ffc93c;
+            --mint: #5fe3b1;
+            --coral: #ff6b6b;
+            --head: 'Silkscreen', monospace;
+            --body: 'Rubik', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', monospace
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 16px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 16px/1.65 var(--body);
+            background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-attachment: fixed
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 28, 38, .93);
+            z-index: -1
+        }
+
+        /* ===== 2. Estructura ===== */
+        .wrap {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            max-width: 1180px;
+            margin: 0 auto
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: auto;
+            padding: 22px 16px;
+            border-right: 2px solid var(--line)
+        }
+
+        nav b {
+            font: 700 15px var(--head);
+            color: var(--coin);
+            display: block;
+            margin-bottom: 12px
+        }
+
+        nav a {
+            display: block;
+            color: var(--mute);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-left: 3px solid transparent;
+            font-size: 14px
+        }
+
+        nav a:hover,
+        nav a.on {
+            color: var(--ink);
+            border-color: var(--coin);
+            background: var(--panel)
+        }
+
+        .prog {
+            margin: 18px 0 0;
+            font-size: 13px;
+            color: var(--mute)
+        }
+
+        .bar {
+            height: 10px;
+            background: var(--panel2);
+            margin-top: 6px;
+            border: 2px solid var(--line)
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--mint);
+            transition: width .3s
+        }
+
+        main {
+            padding: 0 28px 80px
+        }
+
+        header.hero {
+            padding: 56px 0 30px
+        }
+
+        header.hero h1 {
+            font: 700 clamp(28px, 5vw, 46px)/1.15 var(--head);
+            margin: 0 0 14px;
+            color: #fff;
+            text-shadow: 4px 4px 0 var(--godot)
+        }
+
+        header.hero p {
+            color: var(--mute);
+            max-width: 60ch;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            display: inline-block;
+            border: 2px solid var(--godot);
+            color: var(--sky);
+            padding: 2px 10px;
+            margin: 0 8px 8px 0;
+            font: 600 13px var(--mono)
+        }
+
+        .run {
+            position: relative;
+            height: 70px;
+            margin-top: 18px;
+            overflow: hidden;
+            border-bottom: 8px solid var(--mint)
+        }
+
+        .run i {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 26px;
+            height: 38px;
+            background: var(--coin);
+            border: 3px solid #fff;
+            animation: go 6s linear infinite
+        }
+
+        .run i::after {
+            content: "";
+            position: absolute;
+            top: 8px;
+            right: 4px;
+            width: 5px;
+            height: 5px;
+            background: #121c26
+        }
+
+        @keyframes go {
+            0% {
+                left: -30px;
+                transform: none
+            }
+
+            20% {
+                transform: translateY(-34px)
+            }
+
+            30% {
+                transform: none
+            }
+
+            60% {
+                transform: translateY(-34px)
+            }
+
+            70%,
+            100% {
+                transform: none
+            }
+
+            100% {
+                left: 100%
+            }
+        }
+
+        /* ===== 3. Secciones (acordeón) ===== */
+        .sec {
+            background: var(--panel);
+            border: 2px solid var(--line);
+            margin: 22px 0;
+            box-shadow: 6px 6px 0 #0b121a
+        }
+
+        .sec>h2 {
+            margin: 0;
+            padding: 16px 20px;
+            font: 700 18px/1.3 var(--head);
+            cursor: pointer;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            color: var(--ink)
+        }
+
+        .sec>h2::after {
+            content: "−";
+            margin-left: auto;
+            color: var(--coin)
+        }
+
+        .sec.shut>h2::after {
+            content: "+"
+        }
+
+        .sec.shut>.body {
+            display: none
+        }
+
+        .body {
+            padding: 4px 22px 22px
+        }
+
+        h3 {
+            font: 700 16px var(--head);
+            color: var(--sky);
+            margin: 30px 0 8px
+        }
+
+        p,
+        li {
+            max-width: 78ch
+        }
+
+        code {
+            font: 500 .9em var(--mono);
+            background: var(--panel2);
+            padding: 1px 6px;
+            color: var(--mint)
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 14px 0;
+            font-size: 14.5px;
+            display: block;
+            overflow-x: auto
+        }
+
+        th {
+            background: var(--godot);
+            color: #fff;
+            text-align: left
+        }
+
+        th,
+        td {
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:nth-child(even) td {
+            background: rgba(255, 255, 255, .03)
+        }
+
+        blockquote {
+            margin: 16px 0;
+            padding: 10px 16px;
+            border-left: 5px solid var(--coin);
+            background: rgba(255, 201, 60, .08)
+        }
+
+        blockquote p {
+            margin: 4px 0
+        }
+
+        hr {
+            display: none
+        }
+
+        /* ===== 4. Código ===== */
+        .code {
+            position: relative;
+            margin: 14px 0
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            background: #0c141c;
+            border: 2px solid var(--line);
+            overflow: auto;
+            font: 400 14px/1.6 var(--mono);
+            tab-size: 4
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: #d6e2ee
+        }
+
+        .code button {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            font: 600 12px var(--mono);
+            background: var(--godot);
+            color: #fff;
+            border: 0;
+            padding: 4px 10px;
+            cursor: pointer
+        }
+
+        .code button:hover {
+            background: var(--sky);
+            color: #0c141c
+        }
+
+        .c {
+            color: #6f8aa3
+        }
+
+        .k {
+            color: #ff8fa3
+        }
+
+        .s {
+            color: #ffd37a
+        }
+
+        .n {
+            color: #8fe3ff
+        }
+
+        .a {
+            color: var(--mint)
+        }
+
+        pre.tree code {
+            color: var(--mint)
+        }
+
+        /* ===== 5. Autoevaluación y checklist ===== */
+        .quiz {
+            border: 2px dashed var(--coin);
+            padding: 6px 18px 14px;
+            margin: 26px 0;
+            background: rgba(255, 201, 60, .05)
+        }
+
+        .quiz h3 {
+            color: var(--coin);
+            margin-top: 12px
+        }
+
+        details {
+            margin-top: 10px;
+            border: 2px solid var(--line);
+            background: var(--panel2)
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 8px 14px;
+            font-weight: 600;
+            color: var(--mint)
+        }
+
+        details[open]>summary {
+            border-bottom: 2px solid var(--line)
+        }
+
+        details>*:not(summary) {
+            margin: 12px 14px
+        }
+
+        .ck {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            cursor: pointer
+        }
+
+        .ck input {
+            accent-color: var(--mint);
+            width: 20px;
+            height: 20px;
+            margin-top: 4px;
+            flex: none
+        }
+
+        ul:has(.ck) {
+            list-style: none;
+            padding: 0
+        }
+
+        ul li:has(.ck) {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .ck:has(input:checked) span {
+            color: var(--mute);
+            text-decoration: line-through
+        }
+
+        /* ===== 6. Widgets ===== */
+        .lab,
+        .stepper {
+            border: 2px solid var(--godot);
+            background: #0f1923;
+            padding: 16px;
+            margin: 22px 0
+        }
+
+        .lab h4,
+        .stepper h4 {
+            margin: 0 0 4px;
+            font: 700 15px var(--head);
+            color: var(--coin)
+        }
+
+        .lab p.hint,
+        .stepper p.hint {
+            margin: 0 0 12px;
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 100%;
+            display: block;
+            background: #16273a;
+            border: 2px solid var(--line);
+            outline: none
+        }
+
+        canvas:focus {
+            border-color: var(--coin)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 14px
+        }
+
+        @media(max-width:860px) {
+            .wrap {
+                grid-template-columns: 1fr
+            }
+
+            nav {
+                display: none
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .sl {
+            display: grid;
+            grid-template-columns: 110px 1fr 64px;
+            gap: 8px;
+            align-items: center;
+            font: 500 13px var(--mono);
+            margin: 4px 0
+        }
+
+        .sl input {
+            accent-color: var(--godot)
+        }
+
+        .tel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+            font: 600 13px var(--mono)
+        }
+
+        .tel div {
+            background: var(--panel2);
+            padding: 6px 8px;
+            border-left: 4px solid var(--godot)
+        }
+
+        .tel .on {
+            border-color: var(--mint);
+            color: var(--mint)
+        }
+
+        .lines {
+            font: 400 13px/1.7 var(--mono);
+            background: #0c141c;
+            border: 2px solid var(--line);
+            padding: 8px 0
+        }
+
+        .lines div {
+            padding: 0 12px;
+            border-left: 4px solid transparent;
+            color: #8ba3b8;
+            white-space: pre
+        }
+
+        .lines div.hot {
+            background: rgba(95, 227, 177, .16);
+            border-color: var(--mint);
+            color: #fff
+        }
+
+        .btn {
+            background: var(--panel2);
+            color: var(--ink);
+            border: 2px solid var(--line);
+            padding: 6px 14px;
+            font: 600 13px var(--mono);
+            cursor: pointer;
+            margin: 8px 8px 0 0
+        }
+
+        .btn:hover {
+            border-color: var(--coin)
+        }
+
+        .tr {
+            padding: 3px 0;
+            font: 500 15px var(--mono)
+        }
+
+        .tr em {
+            font-style: normal;
+            color: var(--mute);
+            font-size: 12px;
+            margin-left: 8px
+        }
+
+        .nd {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 8px;
+            border: 2px solid #fff
+        }
+
+        .info {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--panel2);
+            border-left: 5px solid var(--coin)
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--coin);
+            outline-offset: 2px
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .run i {
+                animation: none;
+                left: 40%
+            }
+
+            html {
+                scroll-behavior: auto
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <nav><b>GODOT 4.8</b><a href="#s0">0. Qué vas a construir en esta guí</a><a href="#s1">1. Audio: efectos de
+                sonido y músi</a><a href="#s2">2. Shader mínimo: parpadeo al reci</a><a href="#s3">3. Exportación a
+                Android</a><a href="#s4">4. Pruebas de funcionamiento y opt</a><a href="#s5">5. Retos de ampliación
+                (opcionales</a><a href="#s6">6. Lista de verificación de entreg</a><a href="#s7">7. Problemas frecuentes
+                y solucion</a><a href="#s8">8. Cierre del curso</a>
+            <div class="prog">Lista de verificación<div class="bar"><i id="pb"></i></div><span id="pt">0 / 0</span>
+            </div>
+        </nav>
+        <main>
+            <header class="hero">
+                <div class="chips"><span>DAM</span><span>Godot 4.8 stable</span><span>Actividad 7.2 · 4 de
+                        4</span><span>4 h</span></div>
+                <h1>Sonido, efectos y al móvil</h1>
+                <p>Añade audio, un shader de daño, exporta el APK y prueba tu juego en un Android. Último paso del
+                    videojuego de plataformas 2D.</p>
+                <div class="run" aria-hidden="true"><i></i></div>
+            </header>
+            <section class="sec" id="s0">
+                <h2>0. Qué vas a construir en esta guía</h2>
+                <div class="body">
+                    <blockquote>
+                        <p><strong>Requisito previo:</strong> haber completado la Guía 7.1 (nivel
+                            <code>level1.tscn</code> con monedas, HUD, Game Over, reinicio y parallax).
+                            <strong>Duración:</strong> 4 horas, práctica guiada en aula. <strong>Entregable:</strong> el
+                            juego con sonido y shader de daño, un APK y un registro de pruebas.
+                        </p>
+                    </blockquote>
+                    <p>En la Guía 7.1 construiste un prototipo jugable con monedas, puntuación, vida, Game Over y
+                        parallax. Ahora vas a:</p>
+                    <ol>
+                        <li>Añadir <strong>efectos de sonido</strong> para los eventos del juego (salto, moneda, daño,
+                            Game Over) y música de fondo.</li>
+                        <li>Aplicar un <strong>shader mínimo</strong> para que el jugador parpadee al recibir daño.</li>
+                        <li><strong>Exportar el juego a Android</strong> como APK.</li>
+                        <li>Realizar <strong>pruebas de funcionamiento y optimización</strong> básicas.</li>
+                        <li>Documentar el proceso de exportación y las pruebas realizadas.</li>
+                    </ol>
+                    <p>Al terminar, tendrás un juego completo y exportable, listo para instalar en un dispositivo
+                        Android.</p>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s1">
+                <h2>1. Audio: efectos de sonido y música de fondo</h2>
+                <div class="body">
+                    <h3>1.1 ¿Qué es un AudioStreamPlayer?</h3>
+                    <p>Un <code>AudioStreamPlayer</code> es un nodo que reproduce un archivo de audio <strong>sin
+                            importar su posición en el mundo</strong>. Es ideal para:</p>
+                    <ul>
+                        <li><strong>Efectos de sonido de UI o eventos globales</strong> (moneda, salto, Game Over).</li>
+                        <li><strong>Música de fondo</strong>.</li>
+                    </ul>
+                    <p>Si necesitaras que el sonido se atenúe según la distancia al jugador, usarías
+                        <code>AudioStreamPlayer2D</code>. Para este proyecto, <code>AudioStreamPlayer</code> es
+                        suficiente.</p>
+                    <h3>1.2 Preparar los archivos de audio</h3>
+                    <p>Necesitas al menos estos sonidos:</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Evento</th>
+                                <th>Archivo sugerido</th>
+                                <th>Formato</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Salto</td>
+                                <td><code>jump.wav</code></td>
+                                <td>WAV corto</td>
+                            </tr>
+                            <tr>
+                                <td>Moneda</td>
+                                <td><code>coin.wav</code></td>
+                                <td>WAV corto</td>
+                            </tr>
+                            <tr>
+                                <td>Daño</td>
+                                <td><code>hurt.wav</code></td>
+                                <td>WAV corto</td>
+                            </tr>
+                            <tr>
+                                <td>Game Over</td>
+                                <td><code>gameover.wav</code></td>
+                                <td>WAV corto</td>
+                            </tr>
+                            <tr>
+                                <td>Música de fondo</td>
+                                <td><code>bgm.ogg</code></td>
+                                <td>OGG (en bucle)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>Puedes descargar sonidos gratuitos de sitios como <strong>Kenney.nl</strong> (paquetes de audio
+                        gratuitos) o <strong>Freesound.org</strong>. Si no tienes archivos, puedes crear sonidos simples
+                        con un editor de audio o usar los sonidos de ejemplo que proporciona el profesor.</p>
+                    <blockquote>
+                        <p><strong>Nota sobre formatos:</strong> Godot importa WAV y OGG directamente. Para música en
+                            bucle, usa OGG y activa la opción <strong>Loop</strong> en la configuración de importación
+                            del archivo.</p>
+                    </blockquote>
+                    <div id="snd" class="lab"></div>
+
+                    <h3>1.3 Añadir los AudioStreamPlayer al nivel</h3>
+                    <ol>
+                        <li>Abre <code>level1.tscn</code>.</li>
+                        <li>Selecciona <code>Level1</code> → <strong>Add Child Node</strong> →
+                            <code>AudioStreamPlayer</code>. Renómbralo a <code>JumpSound</code>.</li>
+                        <li>En el Inspector, busca <strong>Stream</strong> y haz clic en <code>&lt;empty&gt;</code> →
+                            <strong>Load</strong>. Selecciona <code>jump.wav</code>.</li>
+                        <li>Repite el proceso para crear:<ul>
+                                <li><code>CoinSound</code> (con <code>coin.wav</code>)</li>
+                                <li><code>HurtSound</code> (con <code>hurt.wav</code>)</li>
+                                <li><code>GameOverSound</code> (con <code>gameover.wav</code>)</li>
+                                <li><code>MusicPlayer</code> (con <code>bgm.ogg</code>)</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p>Tu árbol de escena debería incluir estos nodos como hijos de <code>Level1</code>:</p>
+                    <pre><code>Level1 (Node2D)
+├── ... (Terrain, Player, Enemy, HUD, Parallax, etc.)
+├── JumpSound (AudioStreamPlayer)
+├── CoinSound (AudioStreamPlayer)
+├── HurtSound (AudioStreamPlayer)
+├── GameOverSound (AudioStreamPlayer)
+└── MusicPlayer (AudioStreamPlayer)
+</code></pre>
+                    <h3>1.4 Configurar la música en bucle</h3>
+                    <p>Por defecto, Godot importa los archivos de audio con <strong>Loop desactivado</strong>. Para que
+                        la música de fondo se repita:</p>
+                    <ol>
+                        <li>Selecciona <code>bgm.ogg</code> en el <strong>FileSystem</strong>.</li>
+                        <li>Abre la pestaña <strong>Import</strong> (junto a la pestaña <strong>Scene</strong>) y activa
+                            <strong>Loop</strong>.</li>
+                        <li>Pulsa <strong>Reimport</strong>.</li>
+                    </ol>
+                    <blockquote>
+                        <p>Si usas el <code>bgm.wav</code> del generador, la opción se llama <strong>Loop Mode</strong>
+                            → <strong>Forward</strong>, y en <code>MusicPlayer</code> debes cargar <code>bgm.wav</code>.
+                        </p>
+                    </blockquote>
+                    <h3>1.5 Reproducir los sonidos desde el código</h3>
+                    <p>Modifica <code>level1.gd</code> para reproducir los sonidos en los momentos adecuados:</p>
+                    <pre><code class="language-gdscript">extends Node2D
+
+var score: int = 0
+var health: int = 3
+
+# Sin tipo: el script de HUD añade métodos propios
+@onready var hud = $HUD
+@onready var jump_sound: AudioStreamPlayer = $JumpSound
+@onready var coin_sound: AudioStreamPlayer = $CoinSound
+@onready var hurt_sound: AudioStreamPlayer = $HurtSound
+@onready var gameover_sound: AudioStreamPlayer = $GameOverSound
+@onready var music_player: AudioStreamPlayer = $MusicPlayer
+
+func _ready() -&gt; void:
+    for coin in get_tree().get_nodes_in_group(&quot;coins&quot;):
+        coin.collected.connect(_on_coin_collected)
+    hud.update_score(score)
+    hud.update_health(health)
+    music_player.play()
+
+func _on_coin_collected() -&gt; void:
+    score += 1
+    hud.update_score(score)
+    coin_sound.play()
+
+func take_damage() -&gt; void:
+    health -= 1
+    hud.update_health(health)
+    hurt_sound.play()
+    if health &lt;= 0:
+        game_over()
+
+func game_over() -&gt; void:
+    hud.show_game_over()
+    music_player.stop()
+    gameover_sound.play()
+    get_tree().paused = true
+</code></pre>
+                    <blockquote>
+                        <p><strong>Atención a la pausa:</strong> <code>get_tree().paused = true</code> también detiene
+                            los <code>AudioStreamPlayer</code>, así que <code>GameOverSound</code> no se oiría.
+                            Selecciona <code>GameOverSound</code> (y <code>HurtSound</code>, para el último golpe) →
+                            Inspector → <strong>Process Mode</strong> → <strong>Always</strong>.</p>
+                    </blockquote>
+                    <h3>1.6 Sonido de salto (con señal, más limpio)</h3>
+                    <p>El sonido de salto debe reproducirse cuando el jugador salta. En lugar de que
+                        <code>player.gd</code> busque el nodo <code>JumpSound</code> en la escena (frágil si la
+                        estructura cambia), usa una <strong>señal</strong>.</p>
+                    <p><strong>En <code>player.gd</code>:</strong></p>
+                    <pre><code class="language-gdscript">extends CharacterBody2D
+
+signal jumped
+
+@export var speed: float = 300.0
+@export var jump_velocity: float = -450.0
+@export var gravity: float = 1200.0
+@export var friction: float = 1500.0
+
+func _physics_process(delta: float) -&gt; void:
+    if not is_on_floor():
+        velocity.y += gravity * delta
+
+    if Input.is_action_just_pressed(&quot;ui_accept&quot;) and is_on_floor():
+        velocity.y = jump_velocity
+        jumped.emit()
+
+    var direction := Input.get_axis(&quot;ui_left&quot;, &quot;ui_right&quot;)
+    if direction != 0:
+        velocity.x = direction * speed
+    else:
+        velocity.x = move_toward(velocity.x, 0, friction * delta)
+
+    move_and_slide()
+</code></pre>
+                    <p><strong>En <code>level1.gd</code>, sustituye <code>_ready()</code> y añade
+                            <code>_on_player_jumped()</code>:</strong></p>
+                    <pre><code class="language-gdscript">func _ready() -&gt; void:
+    for coin in get_tree().get_nodes_in_group(&quot;coins&quot;):
+        coin.collected.connect(_on_coin_collected)
+    var player = get_node_or_null(&quot;Player&quot;)
+    if player and player.has_signal(&quot;jumped&quot;):
+        player.jumped.connect(_on_player_jumped)
+    hud.update_score(score)
+    hud.update_health(health)
+    music_player.play()
+
+func _on_player_jumped() -&gt; void:
+    jump_sound.play()
+</code></pre>
+                    <blockquote>
+                        <p><strong>Ventaja:</strong> El nivel escucha la señal del jugador; el jugador no necesita saber
+                            nada sobre el nivel ni sobre <code>JumpSound</code>. Si mañana cambias la estructura de la
+                            escena, la señal sigue funcionando.</p>
+                    </blockquote>
+                    <h3>Autoevaluación 1</h3>
+                    <p><strong>Pregunta:</strong> ¿Por qué se usa <code>AudioStreamPlayer</code> y no
+                        <code>AudioStreamPlayer2D</code> para los sonidos de moneda y Game Over? ¿En qué caso usarías
+                        <code>AudioStreamPlayer2D</code>?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Se usa <code>AudioStreamPlayer</code> porque estos sonidos son <strong>globales</strong> (no
+                            dependen de la posición en el mundo): la moneda suena igual esté donde esté el jugador, y el
+                            Game Over es un evento de UI. <code>AudioStreamPlayer2D</code> se usaría si quisieras que el
+                            sonido <strong>se atenúe según la distancia</strong> al jugador (por ejemplo, el sonido de
+                            un enemigo que está lejos se oye más bajo).</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s2">
+                <h2>2. Shader mínimo: parpadeo al recibir daño</h2>
+                <div class="body">
+                    <h3>2.1 ¿Qué es un shader?</h3>
+                    <p>Un <strong>shader</strong> es un pequeño programa que se ejecuta en la GPU y que controla cómo se
+                        dibuja un objeto. En Godot, los <strong>CanvasItem shaders</strong> se usan para dibujar todos
+                        los elementos 2D (sprites, UI, etc.).</p>
+                    <p>Para este proyecto, usaremos un shader muy sencillo: un <strong>parpadeo</strong> (flash) que
+                        hace que el sprite del jugador se vuelva de un color sólido durante un instante cuando recibe
+                        daño. Es el efecto clásico de "hit flash" de muchos juegos.</p>
+                    <h3>2.2 Crear el shader</h3>
+                    <ol>
+                        <li>En el <strong>FileSystem</strong>, haz clic derecho en la carpeta de tu proyecto →
+                            <strong>New</strong> → <strong>Shader</strong>. Renómbralo a
+                            <code>hit_flash.gdshader</code>.</li>
+                        <li>Haz doble clic para abrirlo. Reemplaza el contenido por este código:</li>
+                    </ol>
+                    <pre><code class="language-glsl">shader_type canvas_item;
+
+// Intensidad del flash: 0.0 = normal, 1.0 = completamente del color del flash
+uniform float flash : hint_range(0.0, 1.0) = 0.0;
+
+// Color del flash (blanco por defecto)
+uniform vec3 flash_color : source_color = vec3(1.0, 1.0, 1.0);
+
+void fragment() {
+    // Leer el color original del sprite
+    vec4 base = texture(TEXTURE, UV);
+
+    // Mezclar el color original con el color del flash
+    vec3 mixed_rgb = mix(base.rgb, flash_color, flash);
+
+    // Mantener el alpha original (para no perder la transparencia)
+    COLOR = vec4(mixed_rgb, base.a);
+}
+</code></pre>
+                    <p><strong>Explicación:</strong></p>
+                    <ul>
+                        <li><code>shader_type canvas_item</code>: indica que es un shader para elementos 2D.</li>
+                        <li><code>uniform float flash</code>: una variable que podemos modificar desde GDScript.
+                            <code>hint_range(0.0, 1.0)</code> hace que aparezca como un slider en el Inspector.</li>
+                        <li><code>uniform vec3 flash_color</code>: el color al que se mezcla el sprite.
+                            <code>source_color</code> indica que es un color.</li>
+                        <li><code>fragment()</code>: función que se ejecuta por cada píxel del sprite.</li>
+                        <li><code>texture(TEXTURE, UV)</code>: lee el color original del sprite.</li>
+                        <li><code>mix(base.rgb, flash_color, flash)</code>: mezcla el color original con el color del
+                            flash según el valor de <code>flash</code>. Si <code>flash = 0</code>, se ve el sprite
+                            normal; si <code>flash = 1</code>, se ve completamente del color del flash.</li>
+                        <li><code>COLOR = vec4(mixed_rgb, base.a)</code>: asigna el color final, manteniendo el alpha
+                            original.</li>
+                    </ul>
+                    <h3>2.3 Aplicar el shader al jugador</h3>
+                    <ol>
+                        <li>Abre <code>player.tscn</code>.</li>
+                        <li>Selecciona el nodo <code>Sprite2D</code> del jugador.</li>
+                        <li>En el Inspector, busca <strong>Material</strong> y haz clic en <code>&lt;empty&gt;</code> →
+                            <strong>New ShaderMaterial</strong>.</li>
+                        <li>Haz clic en el recurso <code>ShaderMaterial</code> para editarlo.</li>
+                        <li>En <strong>Shader</strong>, haz clic en <code>&lt;empty&gt;</code> → <strong>Load</strong> y
+                            selecciona <code>hit_flash.gdshader</code>.</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>Advertencia importante:</strong> Si asignas el mismo <code>ShaderMaterial</code> a
+                            varios nodos (por ejemplo, al jugador y a un enemigo), el
+                            <code>set_shader_parameter()</code> cambiará el parámetro <strong>globalmente</strong> para
+                            todos ellos. Para este proyecto solo lo usa el jugador, así que no hay problema. Si en el
+                            futuro quieres que cada enemigo tenga su propio flash independiente, deberás asignar una
+                            copia en <code>_ready()</code> (<code>sprite.material = sprite.material.duplicate()</code>)
+                            para que cada nodo tenga la suya.</p>
+                    </blockquote>
+                    <h3>2.4 Activar el flash desde el código</h3>
+                    <p>Añade esta función a <code>player.gd</code>:</p>
+                    <pre><code class="language-gdscript">@onready var sprite: Sprite2D = $Sprite2D
+
+func flash_damage() -&gt; void:
+    var mat := sprite.material as ShaderMaterial
+    if mat:
+        mat.set_shader_parameter(&quot;flash&quot;, 1.0)
+        # 2º parámetro (process_always): el temporizador sigue aunque el juego esté pausado
+        await get_tree().create_timer(0.1, true).timeout
+        mat.set_shader_parameter(&quot;flash&quot;, 0.0)
+</code></pre>
+                    <p><strong>Explicación:</strong></p>
+                    <ul>
+                        <li><code>sprite.material as ShaderMaterial</code>: obtiene el material del
+                            <code>Sprite2D</code>. La variable se llama <code>mat</code> porque <code>material</code> ya
+                            es una propiedad de <code>CanvasItem</code>.</li>
+                        <li><code>mat.set_shader_parameter("flash", 1.0)</code>: activa el flash.</li>
+                        <li><code>await get_tree().create_timer(0.1, true).timeout</code>: espera 0,1 s. La firma es
+                            <code>create_timer(time_sec, process_always, process_in_physics, ignore_time_scale)</code>:
+                            el <strong>segundo</strong> parámetro es <code>process_always</code> (ya vale
+                            <code>true</code> por defecto; se escribe para dejar clara la intención). Con
+                            <code>false</code>, el temporizador se congelaría al pausar y el flash quedaría fijo.</li>
+                        <li><code>mat.set_shader_parameter("flash", 0.0)</code>: desactiva el flash.</li>
+                    </ul>
+                    <h3>2.5 Llamar a <code>flash_damage()</code> desde el nivel</h3>
+                    <p>Modifica <code>take_damage()</code> en <code>level1.gd</code>:</p>
+                    <pre><code class="language-gdscript">func take_damage() -&gt; void:
+    health -= 1
+    hud.update_health(health)
+    hurt_sound.play()
+    var player = get_node_or_null(&quot;Player&quot;)
+    if player and player.has_method(&quot;flash_damage&quot;):
+        player.flash_damage()
+    if health &lt;= 0:
+        game_over()
+</code></pre>
+                    <h3>2.6 Probar el shader</h3>
+                    <ol>
+                        <li>Guarda todas las escenas.</li>
+                        <li>Ejecuta <code>level1.tscn</code> con <strong>F5</strong>.</li>
+                        <li>Toca un enemigo. El jugador debería parpadear en blanco durante un instante.</li>
+                    </ol>
+                    <div id="shd" class="lab"></div>
+
+                    <h3>Autoevaluación 2</h3>
+                    <p><strong>Pregunta:</strong> En el shader, ¿qué hace la función
+                        <code>mix(base.rgb, flash_color, flash)</code>? Si <code>flash</code> vale <code>0.5</code> y
+                        <code>flash_color</code> es blanco <code>(1, 1, 1)</code>, ¿qué color resultante se obtiene para
+                        un píxel originalmente rojo <code>(1, 0, 0)</code>?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p><code>mix(a, b, t)</code> devuelve <code>a * (1 - t) + b * t</code>. Con
+                            <code>a = (1, 0, 0)</code>, <code>b = (1, 1, 1)</code> y <code>t = 0.5</code>: resultado =
+                            <code>(1, 0, 0) * 0.5 + (1, 1, 1) * 0.5 = (0.5, 0, 0) + (0.5, 0.5, 0.5) = (1.0, 0.5, 0.5)</code>.
+                            Es un rojo más claro, mezclado al 50% con blanco.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s3">
+                <h2>3. Exportación a Android</h2>
+                <div class="body">
+                    <h3>3.1 Requisitos previos</h3>
+                    <p>Para exportar a Android necesitas:</p>
+                    <ol>
+                        <li><strong>OpenJDK 17</strong> (o superior) instalado.</li>
+                        <li><strong>Android SDK</strong> instalado.</li>
+                        <li><strong>Plantillas de exportación</strong> de Godot, de la misma versión que el editor.</li>
+                    </ol>
+                    <blockquote>
+                        <p>Referencia oficial: <a
+                                href="https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_android.html">Exporting
+                                for Android (Godot 4.8)</a>.</p>
+                        <p><strong>Nota importante para entornos de aula:</strong> Si exportas usando el <strong>editor
+                                de Android</strong> (Godot ejecutándose en un dispositivo Android), <strong>no necesitas
+                                instalar OpenJDK ni Android SDK</strong>. Esto es útil si el aula tiene tablets o
+                            dispositivos Android con Godot instalado.</p>
+                        <p><strong>Nota sobre Godot 4.8:</strong> Esta versión incluye un <strong>Asistente de
+                                configuración automática</strong> para Android y Java SDK. Desde <strong>Project → Setup
+                                Android Build...</strong>, el editor puede descargar e instalar los SDKs
+                            automáticamente. Se recomienda usar esta opción antes de recurrir a la configuración manual.
+                        </p>
+                    </blockquote>
+                    <h3>3.2 Configuración automática (recomendada en Godot 4.8)</h3>
+                    <ol>
+                        <li>En el editor de Godot, ve a <strong>Project → Setup Android Build...</strong>.</li>
+                        <li>Godot mostrará un diálogo que ofrece descargar e instalar el <strong>Android SDK</strong> y
+                            el <strong>Java SDK</strong> en una ubicación específica del editor.</li>
+                        <li>Sigue las instrucciones del asistente. Al terminar, las rutas quedarán configuradas
+                            automáticamente.</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>Si el asistente no aparece o falla</strong>, usa la configuración manual de la
+                            sección 3.3.</p>
+                    </blockquote>
+                    <h3>3.3 Configuración manual (si la automática no está disponible)</h3>
+                    <p><strong>Instalar OpenJDK 17:</strong></p>
+                    <ol>
+                        <li>Ve a <strong>adoptium.net/temurin/releases</strong> y descarga <strong>OpenJDK 17</strong>
+                            para tu sistema operativo.</li>
+                        <li>Instálalo en una carpeta que puedas localizar fácilmente.</li>
+                    </ol>
+                    <p><strong>Instalar el Android SDK:</strong></p>
+                    <ol>
+                        <li>Descarga e instala el <strong>Android SDK</strong> usando la <strong>Android CLI</strong>.
+                        </li>
+                        <li>Una vez instalada la CLI, ejecuta en una terminal:</li>
+                    </ol>
+                    <pre><code class="language-bash">android sdk install platform-tools build-tools/36.1.0 platforms/android-36 cmdline-tools/latest ndk/29.0.14206865 cmake/3.22.1
+</code></pre>
+                    <blockquote>
+                        <p><strong>Nota:</strong> Los números de versión pueden variar. Consulta la documentación
+                            oficial de Godot para la versión exacta recomendada para Godot 4.8.</p>
+                    </blockquote>
+                    <p><strong>Configurar las rutas en Godot:</strong></p>
+                    <ol>
+                        <li>Ve a <strong>Editor → Editor Settings</strong> (en macOS, <strong>Godot → Editor
+                                Settings</strong>).</li>
+                        <li>Busca la sección <strong>Android</strong>.</li>
+                        <li>Configura:<ul>
+                                <li><strong>Java SDK Path</strong>: la carpeta donde instalaste OpenJDK 17.</li>
+                                <li><strong>Android SDK Path</strong>: la carpeta donde instalaste el Android SDK (debe
+                                    contener <code>platform-tools/adb</code>).</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <h3>3.4 Instalar las plantillas de exportación</h3>
+                    <ol>
+                        <li>Ve a <strong>Editor → Manage Export Templates...</strong>.</li>
+                        <li>Pulsa <strong>Download and Install</strong> para tu versión de Godot y espera a que termine.
+                        </li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>No confundir</strong> con <strong>Project → Install Android Build
+                                Template...</strong>: esa otra plantilla (se copia en <code>android/build/</code>) solo
+                            hace falta para compilar con <strong>Gradle</strong>, por ejemplo para exportar AAB (Reto
+                            5). Para el APK de esta práctica bastan las plantillas de exportación.</p>
+                    </blockquote>
+                    <h3>3.5 Crear el preset de exportación Android</h3>
+                    <ol>
+                        <li>Ve a <strong>Project → Export...</strong>.</li>
+                        <li>Haz clic en <strong>Add...</strong> y selecciona <strong>Android</strong>.</li>
+                        <li>En la ventana de exportación, configura:<ul>
+                                <li><strong>Export Format</strong>: <strong>APK</strong> (para pruebas locales; para
+                                    Google Play usarías AAB).</li>
+                                <li><strong>Architectures</strong>: selecciona solo la arquitectura de tu dispositivo de
+                                    prueba (por ejemplo, <code>arm64-v8a</code>) para reducir el tiempo de exportación.
+                                </li>
+                                <li><strong>Keystore</strong>: para pruebas, puedes dejar los campos en blanco y Godot
+                                    usará el keystore de debug global.</li>
+                                <li><strong>Package → Unique Name</strong>: un identificador propio, por ejemplo
+                                    <code>com.tuinstituto.plataformas2d</code>.</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p>Antes de exportar, ve a <strong>Project → Project Settings → Rendering → Textures → VRAM
+                            Compression</strong> y activa <strong>Import ETC2 ASTC</strong>: Android lo exige y, si
+                        falta, la ventana de exportación lo avisa en rojo.</p>
+                    <h3>3.6 Exportar el APK</h3>
+                    <ol>
+                        <li>En la ventana <strong>Export</strong>, selecciona el preset <strong>Android</strong>.</li>
+                        <li>Haz clic en <strong>Export Project</strong>.</li>
+                        <li>Elige un nombre para el archivo (por ejemplo, <code>plataformas2d.apk</code>).</li>
+                        <li>Deja <strong>marcado</strong> <strong>Export With Debug</strong>. Una build de
+                            <em>release</em> (desmarcado) exige configurar tu propio keystore de release; sin él, la
+                            exportación falla.</li>
+                        <li>Haz clic en <strong>Save</strong>.</li>
+                    </ol>
+                    <p>Godot generará el APK en la ubicación que elijas.</p>
+                    <h3>3.7 Instalar el APK en un dispositivo Android</h3>
+                    <ol>
+                        <li>Conecta un dispositivo Android al ordenador con <strong>depuración USB</strong> activada. Se
+                            activa en <em>Opciones de desarrollador</em>, que aparecen al pulsar 7 veces sobre
+                            <strong>Número de compilación</strong> en <em>Información del teléfono</em>.
+                            <code>adb</code> está en la carpeta <code>platform-tools</code> del Android SDK; sin cable,
+                            también puedes copiar el APK al móvil y abrirlo.</li>
+                        <li>Ejecuta en una terminal:</li>
+                    </ol>
+                    <pre><code class="language-bash">adb install plataformas2d.apk
+</code></pre>
+                    <ol>
+                        <li>Abre la aplicación en el dispositivo.</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>Si recibes el error "Could not install to device":</strong> es posible que ya tengas
+                            una aplicación con el mismo nombre de paquete pero firmada con una clave diferente.
+                            Desinstala la versión anterior antes de instalar la nueva.</p>
+                    </blockquote>
+                    <h3>Autoevaluación 3</h3>
+                    <p><strong>Pregunta:</strong> ¿Qué diferencia hay entre exportar como <strong>APK</strong> y como
+                        <strong>Android App Bundle (AAB)</strong>? ¿Cuál usarías para probar en tu propio móvil y cuál
+                        para publicar en Google Play? ¿Qué opción adicional debes activar para exportar AAB?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>El <strong>APK</strong> es un archivo instalable directamente en un dispositivo (con
+                            <code>adb install</code> o copiándolo al móvil). Es más conveniente para pruebas locales
+                            durante el desarrollo. El <strong>AAB</strong> es el formato que exige Google Play para
+                            publicar aplicaciones; contiene el código y los recursos, pero Google Play genera los APKs
+                            optimizados para cada dispositivo a partir de él. Para probar en tu móvil usarías APK; para
+                            publicar en Google Play, AAB. Para exportar AAB debes activar <strong>Use Gradle
+                                Build</strong> en el preset de exportación, porque AAB requiere una build de Gradle.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s4">
+                <h2>4. Pruebas de funcionamiento y optimización</h2>
+                <div class="body">
+                    <h3>4.1 Checklist de pruebas funcionales</h3>
+                    <p>Antes de dar por terminada la actividad, prueba el juego en el dispositivo Android (o en el
+                        editor) y verifica:</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Prueba</th>
+                                <th>Resultado esperado</th>
+                                <th>¿Funciona?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>El jugador se mueve con las flechas</td>
+                                <td>Se mueve izquierda/derecha</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>El jugador salta con Espacio</td>
+                                <td>Salta solo en el suelo</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>El jugador no atraviesa el terreno</td>
+                                <td>Colisiona con el suelo y plataformas</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>El jugador cae en el pozo</td>
+                                <td>Cae (o aparece Game Over si hiciste el Reto 6 de la 7.1)</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>El enemigo patrulla</td>
+                                <td>Se mueve de izquierda a derecha</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>Al tocar un enemigo, baja la vida</td>
+                                <td>HUD muestra vida reducida</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>Al recoger una moneda, sube la puntuación</td>
+                                <td>HUD muestra puntuación actualizada</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>Al llegar a 0 vidas, aparece Game Over</td>
+                                <td>Mensaje "Game Over" y botón Restart</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>Al pulsar Restart, se reinicia el nivel</td>
+                                <td>Puntuación 0, vida 3, monedas reaparecen</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>El parallax se mueve a distintas velocidades</td>
+                                <td>Capas se desplazan a velocidades diferentes</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>Suena el salto</td>
+                                <td>Se reproduce <code>jump.wav</code></td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>Suena la moneda</td>
+                                <td>Se reproduce <code>coin.wav</code></td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>Suena el daño</td>
+                                <td>Se reproduce <code>hurt.wav</code></td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>Suena el Game Over</td>
+                                <td>Se reproduce <code>gameover.wav</code> y se detiene la música</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>El jugador parpadea al recibir daño</td>
+                                <td>Flash blanco breve</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>El APK se instala y ejecuta en Android</td>
+                                <td>La app abre y es jugable</td>
+                                <td>☐</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <blockquote>
+                        <p><strong>Nota sobre controles táctiles:</strong> El juego actual usa flechas y Espacio, que no
+                            existen en un móvil. Si pruebas en un dispositivo Android sin teclado externo, el juego
+                            <strong>no será jugable</strong> a menos que añadas controles táctiles (ver Reto 1). Para la
+                            entrega mínima, basta con verificar que el APK se instala y ejecuta; los controles táctiles
+                            son una ampliación.</p>
+                    </blockquote>
+                    <h3>4.2 Medición del rendimiento</h3>
+                    <p>Antes de optimizar, <strong>mide</strong>. Godot incluye un <strong>Monitor de
+                            Rendimiento</strong> que muestra FPS, uso de memoria, número de nodos, etc.</p>
+                    <ol>
+                        <li>Ejecuta el juego con <strong>F5</strong>.</li>
+                        <li>En el <strong>editor</strong>, abre el panel inferior <strong>Debugger → Monitors</strong> y
+                            marca <strong>FPS</strong> y <strong>Nodes</strong>. (Para ver las colisiones, activa
+                            <strong>Debug → Visible Collision Shapes</strong> antes de ejecutar.)</li>
+                        <li>Observa el <strong>FPS</strong> mientras juegas. Un juego 2D sencillo debería mantener
+                            <strong>60 FPS</strong> estables en un PC normal y en un móvil de gama media. Para medir en
+                            el móvil, ejecuta con el despliegue remoto (icono de Android, arriba a la derecha) y los
+                            monitores del editor mostrarán los datos del dispositivo.</li>
+                        <li>Anota los valores en <code>pruebas.md</code>:</li>
+                    </ol>
+                    <pre><code class="language-markdown">## Medición de rendimiento
+- FPS en editor (PC): 60
+- FPS en Android (dispositivo X): 60
+- Número de nodos en escena: ~25
+- Observaciones: sin caídas de FPS durante la partida
+</code></pre>
+                    <h3>4.3 Optimización básica</h3>
+                    <p>Para un proyecto de este tamaño, la optimización más importante es <strong>evitar crear y
+                            destruir nodos innecesariamente</strong>. Algunas prácticas recomendadas:</p>
+                    <p><strong>1. Limitar el número de enemigos</strong></p>
+                    <p>Si instancias muchos enemigos, el rendimiento puede degradarse. Para este proyecto, 2-3 enemigos
+                        son suficientes. Si quieres más, considera usar un <strong>object pool</strong> (reutilizar
+                        enemigos en lugar de crearlos y destruirlos).</p>
+                    <p><strong>2. Usar <code>queue_free()</code> correctamente</strong></p>
+                    <p>Las monedas usan <code>queue_free()</code> al recogerse, lo cual es correcto. No uses
+                        <code>free()</code> inmediato.</p>
+                    <p><strong>3. Reutilizar materiales y shaders</strong></p>
+                    <p>El shader de hit flash se aplica solo al jugador, así que no hay problema de rendimiento. Si
+                        aplicaras el mismo shader a muchos enemigos, reutiliza el mismo <code>ShaderMaterial</code> en
+                        lugar de crear uno nuevo por instancia.</p>
+                    <p><strong>4. No abusar de <code>_process</code></strong></p>
+                    <p>El script del enemigo usa <code>_physics_process</code>, que es correcto para movimiento y
+                        colisiones. Evita poner lógica pesada en <code>_process</code> si no es necesaria.</p>
+                    <h3>4.4 Registro de pruebas</h3>
+                    <p>Crea un archivo <code>pruebas.md</code> (o un documento en tu cuaderno) con una tabla como la de
+                        la sección 4.1, marcando cada prueba como superada o fallida, y anotando cualquier problema
+                        encontrado y su solución. Incluye también la medición de rendimiento de la sección 4.2.</p>
+                    <h3>Autoevaluación 4</h3>
+                    <p><strong>Pregunta:</strong> ¿Por qué es importante probar el juego en un <strong>dispositivo
+                            Android real</strong> y no solo en el editor de Godot? Nombra al menos dos razones.</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Dos razones válidas: (1) <strong>Rendimiento</strong>: el hardware de un móvil es muy
+                            diferente al de un PC; el juego puede ir fluido en el editor y lento en el dispositivo. (2)
+                            <strong>Entrada táctil</strong>: en Android no hay teclado físico; si el juego depende de
+                            flechas y Espacio, necesitarás controles táctiles (o un mando) para que sea jugable. (3)
+                            <strong>Resolución y aspect ratio</strong>: la pantalla del móvil tiene proporciones
+                            distintas a la ventana del editor; el parallax y la UI pueden verse cortados. (4)
+                            <strong>Exportación</strong>: verificar que el APK se instala y ejecuta correctamente valida
+                            todo el proceso de exportación.</p>
+                    </details>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s5">
+                <h2>5. Retos de ampliación (opcionales)</h2>
+                <div class="body">
+                    <h3>Reto 1: Controles táctiles para Android (nivel básico)</h3>
+                    <p>El juego actual usa flechas y Espacio, que no existen en un móvil. Añade botones en pantalla
+                        (izquierda, derecha, saltar) usando <code>TouchScreenButton</code> o <code>Button</code> en el
+                        HUD.</p>
+                    <p><strong>Pista:</strong> usa <code>TouchScreenButton</code> (admite varios dedos a la vez;
+                        <code>Button</code> no) dentro de un <code>CanvasLayer</code> y asigna en su propiedad
+                        <strong>Action</strong> <code>ui_left</code>, <code>ui_right</code> y <code>ui_accept</code>: el
+                        script del jugador funciona sin cambiar una línea. Dale a cada botón una textura de al menos 48
+                        dp.</p>
+                    <h3>Reto 2: Sonido de moneda con variación (nivel intermedio)</h3>
+                    <p>Haz que el sonido de moneda tenga un <code>pitch_scale</code> ligeramente aleatorio cada vez que
+                        se reproduce, para que no suene idéntico.</p>
+                    <p><strong>Pista:</strong> Antes de <code>coin_sound.play()</code>, añade
+                        <code>coin_sound.pitch_scale = randf_range(0.9, 1.1)</code>. Alternativamente, usa un
+                        <strong><code>AudioStreamRandomizer</code></strong> como <code>Stream</code> del
+                        <code>CoinSound</code>: este recurso de Godot elige un audio aleatorio de una lista y aplica
+                        variación de pitch y volumen automáticamente.</p>
+                    <h3>Reto 3: Shader de parpadeo con color personalizable (nivel intermedio)</h3>
+                    <p>El color ya es editable en el Inspector (<code>flash_color</code>). Haz que también se elija
+                        desde código: rojo para daño y azul para escudo.</p>
+                    <p><strong>Pista:</strong> añade un parámetro,
+                        <code>flash_damage(color: Color = Color.WHITE)</code>, y llama a
+                        <code>mat.set_shader_parameter("flash_color", color)</code>.</p>
+                    <h3>Reto 4: Optimización con object pool de monedas (nivel avanzado)</h3>
+                    <p>En lugar de crear y destruir monedas, crea un pool de monedas al inicio y reutilízalas
+                        (ocultándolas y desactivándolas en lugar de <code>queue_free()</code>).</p>
+                    <p><strong>Pista:</strong> Crea una lista de monedas en <code>_ready()</code>, y al recoger una, en
+                        lugar de <code>queue_free()</code>, haz <code>visible = false</code> y
+                        <code>set_deferred("monitoring", false)</code>. Para "reaparecerlas", reactívalas.</p>
+                    <h3>Reto 5: Exportar como AAB para Google Play (nivel avanzado)</h3>
+                    <p>Configura el preset de exportación como <strong>Android App Bundle (.AAB)</strong> y genera un
+                        keystore de release.</p>
+                    <p><strong>Pista:</strong> En el preset de exportación, cambia <strong>Export Format</strong> a
+                        <strong>Android App Bundle</strong>. <strong>Debes activar
+                            <code>Use Gradle Build</code></strong>, porque AAB requiere una build de Gradle. Para el
+                        keystore, usa <code>keytool</code> (incluido en OpenJDK) para generar un archivo
+                        <code>.keystore</code> y configura las rutas en el preset. Antes, instala la plantilla de
+                        compilación (<strong>Project → Install Android Build Template...</strong>).</p>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s6">
+                <h2>6. Lista de verificación de entrega</h2>
+                <div class="body">
+                    <ul>
+                        <li><label class="ck"><input type="checkbox"><span><code>JumpSound</code>,
+                                    <code>CoinSound</code>, <code>HurtSound</code>, <code>GameOverSound</code> y
+                                    <code>MusicPlayer</code> están en <code>level1.tscn</code> como
+                                    <code>AudioStreamPlayer</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Cada <code>AudioStreamPlayer</code> tiene su
+                                    <code>Stream</code> asignado a un archivo de audio.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>GameOverSound</code> y
+                                    <code>HurtSound</code> tienen <code>Process Mode = Always</code>.</span></label>
+                        </li>
+                        <li><label class="ck"><input type="checkbox"><span><code>bgm.ogg</code> tiene
+                                    <strong>Loop</strong> activado en la importación.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>level1.gd</code> reproduce los sonidos
+                                    en los eventos correctos (moneda, daño, Game Over).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>player.gd</code> emite la señal
+                                    <code>jumped</code> y <code>level1.gd</code> la conecta para reproducir
+                                    <code>JumpSound</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>hit_flash.gdshader</code> existe y está
+                                    aplicado al <code>Sprite2D</code> del jugador como
+                                    <code>ShaderMaterial</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>player.gd</code> tiene la función
+                                    <code>flash_damage()</code> que activa y desactiva el parámetro <code>flash</code>
+                                    con <code>process_always = true</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span><code>take_damage()</code> en
+                                    <code>level1.gd</code> llama a <code>flash_damage()</code> del
+                                    jugador.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El APK se ha exportado correctamente y se
+                                    instala en un dispositivo Android.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El juego se ejecuta en Android (con teclado
+                                    externo o controles táctiles si los añadiste).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has completado la tabla de pruebas de la
+                                    sección 4.1 y la has guardado en <code>pruebas.md</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has anotado la medición de rendimiento (FPS,
+                                    nodos) en <code>pruebas.md</code>.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Has respondido las preguntas de
+                                    autoevaluación 1 a 4.</span></label></li>
+                    </ul>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s7">
+                <h2>7. Problemas frecuentes y soluciones</h2>
+                <div class="body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Problema</th>
+                                <th>Causa probable</th>
+                                <th>Solución</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>No se oye ningún sonido</td>
+                                <td>El <code>Stream</code> del <code>AudioStreamPlayer</code> está vacío, o el volumen
+                                    está a 0</td>
+                                <td>Verifica que cada <code>AudioStreamPlayer</code> tenga un archivo asignado en
+                                    <strong>Stream</strong>. Revisa el volumen del sistema y del dispositivo.</td>
+                            </tr>
+                            <tr>
+                                <td>La música no se repite</td>
+                                <td><strong>Loop</strong> no está activado en el archivo de audio</td>
+                                <td>Edita la configuración de importación de <code>bgm.ogg</code> y activa
+                                    <strong>Loop</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td>El sonido de salto no suena</td>
+                                <td>La señal <code>jumped</code> no está conectada, o el jugador no la emite</td>
+                                <td>Verifica que <code>player.gd</code> tenga <code>signal jumped</code> y
+                                    <code>jumped.emit()</code> al saltar. Revisa que <code>level1.gd</code> conecte la
+                                    señal en <code>_ready()</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El shader no hace nada</td>
+                                <td>El <code>ShaderMaterial</code> no está aplicado al <code>Sprite2D</code>, o
+                                    <code>flash</code> está en 0</td>
+                                <td>Selecciona <code>Sprite2D</code> → Inspector → <strong>Material</strong> debe ser un
+                                    <code>ShaderMaterial</code> con <code>hit_flash.gdshader</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El flash no se desactiva</td>
+                                <td>El temporizador se creó con <code>process_always = false</code> y el juego está en
+                                    pausa</td>
+                                <td>Usa <code>get_tree().create_timer(0.1, true).timeout</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>No se oye el sonido de Game Over</td>
+                                <td>El árbol se pausa y el <code>AudioStreamPlayer</code> también</td>
+                                <td><strong>Process Mode → Always</strong> en <code>GameOverSound</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>La exportación avisa de ETC2/ASTC</td>
+                                <td>Falta la compresión de texturas para móvil</td>
+                                <td>Activa <strong>Import ETC2 ASTC</strong> en Project Settings.</td>
+                            </tr>
+                            <tr>
+                                <td>El flash afecta a otros nodos</td>
+                                <td>El <code>ShaderMaterial</code> es compartido entre varios nodos</td>
+                                <td>Usa <code>sprite.material = sprite.material.duplicate()</code> en
+                                    <code>_ready()</code> para crear una instancia única por nodo.</td>
+                            </tr>
+                            <tr>
+                                <td>Error al exportar: "Android SDK not found"</td>
+                                <td>Las rutas del SDK no están configuradas en Godot</td>
+                                <td>Usa <strong>Project → Setup Android Build...</strong> (Godot 4.8) o configura
+                                    <strong>Editor → Editor Settings → Android</strong> manualmente.</td>
+                            </tr>
+                            <tr>
+                                <td>Error al exportar: "Export template not found"</td>
+                                <td>La plantilla de exportación de Android no está instalada</td>
+                                <td>Ve a <strong>Editor → Manage Export Templates...</strong> y descarga las de tu
+                                    versión.</td>
+                            </tr>
+                            <tr>
+                                <td>El APK no se instala en el móvil</td>
+                                <td>Ya existe una app con el mismo nombre de paquete firmada con otra clave</td>
+                                <td>Desinstala la versión anterior del móvil antes de instalar la nueva.</td>
+                            </tr>
+                            <tr>
+                                <td>El juego va lento en Android</td>
+                                <td>El dispositivo tiene hardware limitado, o hay demasiados nodos activos</td>
+                                <td>Reduce el número de enemigos, desactiva el parallax si es necesario, o prueba en un
+                                    dispositivo más potente. Mide con el Monitor de Rendimiento.</td>
+                            </tr>
+                            <tr>
+                                <td>Error al exportar AAB: "Use Gradle Build required"</td>
+                                <td>AAB requiere una build de Gradle</td>
+                                <td>Activa <strong>Use Gradle Build</strong> en el preset de exportación.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <hr />
+                </div>
+            </section>
+            <section class="sec" id="s8">
+                <h2>8. Cierre del curso</h2>
+                <div class="body">
+                    <p>En esta guía has:</p>
+                    <ol>
+                        <li>Añadido <strong>efectos de sonido</strong> para salto, moneda, daño y Game Over, y
+                            <strong>música de fondo</strong> en bucle.</li>
+                        <li>Aplicado un <strong>shader mínimo</strong> de parpadeo al recibir daño, con temporizador que
+                            respeta la pausa.</li>
+                        <li><strong>Exportado el juego a Android</strong> como APK, usando la configuración automática
+                            de Godot 4.8 cuando está disponible.</li>
+                        <li>Realizado <strong>pruebas de funcionamiento</strong> y <strong>medición de
+                                rendimiento</strong> con el Monitor de Godot.</li>
+                        <li>Aplicado <strong>prácticas básicas de optimización</strong>.</li>
+                    </ol>
+                    <p>Con esto, has completado el recorrido del curso: desde un personaje que se mueve y salta
+                        (Act.6.1) hasta un juego completo con audio, efectos visuales y exportación móvil (Act.7.2). El
+                        proyecto que tienes ahora es una <strong>base sólida</strong> sobre la que puedes seguir
+                        trabajando por tu cuenta: añadir más niveles, nuevos enemigos, controles táctiles, más efectos,
+                        etc.</p>
+                    <blockquote>
+                        <p><strong>Recuerda:</strong> el código de esta guía es una base. Los retos de ampliación son el
+                            espacio donde puedes experimentar. Si algo no funciona, lee el mensaje de la pestaña
+                            <strong>Output</strong> y prueba a cambiar una cosa cada vez.</p>
+                    </blockquote>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        /* ===== A. Utilidades ===== */
+        const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        /* ===== B. Resaltado de sintaxis mínimo (GDScript y bash) ===== */
+        function hl(s) {
+            return esc(s).replace(/(#.*$)|("[^"\n]*")|(@\w+)|\b(extends|func|var|const|if|elif|else|not|and|or|return|pass|void|float|int|true|false)\b|(-?\b\d+\.?\d*\b)/gm,
+                (m, c, st, a, k, n) => c ? `<i class="c">${c}</i>` : st ? `<i class="s">${st}</i>` : a ? `<i class="a">${a}</i>` : k ? `<i class="k">${k}</i>` : `<i class="n">${n}</i>`)
+        }
+        $$('pre code').forEach(c => {
+            const pre = c.parentElement, box = document.createElement('div'); box.className = 'code'; pre.replaceWith(box); box.appendChild(pre);
+            if (/gdscript|bash/.test(c.className)) c.innerHTML = hl(c.textContent); else pre.classList.add('tree');
+            const b = document.createElement('button'); b.textContent = 'Copiar'; box.appendChild(b);
+            b.onclick = () => navigator.clipboard.writeText(c.textContent).then(() => { b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = 'Copiar', 1400) });
+        });
+        /* ===== C. Secciones plegables + navegación ===== */
+        $$('.sec>h2').forEach(h => h.onclick = () => h.parentElement.classList.toggle('shut'));
+        $$('nav a').forEach(a => a.onclick = () => { const s = $(a.getAttribute('href')); s && s.classList.remove('shut') });
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') == '#' + e.target.id)) }), { rootMargin: '-20% 0px -70% 0px' });
+        $$('.sec').forEach(s => io.observe(s));
+        /* ===== D. Autoevaluaciones: agrupa cada h3 "Autoevaluación" con su contenido ===== */
+        $$('h3').filter(h => h.textContent.startsWith('Autoevaluación')).forEach(h => {
+            const q = document.createElement('div'); q.className = 'quiz'; h.before(q); q.appendChild(h);
+            while (q.nextElementSibling && !/^H[23]$/.test(q.nextElementSibling.tagName)) q.appendChild(q.nextElementSibling);
+        });
+        /* ===== E. Lista de verificación con barra de progreso ===== */
+        const cks = $$('.ck input'), upd = () => { const n = cks.filter(c => c.checked).length; $('#pb').style.width = 100 * n / cks.length + '%'; $('#pt').textContent = n + ' / ' + cks.length };
+        cks.forEach(c => c.onchange = upd); upd();
+        /* ===== Utilidad: descargar un Blob como archivo ===== */
+        const bajar = (blob, nombre) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.click() };
+        /* ===== F. Generador de sonidos (WAV sintetizado en el navegador) ===== */
+        (function () {
+            const host = $('#snd'); if (!host) return;
+            const SR = 22050;
+            function wav(dur, freq, vol, fade) {
+                const n = SR * dur | 0, d = new DataView(new ArrayBuffer(44 + n * 2));
+                const txt = (o, s) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))), u32 = (o, v) => d.setUint32(o, v, true), u16 = (o, v) => d.setUint16(o, v, true);
+                txt(0, 'RIFF'); u32(4, 36 + n * 2); txt(8, 'WAVEfmt '); u32(16, 16); u16(20, 1); u16(22, 1); u32(24, SR); u32(28, SR * 2); u16(32, 2); u16(34, 16); txt(36, 'data'); u32(40, n * 2);
+                let fase = 0; for (let i = 0; i < n; i++) { fase += freq(i / SR) / SR; d.setInt16(44 + i * 2, (fase % 1 < .5 ? 1 : -1) * vol * (fade ? 1 - i / n : 1), true) } // onda cuadrada
+                return new Blob([d], { type: 'audio/wav' })
+            }
+            const nota = (lista, paso) => t => lista[(t / paso | 0) % lista.length];
+            const S = { // nombre: [duración, frecuencia(t), volumen, desvanecer]
+                'jump.wav': [.18, t => 300 + t * 2500, 6000, true], 'coin.wav': [.25, t => t < .07 ? 988 : 1319, 6000, true],
+                'hurt.wav': [.3, t => 400 - t * 900, 7000, true], 'gameover.wav': [.9, nota([392, 330, 262, 196], .225), 6000, true],
+                'bgm.wav': [3.2, nota([262, 330, 392, 330, 294, 349, 440, 349, 330, 392, 494, 392, 294, 349, 392, 294], .2), 2500, false]
+            };
+            host.innerHTML = '<h4>Generador de sonidos</h4><p class="hint">Si no tienes audios, escucha y descarga estos (estilo 8 bits). <code>bgm.wav</code> está pensado para repetirse en bucle.</p><div id="sl"></div><hr><label class="btn" style="display:inline-block"><input type="checkbox" id="pm"> GameOverSound · Process Mode = Always</label><button class="btn" id="go">💀 Simular Game Over</button><div class="info" id="gm">Prueba primero con la casilla desmarcada.</div>';
+            const play = k => new Audio(URL.createObjectURL(wav(...S[k]))).play();
+            Object.keys(S).forEach(k => { const r = document.createElement('div'); r.innerHTML = `<button class="btn">▶ ${k}</button><button class="btn">⬇ Descargar</button>`; const [a, b] = r.children; a.onclick = () => play(k); b.onclick = () => bajar(wav(...S[k]), k); $('#sl').appendChild(r) });
+            $('#go').onclick = () => { if ($('#pm').checked) { play('gameover.wav'); $('#gm').textContent = 'get_tree().paused = true → GameOverSound sigue sonando porque su Process Mode es Always.' } else $('#gm').textContent = 'Silencio: el árbol está en pausa y el AudioStreamPlayer (Inherit) también se ha pausado.' };
+        })();
+        /* ===== G. Probador del shader hit_flash ===== */
+        (function () {
+            const host = $('#shd'); if (!host) return;
+            const SPR = ['..rrrr..', '.rrrrrr.', '.sskssk.', '.ssssss.', '..bbbb..', 'sbbbbbbs', 's.bbbb.s', '..bbbb..', '..b..b..', '.kk..kk.'],
+                PAL = { r: [230, 57, 70], s: [244, 196, 160], k: [25, 25, 35], b: [71, 140, 191] }, E = 24;
+            host.innerHTML = `<h4>Probador del shader</h4><p class="hint">Mueve <code>flash</code> o llama a <code>flash_damage()</code>. Cada píxel se calcula como <code>mix(base, flash_color, flash)</code>; la transparencia no cambia.</p><canvas id="sc" width="${8 * E}" height="${10 * E}" style="width:${8 * E}px"></canvas>
+<div class="sl"><label>flash</label><input type="range" id="fl" min="0" max="1" step=".05" value="0"><span id="flv">0</span></div>
+<div class="sl"><label>flash_color</label><input type="color" id="fc" value="#ffffff"><span></span></div><button class="btn" id="fd">⚡ flash_damage()</button><div class="info" id="fm"></div>`;
+            const g = $('#sc').getContext('2d'); let flash = 0;
+            function draw() {
+                const col = [1, 3, 5].map(i => parseInt($('#fc').value.slice(i, i + 2), 16)), mix = c => c.map((v, i) => v * (1 - flash) + col[i] * flash);
+                g.clearRect(0, 0, 8 * E, 10 * E); SPR.forEach((fila, y) => [...fila].forEach((c, x) => { if (!PAL[c]) return; g.fillStyle = `rgb(${mix(PAL[c])})`; g.fillRect(x * E, y * E, E, E) }));
+                $('#fm').textContent = `Píxel rojo puro (1, 0, 0) → (${mix([255, 0, 0]).map(v => (v / 255).toFixed(2)).join(', ')})`; $('#flv').textContent = flash; $('#fl').value = flash
+            }
+            $('#fl').oninput = e => { flash = +e.target.value; draw() }; $('#fc').oninput = draw;
+            $('#fd').onclick = () => { flash = 1; draw(); setTimeout(() => { flash = 0; draw() }, 100) }; draw();
+        })();
+        /* ===== H. Registro de pruebas interactivo (sobre la tabla 4.1) ===== */
+        (function () {
+            const tabla = $$('table').find(t => t.textContent.includes('☐')); if (!tabla) return;
+            const EST = ['☐ Pendiente', '✅ Superada', '❌ Fallida'], filas = $$('tbody tr', tabla);
+            const caja = document.createElement('div'); caja.className = 'lab';
+            caja.innerHTML = '<h4>Registro de pruebas</h4><p class="hint">Pulsa la última columna de la tabla para marcar cada prueba, completa la medición y descarga tu <code>pruebas.md</code>. No se guarda al cerrar la página: descárgalo antes.</p><div id="cnt" class="info"></div>' +
+                ['FPS en editor (PC)', 'FPS en Android', 'Dispositivo', 'Número de nodos', 'Problemas y soluciones'].map(n => `<div class="sl" style="grid-template-columns:200px 1fr"><label>${n}</label><input type="text" data-m="${n}"></div>`).join('') + '<button class="btn" id="dl">⬇ Descargar pruebas.md</button>';
+            tabla.after(caja);
+            const cont = () => { const n = s => filas.filter(f => +f.dataset.e == s).length; $('#cnt').textContent = `Superadas: ${n(1)} · Fallidas: ${n(2)} · Pendientes: ${n(0)}` };
+            filas.forEach(f => { f.dataset.e = 0; const b = document.createElement('button'); b.className = 'btn'; b.style.margin = 0; b.textContent = EST[0]; f.cells[2].replaceChildren(b); b.onclick = () => { f.dataset.e = (+f.dataset.e + 1) % 3; b.textContent = EST[f.dataset.e]; cont() } }); cont();
+            $('#dl').onclick = () => { const md = ['# Registro de pruebas — Plataformas2D', '', '| Prueba | Resultado esperado | Estado |', '|---|---|---|', ...filas.map(f => `| ${f.cells[0].textContent} | ${f.cells[1].textContent} | ${EST[f.dataset.e]} |`), '', '## Medición de rendimiento', ...$$('[data-m]', caja).map(i => `- ${i.dataset.m}: ${i.value}`)].join('\n'); bajar(new Blob([md], { type: 'text/markdown' }), 'pruebas.md') };
+        })();
+    </script>
+</body>
+
+</html>

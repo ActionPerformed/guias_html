@@ -4031,77 +4031,20 @@
                 <strong>enlace a tu repositorio de GitHub</strong>.</td>
             </tr>
             <tr>
-              <td><strong>2. Estructura de ficheros</strong></td>
-              <td>El árbol de <code>app/src/main/</code> y qué hay en cada carpeta, con las rutas completas (no solo
-                los nombres).</td>
-            </tr>
-            <tr>
-              <td><strong>3. Clases principales</strong></td>
+              <td><strong>2. Clases principales</strong></td>
               <td>Qué responsabilidad tiene cada una: <code>MediaController</code>,
                 <code>AudioRecorder</code>, <code>ListaReproduccion</code>, <code>ReproductorViewModel</code>,
                 <code>PizarraViewModel</code>, <code>ProcesamientoViewModel</code> e
                 <code>ImageExporter</code>.</td>
             </tr>
             <tr>
-              <td><strong>4. Flujo de navegación y de datos</strong></td>
+              <td><strong>3. Flujo de navegación y de datos</strong></td>
               <td>Qué pantallas hay y cómo se pasa de una a otra. Y el recorrido de un dato: botón →
                 <code>ViewModel</code> → controlador → estado → <code>UI</code>.</td>
             </tr>
             <tr>
-              <td><strong>5. Criterios</strong></td>
-              <td>Un apartado por criterio (de a a h): su captura y <strong>3-4 líneas explicando la decisión que
-                tomaste y por qué</strong>.</td>
-            </tr>
-            <tr>
-              <td><strong>6. Dificultades</strong></td>
+              <td><strong>4. Dificultades</strong></td>
               <td>Qué te atascó y cómo lo resolviste. Sirve para ver el proceso, no solo el resultado.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p>El apartado 5 lleva un subapartado por criterio. Esto es lo que cuentas en cada uno:</p>
-      <div class="tw">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:30%">Criterio</th>
-              <th>Qué explicas</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>a) Análisis de APIs</strong></td>
-              <td>Qué comparaste (<code>MediaPlayer</code> frente a <code>ExoPlayer</code>, <code>Canvas</code> de
-                Compose frente a <code>OpenGL</code>) y por qué elegiste lo que elegiste.</td>
-            </tr>
-            <tr>
-              <td><strong>b) Captura y almacenamiento</strong></td>
-              <td>Qué graba <code>MediaRecorder</code> (códec y contenedor), dónde se guarda la grabación y cómo se
-                reproduce.</td>
-            </tr>
-            <tr>
-              <td><strong>c) Conversión de formatos</strong></td>
-              <td>Qué formatos exportas, con qué calidad y cuánto pesa cada uno.</td>
-            </tr>
-            <tr>
-              <td><strong>d) Filtros</strong></td>
-              <td>Qué matriz usa el filtro invertido y por qué.</td>
-            </tr>
-            <tr>
-              <td><strong>e) Eventos y excepciones</strong></td>
-              <td>Qué eventos te llegan del reproductor y cómo gestionas los errores (red, <code>onError</code>).</td>
-            </tr>
-            <tr>
-              <td><strong>f) Animación</strong></td>
-              <td>Qué dispara el movimiento del punto y cómo se calcula su posición.</td>
-            </tr>
-            <tr>
-              <td><strong>g) Reproductor integral</strong></td>
-              <td>Qué controles tiene y cómo funciona la lista de reproducción.</td>
-            </tr>
-            <tr>
-              <td><strong>h) Documentación</strong></td>
-              <td>Qué has documentado y cómo se genera el HTML.</td>
             </tr>
           </tbody>
         </table>
@@ -4168,9 +4111,8 @@
           reproducción. En el informe, la animación se explica con palabras (qué dispara el movimiento y a qué
           velocidad) y la grabación, con la captura del estado y el fragmento de <code>AudioRecorder</code>.</p>
       </div>
-      <label class="ver"><input type="checkbox" data-s="b7"><span><b>Verifica:</b> el informe tiene los seis
-        apartados y las ocho capturas, y las explicaciones están escritas por ti: si alguien puede refutarlas
-        (diciéndote «¿y si tuvieras que hacerlo con Media3?»), es que están razonadas.</span></label>
+      <label class="ver"><input type="checkbox" data-s="b7"><span><b>Verifica:</b> el informe tiene los cuatro
+        apartados y las ocho capturas, y las explicaciones están escritas por ti.</span></label>
       <div class="co e">
         <p><strong>Hasta aquí, la entrega. A partir de aquí, autoevaluación.</strong> El cuestionario y la rúbrica
           no son parte de lo que entregas: el cuestionario sirve para que compruebes lo que has entendido, y la
