@@ -1498,7 +1498,213 @@
             <section class="blk" id="s0">
                 <h2><span class="num">0</span>Antes de empezar: el mapa mental (PHP + BD)</h2>
                 <details class="item plain" open>
-                    <summary><span class="ttl">0.1 El flujo completo, con nombres</span></summary>
+                    <summary><span class="ttl">0.1 Tu LEMP tiene que saber ejecutar PHP</span></summary>
+                    <div class="ib">
+                        <p><strong>Esto es lo primero que tienes que hacer</strong>, y son cinco minutos. El stack que
+                            montaste en el <strong>apartado 1.1</strong> sirve <strong>solo ficheros estáticos</strong>:
+                            Nginx no tiene con quién hablar porque <strong>no hay ningún PHP detrás</strong>. Si pones
+                            un <code>.php</code> en tu carpeta <code>html/</code>, el navegador se lo descarga en crudo
+                            en vez de ejecutarlo. Y esta actividad necesita las dos cosas: <strong>PHP que se
+                            ejecuta</strong> y <strong>MySQL al que preguntarle</strong>.</p>
+                        <div class="callout">
+                            <p>Además hay un <strong>desajuste de nombres</strong>: tu servicio de base de datos se
+                                llama <code>mariadb</code> con contraseña <code>rootpass</code>, y esta actividad
+                                trabaja con <code>db</code> y <code>root</code>. Los pasos de aquí lo arreglan: así
+                                <strong>el resto de la guía no cambia ni una línea</strong>.</p>
+                        </div>
+                        <p><strong>Paso 1 · Ajusta tu <code>docker-compose.yml</code>.</strong> Son tres cambios.</p>
+                        <p><strong>1.a · Añade el servicio <code>php</code></strong>, después del bloque de
+                            <code>nginx</code>:</p>
+                        <div class="code">
+                            <div class="ch"><span>yaml</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="yaml">  php:
+    image: php:8.3-fpm-alpine
+    container_name: mi-php
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+      - ./config/php/99-dev.ini:/usr/local/etc/php/conf.d/99-dev.ini:ro
+    networks:
+      - mi-red
+    restart: unless-stopped</code></pre>
+                        </div>
+                        <p class="nota">Ojo con la primera línea del volumen: <code>./html</code> tiene que montarse en
+                            <strong>la misma ruta</strong> que usa Nginx (<code>/usr/share/nginx/html</code>). Si Nginx
+                            y PHP no ven el mismo fichero, PHP no encuentra los scripts.</p>
+                        <p><strong>1.b · Dile a Nginx que arranque con PHP</strong>: en el servicio <code>nginx</code>,
+                            añade el <code>depends_on</code> (justo después de <code>volumes:</code>):</p>
+                        <div class="code">
+                            <div class="ch"><span>yaml</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="yaml">    depends_on:
+      - php</code></pre>
+                        </div>
+                        <p><strong>1.c · Renombra el servicio de la base de datos</strong> y pon su contraseña:</p>
+                        <div class="code">
+                            <div class="ch"><span>yaml</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="yaml">  db:
+    image: mariadb:10.11
+    container_name: mi-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: mi_app
+      MARIADB_USER: usuario
+      MARIADB_PASSWORD: userpass</code></pre>
+                        </div>
+                        <p>Y en el servicio <code>phpmyadmin</code>, que apuntaba al nombre antiguo:</p>
+                        <div class="code">
+                            <div class="ch"><span>yaml</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="yaml">    environment:
+      PMA_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy</code></pre>
+                        </div>
+                        <p><strong>Paso 2 · Ajusta <code>config/nginx/default.conf</code>.</strong> Nginx necesita saber
+                            qué hacer con los ficheros <code>.php</code>: sin ese bloque, no hay con quién hablar. El
+                            <code>root</code> y el <code>location /</code> se quedan como están; añade el bloque PHP y
+                            el <code>index</code>:</p>
+                        <div class="code">
+                            <div class="ch"><span>nginx</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="nginx">server {
+    listen 80;
+    server_name localhost;
+    root /usr/share/nginx/html;
+    index index.php index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass php:9000;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+}</code></pre>
+                        </div>
+                        <p><strong>Paso 3 · Crea <code>config/php/99-dev.ini</code></strong> (la carpeta
+                            <code>config/php/</code> tampoco existe todavía). En desarrollo quieres ver los errores de
+                            PHP en pantalla:</p>
+                        <div class="code">
+                            <div class="ch"><span>ini</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="ini">display_errors = On
+error_reporting = E_ALL</code></pre>
+                        </div>
+                        <p><strong>Paso 4 · El fichero de prueba.</strong> Créalo en
+                            <code>html/php-intro/prueba-entorno.php</code> y ábrelo en el navegador. Te dice si PHP se
+                            está ejecutando y si MySQL responde:</p>
+                        <div class="code">
+                            <div class="ch"><span>php</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="php">&lt;?php
+/**
+ * Prueba del entorno: ¿PHP se ejecuta y MySQL responde?
+ */
+
+$host = 'db';       // el nombre de tu servicio de base de datos
+$user = 'root';
+$pass = 'root';
+
+echo "&lt;h1&gt;Prueba del entorno&lt;/h1&gt;";
+echo "&lt;p&gt;&lt;b&gt;PHP:&lt;/b&gt; " . PHP_VERSION . " (" . php_sapi_name() . ")&lt;/p&gt;";
+
+try {
+    // Sin dbname a propósito: asi funciona aunque la base de datos de la
+    // actividad todavia no exista (la crea el apartado 0.4).
+    $pdo = new PDO("mysql:host=$host;charset=utf8mb4", $user, $pass);
+    $pdo-&gt;setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+    $version = $pdo-&gt;query("SELECT VERSION()")-&gt;fetchColumn();
+    $bases = $pdo-&gt;query("SHOW DATABASES")-&gt;fetchAll(PDO::FETCH_COLUMN);
+
+    echo "&lt;p&gt;&lt;b&gt;MySQL:&lt;/b&gt; $version&lt;/p&gt;";
+    echo "&lt;p&gt;&lt;b&gt;Bases de datos:&lt;/b&gt; " . implode(", ", $bases) . "&lt;/p&gt;";
+    echo "&lt;p style='color:green'&gt;&lt;b&gt;Todo funciona: PHP se ejecuta y MySQL responde.&lt;/b&gt;&lt;/p&gt;";
+} catch (PDOException $e) {
+    echo "&lt;p style='color:red'&gt;&lt;b&gt;Fallo la conexion:&lt;/b&gt; " . htmlspecialchars($e-&gt;getMessage()) . "&lt;/p&gt;";
+    echo "&lt;p&gt;El mensaje dice que falla MySQL, no PHP: el bloque de PHP va bien.&lt;/p&gt;";
+}
+?&gt;</code></pre>
+                        </div>
+                        <p><strong>Paso 5 · Levanta el stack y míralo.</strong> En la carpeta del proyecto (donde está
+                            el <code>docker-compose.yml</code>):</p>
+                        <div class="code">
+                            <div class="ch"><span>bash</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="bash">docker compose up -d
+docker compose ps</code></pre>
+                        </div>
+                        <p>La primera vez descargará la imagen de PHP (unas 100&nbsp;MB): puede tardar unos minutos.
+                            Después, <code>docker compose ps</code> debe mostrar <strong>cuatro</strong> contenedores en
+                            estado <em>running</em>: <code>nginx</code>, <code>php</code>, <code>db</code> y
+                            <code>phpmyadmin</code>. Y en el navegador:</p>
+                        <div class="code">
+                            <div class="ch"><span>bash</span><span class="cb"><button class="copy">Copiar</button></span>
+                            </div>
+                            <pre><code data-lang="bash">http://localhost:PUERTO/php-intro/prueba-entorno.php</code></pre>
+                        </div>
+                        <p>Si ves <strong>«Todo funciona: PHP se ejecuta y MySQL responde»</strong>, ya puedes seguir con
+                            esta guía. Si no, mira la tabla de abajo.</p>
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width:34%">Lo que ves</th>
+                                        <th style="width:30%">Causa probable</th>
+                                        <th>Solución</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>El código PHP en crudo en el navegador</td>
+                                        <td>Falta el bloque <code>location ~ \.php$</code> en el
+                                            <code>default.conf</code></td>
+                                        <td>Revisa el paso 2 y que <code>nginx</code> tenga el
+                                            <code>depends_on: - php</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>502 Bad Gateway</strong></td>
+                                        <td>Nginx no encuentra al PHP-FPM</td>
+                                        <td><code>docker compose ps</code>: ¿está <code>php</code> en
+                                            <em>running</em>? ¿el <code>fastcgi_pass</code> apunta a
+                                            <code>php:9000</code>?</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>404</strong> o página en blanco</td>
+                                        <td>El fichero no está en la carpeta <code>html/</code>, o el volumen
+                                            no es el mismo en los dos servicios</td>
+                                        <td>El fichero va en <code>html/php-intro/</code> y el volumen
+                                            <code>./html</code> se monta en la <strong>misma ruta</strong> en
+                                            Nginx y en PHP</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Access denied for user 'root'</strong></td>
+                                        <td>La contraseña del compose no es <code>root</code></td>
+                                        <td>Comprueba <code>MARIADB_ROOT_PASSWORD</code> en tu compose (paso 1.c)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>SQLSTATE … 2002</strong> (no such file or directory)</td>
+                                        <td>El host <code>db</code> no existe: el servicio todavía se llama
+                                            <code>mariadb</code></td>
+                                        <td>El paso 1.c renombra la clave del servicio a <code>db</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td>La página va bien pero no sale la lista de bases</td>
+                                        <td>El usuario no tiene permiso para verlas</td>
+                                        <td>Entra con root, que es el que usa el resto de la guía</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+                <details class="item plain" open>
+                    <summary><span class="ttl">0.2 El flujo completo, con nombres</span></summary>
                     <div class="ib">
                         <p>Hasta ahora, tus scripts PHP <strong>olvidaban todo</strong> al terminar. Una base de datos
                             es la <strong>memoria permanente</strong> de la aplicación.</p>
@@ -1524,7 +1730,7 @@
                     </div>
                 </details>
                 <details class="item plain" open>
-                    <summary><span class="ttl">0.2 Analogía completa: la biblioteca</span></summary>
+                    <summary><span class="ttl">0.3 Analogía completa: la biblioteca</span></summary>
                     <div class="ib">
                         <div class="tw">
                             <table>
@@ -1587,7 +1793,7 @@
                     </div>
                 </details>
                 <details class="item plain" open>
-                    <summary><span class="ttl">0.3 Comprobación del entorno (tu LAMP en Docker)</span></summary>
+                    <summary><span class="ttl">0.4 Comprobación del entorno (tu LAMP en Docker)</span></summary>
                     <div class="ib">
                         <div class="callout">
                             <p>Trabajamos sobre tu stack LAMP con <code>docker compose</code>. Los datos de conexión
@@ -1660,32 +1866,10 @@ INSERT IGNORE INTO alumnos (nombre, email, edad) VALUES
     ('Luis García', 'luis@ies.es', 22),
     ('María Pérez', 'maria@ies.es', 20);</code></pre>
                         </div>
-                        <p><strong>Paso 4.</strong> Crea <code>test_conexion.php</code> en tu carpeta montada como raíz web
-                            (<strong>todos los scripts de esta guía van en esa misma carpeta</strong>, para que el
-                            <code>require "config.php"</code> de los apartados siguientes los encuentre):</p>
-                        <div class="code">
-                            <div class="ch"><span>php</span><span class="cb"><button class="copy">Copiar</button></span>
-                            </div>
-                            <pre><code data-lang="php">&lt;?php
-$host = "db";
-$db   = "asir_bd";
-$user = "root";
-$pass = "root";
-
-try {
-    $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass);
-    $pdo-&gt;setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $version = $pdo-&gt;query("SELECT VERSION()")-&gt;fetchColumn();
-    echo "✅ Conexión correcta. Servidor MySQL/MariaDB: " . $version;
-} catch (PDOException $e) {
-    echo "❌ Error: " . $e-&gt;getMessage();
-}
-?&gt;</code></pre>
-                        </div>
-                        <p><strong>Paso 5.</strong> Abre
-                            <code>http://localhost:PUERTO/test_conexion.php</code> (<code>PUERTO</code> es el
-                            que publicaste en el compose). Debes ver el mensaje de éxito con la versión del servidor.
-                        </p>
+                        <p><strong>Paso 4.</strong> Abre
+                            <code>http://localhost:PUERTO/php-intro/prueba-entorno.php</code> (<code>PUERTO</code> es el
+                            que publicaste en el compose): es el fichero de prueba del apartado 0.1 y debe decirte que
+                            PHP se ejecuta y que MySQL responde.</p>
                         <p><strong>Si algo falla:</strong></p>
                         <div class="tw">
                             <table>
@@ -1751,7 +1935,7 @@ try {
                     </div>
                 </details>
                 <details class="item plain" open>
-                    <summary><span class="ttl">0.4 Herramientas de edición de SQL</span></summary>
+                    <summary><span class="ttl">0.5 Herramientas de edición de SQL</span></summary>
                     <div class="ib">
                         <div class="tw">
                             <table>
@@ -2244,7 +2428,7 @@ SELECT edad FROM alumnos WHERE nombre = 'Ana';</code></pre>
                             <li><code>DELETE FROM alumnos WHERE nombre = 'Test';</code></li>
                         </ol>
                         <p>Anota qué ves después de cada uno. <strong>No tengas miedo:</strong> si rompes algo, vuelve a
-                            ejecutar el <strong>script SQL del apartado 0.3</strong> (el que empieza por
+                            ejecutar el <strong>script SQL del apartado 0.4</strong> (el que empieza por
                             <code>INSERT IGNORE</code>): vuelve a sembrar los tres datos de ejemplo y no falla aunque
                             ya estén. <code>instalar.php</code> (apartado 6) solo inserta los ejemplos <em>si la
                             tabla está vacía</em>, así que no repone una fila que hayas borrado.</p><label class="done"><input
