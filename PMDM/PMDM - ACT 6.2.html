@@ -1146,6 +1146,10 @@
                                 <li><code>CollisionShape2D</code> (con <code>RectangleShape2D</code> de tamaño
                                     <code>(32, 32)</code>).</li>
                             </ul>
+                            <p>El <code>CollisionShape2D</code> es la <strong>forma sólida</strong> del enemigo: por
+                                dónde se para y contra qué choca. En el apartado 3.4 le añadiremos una
+                                <strong>segunda</strong> forma, la de la <code>Hitbox</code>: esa no es sólida,
+                                sirve para detectar al jugador. No son la misma.</p>
                         </li>
                         <li>Guarda la escena como <code>enemy.tscn</code>.</li>
                     </ol>
@@ -1228,6 +1232,51 @@ func _physics_process(delta: float) -&gt; void:
                         <li>Añade un <code>CollisionShape2D</code> hijo de <code>Hitbox</code> con un
                             <code>RectangleShape2D</code> ligeramente más grande que el enemigo (por ejemplo,
                             <code>(40, 40)</code>).</li>
+                        <div class="callout">
+                            <p><b>¿No es un <code>CollisionShape2D</code> de más? No: son dos formas
+                                distintas.</b> Un <code>Area2D</code> <strong>no tiene cuerpo físico</strong>: no
+                                frena al jugador ni choca con el suelo, solo <strong>detecta</strong> qué hay dentro
+                                de su forma. Por eso necesita la suya.</p>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width:20%"></th>
+                                        <th>La forma del cuerpo (3.1)</th>
+                                        <th>La forma de la Hitbox (aquí)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Dónde está</strong></td>
+                                        <td>Hija directamente del <code>Enemy</code> (el
+                                            <code>CharacterBody2D</code>)</td>
+                                        <td>Hija del <code>Hitbox</code> (el <code>Area2D</code>)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Para qué</strong></td>
+                                        <td>Define la <strong>forma sólida</strong> del enemigo: por dónde se para y
+                                            contra qué choca</td>
+                                        <td>Define la <strong>zona de detección</strong>: qué parte del enemigo «toca»
+                                            al jugador</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Quién la usa</strong></td>
+                                        <td><code>move_and_slide()</code></td>
+                                        <td>La señal <code>body_entered</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Si no existiera</strong></td>
+                                        <td>El enemigo atravesaría el suelo</td>
+                                        <td>El enemigo no detectaría nunca al jugador</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p><strong>Por qué la Hitbox es más grande (40×40) que el cuerpo (32×32):</strong> para
+                                que el salto del jugador la alcance antes de tocarlo y no se te escape la detección.
+                                El precio es que también detecta al jugador que pasa <em>cerca</em> sin tocarlo. Si
+                                prefieres precisión, ponle la misma medida que el cuerpo; si prefieres generosidad,
+                                agránala más.</p>
+                        </div>
                         <li>Selecciona <code>Hitbox</code> y ve a la pestaña <strong>Node</strong> (junto a Inspector) →
                             <strong>Signals</strong>.</li>
                         <li>Busca <code>body_entered</code> y haz doble clic. Godot te preguntará a qué script conectar
