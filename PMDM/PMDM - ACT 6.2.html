@@ -1277,19 +1277,35 @@ func _physics_process(delta: float) -&gt; void:
                                 prefieres precisión, ponle la misma medida que el cuerpo; si prefieres generosidad,
                                 agránala más.</p>
                         </div>
-                        <li>Selecciona <code>Hitbox</code> y ve a la pestaña <strong>Node</strong> (junto a Inspector) →
-                            <strong>Signals</strong>.</li>
-                        <li>Busca <code>body_entered</code> y haz doble clic. Godot te preguntará a qué script conectar
-                            la señal; selecciona <code>enemy.gd</code>.</li>
-                        <li>Godot creará una función <code>_on_hitbox_body_entered(body)</code> en el script.</li>
+                        <li><strong>Conecta la señal desde el propio script.</strong> En <code>enemy.gd</code>,
+                            dentro del <code>_ready()</code> que ya tienes, añade una línea más:</li>
                     </ol>
+                    <div class="code">
+                        <div class="ch"><span>gdscript</span><span class="cb"><button class="copy">Copiar</button></span>
+                        </div>
+                        <pre><code class="language-gdscript">func _ready() -&gt; void:
+    start_position = global_position
+    Hitbox.body_entered.connect(_on_hitbox_body_entered)</code></pre>
+                    </div>
+                    <div class="callout">
+                        <p><b>Qué acabas de escribir:</b> <code>Hitbox.body_entered</code> es la <strong>señal</strong>
+                            del <code>Area2D</code> (se dispara cuando algo entra en su forma), y
+                            <code>.connect(...)</code> <strong>engancha</strong> a ella tu función, de modo que cada
+                            vez que ocurra, se llama.</p>
+                        <p><b>Es exactamente lo que hace el editor</b> cuando haces doble clic sobre la señal en la
+                            pestaña <code>Node</code> → <code>Signals</code> del Inspector: conectar la señal y crear la
+                            función. Escribiéndolo tú, ves las dos cosas y no dependes de encontrar un apartado que
+                            cambia de sitio entre versiones.</p>
+                        <p><b>Una sola vez:</b> si además conectas la señal desde el editor, quedaría conectada dos
+                            veces y el mensaje saldría duplicado.</p>
+                    </div>
                     <blockquote>
                         <p><strong>Importante:</strong> La señal <code>body_entered</code> solo se dispara si
                             <code>monitoring</code> está activado en el <code>Area2D</code>. Por defecto lo está, pero
                             si no ves el mensaje, comprueba en el Inspector de <code>Hitbox</code> que
                             <strong>Monitoring</strong> esté marcado.</p>
                     </blockquote>
-                    <p>Añade esta función al script <code>enemy.gd</code>:</p>
+                    <p>Y ahora la función que has conectado, al final del script <code>enemy.gd</code>:</p>
                     <pre><code class="language-gdscript">func _on_hitbox_body_entered(body: Node2D) -&gt; void:
     if body.is_in_group(&quot;player&quot;):
         print(&quot;¡El jugador ha tocado al enemigo!&quot;)
