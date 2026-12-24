@@ -1283,9 +1283,12 @@ func _physics_process(delta: float) -&gt; void:
                     <div class="code">
                         <div class="ch"><span>gdscript</span><span class="cb"><button class="copy">Copiar</button></span>
                         </div>
-                        <pre><code class="language-gdscript">func _ready() -&gt; void:
+                        <pre><code class="language-gdscript"># Al principio del script, antes de los @export:
+@onready var hitbox: Area2D = $Hitbox
+
+func _ready() -&gt; void:
     start_position = global_position
-    Hitbox.body_entered.connect(_on_hitbox_body_entered)</code></pre>
+    hitbox.body_entered.connect(_on_hitbox_body_entered)</code></pre>
                     </div>
                     <div class="callout">
                         <p><b>Qué acabas de escribir:</b> <code>Hitbox.body_entered</code> es la <strong>señal</strong>
@@ -1298,6 +1301,12 @@ func _physics_process(delta: float) -&gt; void:
                             cambia de sitio entre versiones.</p>
                         <p><b>Una sola vez:</b> si además conectas la señal desde el editor, quedaría conectada dos
                             veces y el mensaje saldría duplicado.</p>
+                        <p><b>Y ojo con una cosa que cambia respecto a Godot 3:</b> los nodos hijos
+                            <strong>ya no son variables</strong>. En Godot 3 escribías <code>$Hitbox.is_colliding()</code>
+                            y funcionaba; en Godot 4, <code>$Hitbox</code> es solo un <code>get_node("Hitbox")</code>, así
+                            que hay que <strong>guardarlo en una variable</strong>. Por eso la línea
+                            <code>@onready var hitbox: Area2D = $Hitbox</code> de arriba: a partir de ahí ya puedes
+                            escribir <code>hitbox</code> en cualquier sitio del script.</p>
                     </div>
                     <blockquote>
                         <p><strong>Importante:</strong> La señal <code>body_entered</code> solo se dispara si
@@ -1322,7 +1331,7 @@ func _physics_process(delta: float) -&gt; void:
                     <p>Si no quieres usar señales, puedes comprobar en <code>_physics_process</code> si el enemigo está
                         tocando al jugador:</p>
                     <pre><code class="language-gdscript"># En _physics_process, después de move_and_slide():
-for body in $Hitbox.get_overlapping_bodies():
+for body in hitbox.get_overlapping_bodies():
     if body.is_in_group(&quot;player&quot;):
         print(&quot;¡Colisión con el jugador!&quot;)
 </code></pre>
@@ -1578,9 +1587,11 @@ elif global_position.x &lt; start_position.x - patrol_distance:
                     <p><strong>Pista:</strong> Añade un <code>RayCast2D</code> hijo de <code>Enemy</code>, algo por
                         delante del enemigo (por ejemplo <code>x = 20</code>) y apuntando hacia abajo
                         (<code>Target Position = (0, 24)</code>). En <code>_physics_process</code>, comprueba
-                        <code>if is_on_floor() and not $RayCast2D.is_colliding(): direction *= -1</code> y coloca el
-                        rayo en el lado correcto (<code>$RayCast2D.position.x = 20 * direction</code>). Recuerda que
-                        <code>RayCast2D</code> actualiza su resultado en cada frame de física.</p>
+                        <code>if is_on_floor() and not raycast.is_colliding(): direction *= -1</code> y coloca el
+                        rayo en el lado correcto (<code>raycast.position.x = 20 * direction</code>). Para poder
+                        usarlo, declara arriba <code>@onready var raycast: RayCast2D = $RayCast2D</code>: en Godot 4 los
+                        nodos hijos no son variables. Recuerda que <code>RayCast2D</code> actualiza su resultado en
+                        cada frame de física.</p>
                     <h3>Reto 4: TileSet con múltiples capas de física (nivel avanzado)</h3>
                     <p>Crea una segunda capa de física en el TileSet para tiles que <strong>dañen</strong> al jugador
                         (pinchos, lava). Cuando el jugador toque esos tiles, que pierda vida o reinicie el nivel.</p>
