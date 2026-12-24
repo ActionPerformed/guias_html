@@ -655,11 +655,22 @@
                                     <code>(24, 24)</code>).</li>
                             </ul>
                         </li>
-                        <li>Con <code>Coin</code> seleccionado, ve a la pestaña <strong>Node</strong> →
-                            <strong>Groups</strong>, escribe <code>coins</code> y pulsa <strong>Add</strong>. Así todas
-                            las instancias de la moneda pertenecerán al grupo sin configurarlas una a una.</li>
+                        <li><strong>Pon la moneda en el grupo <code>coins</code></strong>, para que todas sus
+                            instancias pertenezcan al grupo sin configurarlas una a una. Con <code>Coin</code>
+                            seleccionado, pulsa el botón <strong>«Add Group»</strong> de la <strong>barra de botones
+                            del panel Scene</strong> (la de arriba del árbol, junto a «Add Node»): aparecerá un
+                            <strong>campo de texto en línea</strong> sobre el nodo, escribe <code>coins</code> y
+                            pulsa <strong>Enter</strong>.</li>
                         <li>Guarda la escena como <code>coin.tscn</code>.</li>
                     </ol>
+                    <div class="callout">
+                        <p><b>Ojo con dónde NO se busca:</b> en Godot 4 <strong>no existe</strong> una sección
+                            «Groups» en el Inspector (esa sección era de Godot 3). Si buscas una pestaña o un
+                            apartado con ese nombre en el panel derecho, no lo vas a encontrar: los grupos se
+                            gestionan desde el árbol (el botón «Add Group» del panel Scene) o desde el código.</p>
+                        <p>La otra forma es <strong>por código</strong>, en el apartado 1.2, y es la que
+                            quedarse con el script tal cual.</p>
+                    </div>
                     <h3>1.2 Script de la moneda</h3>
                     <p>Añade un script a <code>Coin</code> (<code>coin.gd</code>):</p>
                     <pre><code class="language-gdscript">extends Area2D
@@ -670,6 +681,8 @@ signal collected
 func _ready() -&gt; void:
     # Conectar la señal body_entered a nuestra función
     body_entered.connect(_on_body_entered)
+    # Poner la moneda en el grupo "coins" (es el paso 4 del apartado 1.1, por código)
+    add_to_group("coins")
 
 func _on_body_entered(body: Node2D) -&gt; void:
     # Solo reaccionar si el cuerpo es el jugador
@@ -684,6 +697,10 @@ func _on_body_entered(body: Node2D) -&gt; void:
                         <li><code>body_entered.connect(_on_body_entered)</code>: conecta la señal incorporada de
                             <code>Area2D</code> a nuestra función. Esto es equivalente a hacerlo desde el editor, pero
                             en código.</li>
+                        <li><code>add_to_group("coins")</code>: pone la moneda en el grupo <code>coins</code>, que
+                            es lo que hace el paso 4 del apartado 1.1 pero por código. <strong>Ponerla dos veces no
+                            pasa nada</strong>: al grupo se puede volver a entrar las veces que quieras, y así la
+                            moneda queda en el grupo aunque el alumno usara el botón del editor.</li>
                         <li><code>body.is_in_group("player")</code>: comprueba que el cuerpo que entra es el jugador
                             (recuerda que en la Guía 6.2 añadiste <code>Player</code> al grupo <code>player</code>).
                         </li>
@@ -726,10 +743,13 @@ func _on_coin_collected() -&gt; void:
                     <blockquote>
                         <p><strong>Importante:</strong> <code>get_nodes_in_group("coins")</code> solo encuentra las
                             monedas cuyo nodo está en el grupo <code>coins</code>; como lo configuraste en
-                            <code>coin.tscn</code>, todas las instancias lo heredan. También puedes conectar la señal
-                            desde el editor (<strong>Node → Signals → collected</strong>). Para monedas creadas por
+                            <code>coin.tscn</code>, todas las instancias lo heredan. Para monedas creadas por
                             código con <code>instantiate()</code>, conecta la señal en el momento de crearlas:
                             <code>_ready()</code> de <code>Level1</code> solo ve las que ya existen.</p>
+                        <p><b>Y otra cosa:</b> en Godot 4 la sección de señales <strong>no está</strong> en la
+                            pestaña <code>Node</code> del Inspector (esa sección era de Godot 3), así que conectar la
+                            señal desde el editor es un rodeo. El bucle de arriba, por código, es la forma
+                            directa.</p>
                     </blockquote>
                     <h3>Autoevaluación 1</h3>
                     <p><strong>Pregunta:</strong> ¿Por qué la moneda usa <code>queue_free()</code> en lugar de
@@ -1309,7 +1329,7 @@ recoger monedas y evitar enemigos.
                                     recoger.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span><code>Coin</code> tiene
                                     <code>monitoring = true</code> en el Inspector.</span></label></li>
-                        <li><label class="ck"><input type="checkbox"><span><code>coin.tscn</code> tiene el grupo
+                        <li><label class="ck"><input type="checkbox"><span>Cada moneda está en el grupo
                                     <code>coins</code> (lo heredan todas sus instancias).</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span><code>level1.gd</code> conecta las señales de
                                     las monedas y actualiza la puntuación.</span></label></li>
@@ -1361,15 +1381,19 @@ recoger monedas y evitar enemigos.
                                 <td>La moneda no se recoge</td>
                                 <td>El <code>Player</code> no está en el grupo <code>player</code>, o
                                     <code>monitoring</code> está desactivado en el <code>Area2D</code></td>
-                                <td>Verifica que <code>Player</code> esté en el grupo <code>player</code> (Node →
-                                    Groups). Comprueba que <code>Coin</code> tenga <code>monitoring = true</code>.</td>
+                                <td>Verifica que <code>Player</code> esté en el grupo <code>player</code> (en el
+                                    árbol, el nodo lleva la etiqueta <code>[player]</code>). Comprueba que
+                                    <code>Coin</code> tenga <code>monitoring = true</code>.</td>
                             </tr>
                             <tr>
                                 <td>La puntuación no sube</td>
                                 <td>La señal <code>collected</code> no está conectada, o la moneda no está en el grupo
                                     <code>coins</code></td>
                                 <td>Revisa que <code>level1.gd</code> conecte las señales en <code>_ready()</code>.
-                                    Verifica que cada moneda esté en el grupo <code>coins</code>.</td>
+                                    Verifica que cada moneda esté en el grupo <code>coins</code>: o bien lleva la
+                                    etiqueta <code>[coins]</code> en el árbol (botón «Add Group» del panel Scene),
+                                    o bien su <code>coin.gd</code> hace
+                                    <code>add_to_group("coins")</code>.</td>
                             </tr>
                             <tr>
                                 <td>El HUD no se ve</td>
