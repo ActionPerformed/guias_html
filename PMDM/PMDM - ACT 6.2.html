@@ -820,6 +820,62 @@
                             del juego (lo ajustas en el apartado 2.3) y <code>main.tscn</code> se queda ahí, como la
                             escena de pruebas de la guía 6.1.</p>
                     </blockquote>
+                    <p><strong>Cómo queda el proyecto entero</strong> al terminar esta guía. Ojo con la diferencia
+                        entre las escenas: unas <strong>se ejecutan</strong> y otras solo <strong>se instancian</strong>
+                        dentro de otra.</p>
+                    <pre><code class="language-gdscript">Plataformas2D/                      ← el proyecto (el de la guía 6.1)
+│
+├── project.godot                    ← los ajustes del proyecto (escena principal,Input…)
+├── main.tscn                        ← ESCENA DE PRUEBAS (guía 6.1): el suelo gris y el personaje
+│   └── Main (Node2D)
+│       ├── Ground (StaticBody2D)
+│       │   ├── Sprite2D
+│       │   └── CollisionShape2D
+│       └── Player (CharacterBody2D)   ← player.gd
+│           ├── AnimatedSprite2D
+│           ├── CollisionShape2D
+│           └── Camera2D
+│
+├── player.tscn                      ← ESCENA REUTILIZABLE: el jugador, tal cual
+│   └── Player (CharacterBody2D)      ← player.gd
+│       ├── AnimatedSprite2D
+│       ├── CollisionShape2D
+│       └── Camera2D
+│
+├── enemy.tscn                       ← ESCENA REUTILIZABLE: el enemigo
+│   └── Enemy (CharacterBody2D)       ← enemy.gd
+│       ├── Sprite2D
+│       ├── CollisionShape2D
+│       └── Hitbox (Area2D)
+│           └── CollisionShape2D
+│
+├── level1.tscn                      ← ★ ESCENA PRINCIPAL: el nivel del juego
+│   └── Level1 (Node2D)
+│       ├── Background (TileMapLayer)  ← decorativo, sin colisión
+│       ├── Terrain (TileMapLayer)     ← con colisión
+│       ├── Player (instancia de player.tscn)
+│       └── Enemy (instancia de enemy.tscn)
+│
+├── tiles/
+│   └── tiles.png                     ← la imagen de tiles (apartado 1.4)
+│
+├── player.gd                         ← el script del jugador
+└── enemy.gd                          ← el script del enemigo</code></pre>
+                    <div class="callout">
+                        <p><b>Lo que significa cada cosa:</b></p>
+                        <ul>
+                            <li><code>main.tscn</code> y <code>level1.tscn</code> son <strong>escenas que se
+                                ejecutan</strong>: una con el F5 (la que está marcada con ★ al final). La escena
+                                principal del proyecto la decides en el apartado 2.3.</li>
+                            <li><code>player.tscn</code> y <code>enemy.tscn</code> son <strong>escenas
+                                reutilizables</strong>: nunca se ejecutan solas, se arrastran dentro de otra escena
+                                (en el árbol, un nodo <em>instancia</em> tiene una flecha junto al nombre).</li>
+                            <li>Los <strong>scripts</strong> (<code>.gd</code>) no son nodos: son ficheros que se
+                                enganchan a un nodo. <code>player.gd</code> va al nodo <code>Player</code> y
+                                <code>enemy.gd</code> al nodo <code>Enemy</code>. Se guardan en la carpeta que
+                                tu elijas al crearlos (por defecto, la raíz del proyecto).</li>
+                        </ul>
+                    </div>
                     <h3>1.3 Añadir el TileMapLayer de terreno</h3>
                     <ol>
                         <li>Selecciona <code>Level1</code> en el árbol.</li>
@@ -1243,7 +1299,7 @@ elif global_position.x &lt; start_position.x - patrol_distance:
 ├── Background (TileMapLayer)      ← decorativo, collision_enabled = false
 ├── Terrain (TileMapLayer)         ← con colisión, collision_enabled = true
 ├── Player (instancia de player.tscn)
-│   ├── Sprite2D
+│   ├── AnimatedSprite2D          ← el que anima idle y run
 │   ├── CollisionShape2D
 │   └── Camera2D
 └── Enemy (instancia de enemy.tscn)
