@@ -48,7 +48,9 @@
     "PMDM/PMDM - ACT 4.2.html": "Actividad 4.2 · Mapas con MapLibre",
     "PMDM/PMDM - ACT 5.1.html": "Actividad 5.1 · Multimedia en Compose",
     "PMDM/PMDM - ACT 6.1.html": "Actividad 6.1 · Primeros pasos con Godot",
-    "PMDM/PMDM - ACT 6.2.html": "Actividad 6.2 · Niveles con tiles y enemigos"
+    "PMDM/PMDM - ACT 6.2.html": "Actividad 6.2 · Niveles con tiles y enemigos",
+    "PMDM/PMDM - ACT 7.1.html": "Actividad 7.1 · Monedas, HUD, Game Over y parallax",
+    "PMDM/PMDM - ACT 7.2.html": "Actividad 7.2 · Audio, shader, Android y pruebas"
   },
 
   "guias": [
@@ -560,8 +562,29 @@
       "lead": "Del suelo al nivel: TileMapLayer, enemigos que patrullan y la jerarquía de escena como mapa del juego.",
       "css": { "surface": "--panel", "ink": "--ink", "muted": "--mute", "line": "--line", "accent": "--coin", "radius": "14px", "dark": true },
       "enlaces": [
+        { "tipo": "continua", "destino": "PMDM/PMDM - ACT 7.1.html", "motivo": "La 7.1 le suma al nivel monedas, HUD, Game Over y parallax." },
         { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 6.1.html", "motivo": "El personaje con movimiento, salto y animación que dejaste en la 6.1." },
         { "tipo": "tema", "destino": "guia_git.html", "motivo": "Un nivel es un mapa de tiles: el control de versiones es lo que te salva al retocarlo." }
+      ]
+    },
+    {
+      "fichero": "PMDM/PMDM - ACT 7.1.html",
+      "lead": "Monedas, puntuación, HUD, Game Over y parallax: el nivel de la 6.2, redondeado y jugable de principio a fin.",
+      "css": { "surface": "--panel", "ink": "--ink", "muted": "--mute", "line": "--line", "accent": "--coin", "radius": "14px", "dark": true },
+      "enlaces": [
+        { "tipo": "continua", "destino": "PMDM/PMDM - ACT 7.2.html", "motivo": "La 7.2 le pone audio, un shader de daño y la exportación a Android." },
+        { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 6.2.html", "motivo": "El nivel con tiles y enemigo que dejaste en la 6.2." },
+        { "tipo": "tema", "destino": "guia_git.html", "motivo": "Un juego son muchas escenas y scripts: versionar el proyecto antes de tocar el HUD." }
+      ]
+    },
+    {
+      "fichero": "PMDM/PMDM - ACT 7.2.html",
+      "lead": "Audio, shader mínimo, exportación a Android y pruebas: el juego terminado y en el móvil.",
+      "css": { "surface": "--panel", "ink": "--ink", "muted": "--mute", "line": "--line", "accent": "--coin", "radius": "14px", "dark": true },
+      "enlaces": [
+        { "tipo": "anterior", "destino": "PMDM/PMDM - ACT 7.1.html", "motivo": "El prototipo jugable con HUD y parallax que dejaste en la 7.1." },
+        { "tipo": "tema", "destino": "guia_git.html", "motivo": "Antes de exportar, versiona: el APK se genera desde un proyecto que puede volver atrás." },
+        { "tipo": "tema", "destino": "guia_linux.html", "motivo": "La exportación y la instalación del APK se hacen desde la terminal." }
       ]
     }
   ]
