@@ -1101,6 +1101,14 @@
                         <p><strong>Nota:</strong> si la cámara colgara de <code>Level1</code> en lugar de
                             <code>Player</code>, se quedaría quieta y el jugador saldría de la pantalla (lo comprobarás
                             en el ejercicio 4.2).</p>
+                        <div class="callout">
+                            <p><b>¿Y si no tienes nodo <code>Camera2D</code>?</b> Godot usa una
+                                <strong>cámara implícita</strong> que dibuja el mundo <strong>sin desplazar la
+                                vista</strong>: el jugador se ve mientras esté dentro de la ventana, pero
+                                <strong>la pantalla no le acompaña</strong> y se sale de la vista al llegar al
+                                borde. Si te pasa eso, es que te falta el nodo: créalo como hijo de
+                                <code>Player</code> en <code>player.tscn</code> (es el paso 4 de la guía 6.1).</p>
+                        </div>
                     </blockquote>
                     <h3>2.3 Probar el nivel</h3>
                     <ol>

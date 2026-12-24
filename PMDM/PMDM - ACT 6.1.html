@@ -963,9 +963,17 @@
                     <p><strong>Paso 4: Añadir la cámara</strong></p>
                     <ol>
                         <li>Haz clic derecho sobre <code>Player</code> → <strong>Add Child Node</strong>.</li>
-                        <li>Busca <code>Camera2D</code> y añádelo. Al ser hija de <code>Player</code>, la cámara seguirá
-                            al personaje por el nivel.</li>
+                        <li>Busca <code>Camera2D</code> y añádelo. Al ser hija de <code>Player</code> <strong>hereda
+                            su posición</strong>, y por eso la cámara sigue al personaje por el nivel sin tocar
+                            nada.</li>
                     </ol>
+                    <div class="callout">
+                        <p><b>¿Y si no pongo ninguna cámara?</b> Godot <strong>tiene una cámara implícita</strong>: si
+                            en la escena no hay ningún nodo <code>Camera2D</code>, el mundo se dibuja <strong>sin
+                            desplazar la vista</strong>. El jugador se ve igual, porque empieza en el centro de
+                            la pantalla… hasta que llega al borde, y entonces <strong>desaparece</strong>: la
+                            pantalla no le está siguiendo. Si te pasa eso, es que te falta este nodo.</p>
+                    </div>
                     <p><strong>Paso 5: Colocar los nodos</strong></p>
                     <p>Selecciona cada nodo y, en el Inspector → <strong>Transform → Position</strong>, escribe:
                         <code>Ground</code> → <code>(576, 580)</code> y <code>Player</code> → <code>(576, 380)</code>.
