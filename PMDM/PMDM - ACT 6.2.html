@@ -1277,8 +1277,21 @@ func _physics_process(delta: float) -&gt; void:
                                 prefieres precisión, ponle la misma medida que el cuerpo; si prefieres generosidad,
                                 agránala más.</p>
                         </div>
-                        <li><strong>Conecta la señal desde el propio script.</strong> En <code>enemy.gd</code>,
-                            dentro del <code>_ready()</code> que ya tienes, añade una línea más:</li>
+                        <li><strong>Escribe primero la función</strong> que se disparará cuando el jugador
+                            toque al enemigo. Añádela al final del script <code>enemy.gd</code>:</li>
+                    </ol>
+                    <div class="code">
+                        <div class="ch"><span>gdscript</span><span class="cb"><button class="copy">Copiar</button></span>
+                        </div>
+                        <pre><code class="language-gdscript">func _on_hitbox_body_entered(body: Node2D) -&gt; void:
+    if body.is_in_group(&quot;player&quot;):
+        print(&quot;¡El jugador ha tocado al enemigo!&quot;)
+        # Aquí puedes añadir la lógica de daño, reinicio, etc.
+</code></pre>
+                    </div>
+                    <ol start="4">
+                        <li><strong>Conecta la señal a esa función.</strong> En <code>enemy.gd</code>, dentro del
+                            <code>_ready()</code> que ya tienes, añade una línea más:</li>
                     </ol>
                     <div class="code">
                         <div class="ch"><span>gdscript</span><span class="cb"><button class="copy">Copiar</button></span>
@@ -1291,6 +1304,10 @@ func _ready() -&gt; void:
     hitbox.body_entered.connect(_on_hitbox_body_entered)</code></pre>
                     </div>
                     <div class="callout">
+                        <p><b>El orden importa:</b> la conexión llama a la función, así que <strong>la función
+                            primero</strong> (el paso de arriba) y la conexión después. Si conectas antes de que la
+                            función exista, Godot avisa con «<em>Identifier "_on_hitbox_body_entered" not declared
+                            in the current scope</em>».</p>
                         <p><b>Qué acabas de escribir:</b> <code>Hitbox.body_entered</code> es la <strong>señal</strong>
                             del <code>Area2D</code> (se dispara cuando algo entra en su forma), y
                             <code>.connect(...)</code> <strong>engancha</strong> a ella tu función, de modo que cada
@@ -1308,18 +1325,6 @@ func _ready() -&gt; void:
                             <code>@onready var hitbox: Area2D = $Hitbox</code> de arriba: a partir de ahí ya puedes
                             escribir <code>hitbox</code> en cualquier sitio del script.</p>
                     </div>
-                    <blockquote>
-                        <p><strong>Importante:</strong> La señal <code>body_entered</code> solo se dispara si
-                            <code>monitoring</code> está activado en el <code>Area2D</code>. Por defecto lo está, pero
-                            si no ves el mensaje, comprueba en el Inspector de <code>Hitbox</code> que
-                            <strong>Monitoring</strong> esté marcado.</p>
-                    </blockquote>
-                    <p>Y ahora la función que has conectado, al final del script <code>enemy.gd</code>:</p>
-                    <pre><code class="language-gdscript">func _on_hitbox_body_entered(body: Node2D) -&gt; void:
-    if body.is_in_group(&quot;player&quot;):
-        print(&quot;¡El jugador ha tocado al enemigo!&quot;)
-        # Aquí puedes añadir la lógica de daño, reinicio, etc.
-</code></pre>
                     <blockquote>
                         <p><strong>Importante:</strong> para que <code>body.is_in_group("player")</code> funcione, el
                             nodo <code>Player</code> tiene que estar en el grupo <code>player</code>. <strong>Ya lo
