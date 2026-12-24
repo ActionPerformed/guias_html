@@ -800,20 +800,25 @@
                         nodo <code>TileMap</code> está <strong>obsoleto</strong> desde Godot 4.3 y se reemplaza por uno
                         o varios <code>TileMapLayer</code> (uno por capa: fondo, terreno, decoración).</p>
                     <h3>1.2 Crear la escena del nivel</h3>
+                    <p>La escena se crea <strong>en el mismo proyecto</strong> de la guía 6.1
+                        (<code>Plataformas2D</code>): el proyecto tiene a partir de ahora <strong>dos escenas</strong>, la
+                        de pruebas de la 6.1 (<code>main.tscn</code>) y la del nivel (<code>level1.tscn</code>).</p>
                     <ol>
                         <li>En el panel <strong>Scene</strong>, haz clic en el botón <strong>+</strong> (nueva escena) o
                             <code>Scene → New Scene</code>.</li>
                         <li>Elige <strong>2D Scene</strong> (raíz <code>Node2D</code>). Renómbrala a
                             <code>Level1</code>.</li>
-                        <li>Guarda la escena como <code>level1.tscn</code> (<code>Ctrl+S</code>).</li>
+                        <li>Guarda la escena como <code>level1.tscn</code> (<code>Ctrl+S</code>). Se guarda en la
+                            <strong>raíz del proyecto</strong> (<code>res://level1.tscn</code>), junto a
+                            <code>main.tscn</code>.</li>
                     </ol>
                     <blockquote>
                         <p><strong>Nota:</strong> A partir de ahora trabajarás en <code>level1.tscn</code>, no en
                             <code>main.tscn</code>. <strong>Pero no borres <code>main.tscn</code></strong>: es la escena
                             donde vive tu <code>Player</code>, y en el apartado 2.1 la abres para convertir ese nodo en
                             una escena reutilizable. Al terminar, <code>level1.tscn</code> será la escena principal
-                            del juego y <code>main.tscn</code> se queda ahí, como la escena de pruebas de la guía
-                            6.1.</p>
+                            del juego (lo ajustas en el apartado 2.3) y <code>main.tscn</code> se queda ahí, como la
+                            escena de pruebas de la guía 6.1.</p>
                     </blockquote>
                     <h3>1.3 Añadir el TileMapLayer de terreno</h3>
                     <ol>
@@ -1024,8 +1029,11 @@
                     <h3>2.3 Probar el nivel</h3>
                     <ol>
                         <li>Guarda <code>level1.tscn</code>.</li>
-                        <li>Pulsa <strong>F5</strong>. Si Godot pregunta por la escena principal, selecciona
-                            <code>level1.tscn</code>.</li>
+                        <li><strong>Fija <code>level1.tscn</code> como escena principal del proyecto</strong>: abre
+                            <strong>Project → Project Settings → Application → Run</strong> y en <strong>Main Scene</strong>
+                            elige <code>level1.tscn</code>. <strong>Si te lo saltas, F5 seguirá ejecutando la escena de
+                            la guía 6.1</strong> y jurarás que tu nivel no funciona.</li>
+                        <li>Pulsa <strong>F5</strong>.</li>
                         <li>Muévete con las flechas y salta con Espacio. Comprueba que:<ul>
                                 <li>El jugador <strong>no atraviesa</strong> el suelo ni las plataformas.</li>
                                 <li>El jugador <strong>puede saltar</strong> entre plataformas.</li>
