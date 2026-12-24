@@ -657,17 +657,17 @@
                         </li>
                         <li><strong>Pon la moneda en el grupo <code>coins</code></strong>, para que todas sus
                             instancias pertenezcan al grupo sin configurarlas una a una. Con <code>Coin</code>
-                            seleccionado, pulsa el botón <strong>«Add Group»</strong> de la <strong>barra de botones
-                            del panel Scene</strong> (la de arriba del árbol, junto a «Add Node»): aparecerá un
-                            <strong>campo de texto en línea</strong> sobre el nodo, escribe <code>coins</code> y
-                            pulsa <strong>Enter</strong>.</li>
+                            seleccionado, ve a la <strong>pestaña <code>Grupos</code> del Inspector</strong> (arriba a
+                            la derecha, junto a <strong>Señales</strong>), escribe <code>coins</code> y pulsa
+                            <strong>Add</strong>.</li>
                         <li>Guarda la escena como <code>coin.tscn</code>.</li>
                     </ol>
                     <div class="callout">
-                        <p><b>Ojo con dónde NO se busca:</b> en Godot 4 <strong>no existe</strong> una sección
-                            «Groups» en el Inspector (esa sección era de Godot 3). Si buscas una pestaña o un
-                            apartado con ese nombre en el panel derecho, no lo vas a encontrar: los grupos se
-                            gestionan desde el árbol (el botón «Add Group» del panel Scene) o desde el código.</p>
+                        <p><b>Una nota de la interfaz:</b> en Godot 4, <strong>Grupos</strong> y
+                            <strong>Señales</strong> son <strong>pestañas propias del Inspector</strong>, arriba a la
+                            derecha, <em>no</em> apartados dentro de la pestaña <code>Node</code> (esa es la que
+                            ves abajo a la izquierda, con el nombre del nodo). Si buscas «Groups» dentro de
+                            <code>Node</code>, no lo vas a encontrar.</p>
                         <p>La otra forma es <strong>por código</strong>, en el apartado 1.2, y es la que
                             quedarse con el script tal cual.</p>
                     </div>
@@ -681,7 +681,7 @@ signal collected
 func _ready() -&gt; void:
     # Conectar la señal body_entered a nuestra función
     body_entered.connect(_on_body_entered)
-    # Poner la moneda en el grupo "coins" (es el paso 4 del apartado 1.1, por código)
+    # Poner la moneda en el grupo "coins" (alternativa por código al paso 4 del apartado 1.1)
     add_to_group("coins")
 
 func _on_body_entered(body: Node2D) -&gt; void:
@@ -746,10 +746,10 @@ func _on_coin_collected() -&gt; void:
                             <code>coin.tscn</code>, todas las instancias lo heredan. Para monedas creadas por
                             código con <code>instantiate()</code>, conecta la señal en el momento de crearlas:
                             <code>_ready()</code> de <code>Level1</code> solo ve las que ya existen.</p>
-                        <p><b>Y otra cosa:</b> en Godot 4 la sección de señales <strong>no está</strong> en la
-                            pestaña <code>Node</code> del Inspector (esa sección era de Godot 3), así que conectar la
-                            señal desde el editor es un rodeo. El bucle de arriba, por código, es la forma
-                            directa.</p>
+                        <p><b>Y otra cosa:</b> conectar la señal desde el editor se hace en la pestaña
+                            <strong>Señales</strong> del Inspector (arriba a la derecha, junto a
+                            <strong>Grupos</strong>), no dentro de la pestaña <code>Node</code>. El bucle de arriba,
+                            por código, es la forma directa y la que te deja ver qué pasa.</p>
                     </blockquote>
                     <h3>Autoevaluación 1</h3>
                     <p><strong>Pregunta:</strong> ¿Por qué la moneda usa <code>queue_free()</code> en lugar de
@@ -1391,8 +1391,8 @@ recoger monedas y evitar enemigos.
                                     <code>coins</code></td>
                                 <td>Revisa que <code>level1.gd</code> conecte las señales en <code>_ready()</code>.
                                     Verifica que cada moneda esté en el grupo <code>coins</code>: o bien lleva la
-                                    etiqueta <code>[coins]</code> en el árbol (botón «Add Group» del panel Scene),
-                                    o bien su <code>coin.gd</code> hace
+                                    etiqueta <code>[coins]</code> en el árbol (pestaña <strong>Grupos</strong> del
+                                    Inspector), o bien su <code>coin.gd</code> hace
                                     <code>add_to_group("coins")</code>.</td>
                             </tr>
                             <tr>

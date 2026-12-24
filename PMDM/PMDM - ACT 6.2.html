@@ -1063,10 +1063,14 @@
                     <p><strong>Añade al jugador al grupo <code>player</code>.</strong> Lo necesitará el enemigo para
                         reconocerlo (apartado 3.3): el grupo es una etiqueta que se le pone al nodo, y el script la
                         comprueba con <code>is_in_group("player")</code>. Hay dos formas de hacerlo.</p>
+                    <p><b>Opción A (recomendada): desde el editor.</b> Con el nodo <code>Player</code> seleccionado,
+                        ve a la <strong>pestaña <code>Grupos</code> del Inspector</strong> (arriba a la derecha, junto a
+                        <strong>Señales</strong>), escribe <code>player</code> y pulsa <strong>Add</strong>. El nodo
+                        queda con la etiqueta <code>[player]</code> en el árbol, y todas sus instancias heredan el
+                        grupo.</p>
                     <div class="callout">
-                        <p><b>Opción A (recomendada): por código, en el propio script.</b> Abre
-                            <code>player.gd</code> y añade al final esta función (si ya tienes un
-                            <code>_ready()</code>, mete la línea dentro):</p>
+                        <p><b>Opción B: por código, en el propio script.</b> Abre <code>player.gd</code> y añade al
+                            final esta función (si ya tienes un <code>_ready()</code>, mete la línea dentro):</p>
                     </div>
                     <div class="code">
                         <div class="ch"><span>gdscript</span><span class="cb"><button class="copy">Copiar</button></span>
@@ -1074,16 +1078,11 @@
                         <pre><code class="language-gdscript">func _ready() -&gt; void:
     add_to_group("player")</code></pre>
                     </div>
-                    <p><b>Opción B: desde el editor.</b> Con el nodo <code>Player</code> seleccionado, pulsa el botón
-                        <strong>«Add Group»</strong> de la <strong>barra de botones del panel Scene</strong> (la de
-                        arriba del árbol, junto a «Add Node»). Aparecerá un <strong>campo de texto en línea</strong>
-                        sobre el nodo: escribe <code>player</code> y pulsa <strong>Enter</strong>. El nodo queda con
-                        la etiqueta <code>[player]</code> en el árbol.</p>
-                    <p><strong>Ojo:</strong> la sección <code>Groups</code> del Inspector <strong>no existe en Godot
-                        4</strong> (era de Godot 3). Si buscas una pestaña o un apartado con ese nombre en el panel
-                        derecho, no lo vas a encontrar: los grupos se gestionan desde el árbol o desde el código. Y si
-                        el botón del panel Scene no lo ves con ese nombre en tu versión, usa la <strong>opción
-                        A</strong>, que funciona igual en todas.</p>
+                    <p><strong>Una nota de la interfaz:</strong> en Godot 4, <strong>Grupos</strong> y
+                        <strong>Señales</strong> son <strong>pestañas propias del Inspector</strong>, arriba a la
+                        derecha, <em>no</em> apartados dentro de la pestaña <code>Node</code> (esa es la que se ve
+                        abajo a la izquierda, con el nombre del nodo). Si buscas «Groups» dentro de
+                        <code>Node</code>, no lo vas a encontrar.</p>
                     <p><strong>Instanciar en Level1:</strong></p>
                     <ol>
                         <li>Abre <code>level1.tscn</code>.</li>
@@ -1321,9 +1320,9 @@ func _ready() -&gt; void:
                             <code>.connect(...)</code> <strong>engancha</strong> a ella tu función, de modo que cada
                             vez que ocurra, se llama.</p>
                         <p><b>Es exactamente lo que hace el editor</b> cuando haces doble clic sobre la señal en la
-                            pestaña <code>Node</code> → <code>Signals</code> del Inspector: conectar la señal y crear la
-                            función. Escribiéndolo tú, ves las dos cosas y no dependes de encontrar un apartado que
-                            cambia de sitio entre versiones.</p>
+                            pestaña <strong>Señales</strong> del Inspector (arriba a la derecha, junto a
+                            <strong>Grupos</strong>): conectar la señal y crear la función. Escribiéndolo tú, ves las
+                            dos cosas y no dependes de acertar con la pestaña.</p>
                         <p><b>Una sola vez:</b> si además conectas la señal desde el editor, quedaría conectada dos
                             veces y el mensaje saldría duplicado.</p>
                         <p><b>Y ojo con una cosa que cambia respecto a Godot 3:</b> los nodos hijos
@@ -1336,8 +1335,8 @@ func _ready() -&gt; void:
                     <blockquote>
                         <p><strong>Importante:</strong> para que <code>body.is_in_group("player")</code> funcione, el
                             nodo <code>Player</code> tiene que estar en el grupo <code>player</code>. <strong>Ya lo
-                            has hecho en el apartado 2.1</strong>, con <code>add_to_group("player")</code> en el script
-                            o con el botón «Add Group» del panel Scene. <strong>La prueba de que funciona es esta
+                            has hecho en el apartado 2.1</strong>, en la pestaña <strong>Grupos</strong> del Inspector o con
+                            <code>add_to_group("player")</code> en el script. <strong>La prueba de que funciona es esta
                             misma</strong>: si al tocar al enemigo aparece el mensaje, el grupo está puesto.</p>
                     </blockquote>
                     <p><strong>Opción B (alternativa): usar <code>get_overlapping_bodies()</code></strong></p>
