@@ -1060,10 +1060,22 @@
                         <li>Guárdalo como <code>player.tscn</code>.</li>
                     </ol>
                     <p>Ahora <code>player.tscn</code> es una escena reutilizable.</p>
-                    <p><strong>Añade al jugador al grupo <code>player</code>:</strong> en <code>player.tscn</code>,
-                        selecciona <code>Player</code> → pestaña <strong>Node</strong> → <strong>Groups</strong> →
-                        escribe <code>player</code> → <strong>Add</strong>. Lo necesitará el enemigo para reconocerlo.
-                    </p>
+                    <p><strong>Añade al jugador al grupo <code>player</code>.</strong> Lo necesitará el enemigo para
+                        reconocerlo (apartado 3.3). El grupo es una etiqueta que se le pone al nodo, y se añade
+                        así:</p>
+                    <ol>
+                        <li>Abre <code>player.tscn</code> y selecciona el nodo <code>Player</code> en el árbol (panel
+                            izquierdo).</li>
+                        <li>En el <strong>Inspector</strong> (panel derecho), ve a la pestaña
+                            <strong><code>Node</code></strong>: es la <strong>primera</strong> de las pestañas de
+                            <strong>arriba</strong>, la que lleva el nombre del nodo. Las de abajo
+                            (<code>Transform</code>, <code>CollisionShape2D</code>…) son de otro tipo de nodo.</li>
+                        <li>Baja dentro de esa pestaña hasta la sección <strong>Groups</strong>, que está entre
+                            <code>Scene</code> y <code>Metadata</code>, y pulsa el botón
+                            <strong>+ Add Group</strong>.</li>
+                        <li>En el campo que se abre, escribe <code>player</code> y pulsa <strong>Add</strong>. El
+                            nodo <code>Player</code> queda con la etiqueta <code>[player]</code> en el árbol.</li>
+                    </ol>
                     <p><strong>Instanciar en Level1:</strong></p>
                     <ol>
                         <li>Abre <code>level1.tscn</code>.</li>
@@ -1227,11 +1239,12 @@ func _physics_process(delta: float) -&gt; void:
         # Aquí puedes añadir la lógica de daño, reinicio, etc.
 </code></pre>
                     <blockquote>
-                        <p><strong>Importante:</strong> Para que <code>body.is_in_group("player")</code> funcione, el
-                            nodo <code>Player</code> debe estar en el grupo <code>player</code>. Selecciona
-                            <code>Player</code> en <code>player.tscn</code>, ve a la pestaña <strong>Node</strong> →
-                            <strong>Groups</strong>, y añade <code>player</code>. Los grupos en Godot funcionan como
-                            etiquetas y se gestionan desde el panel Groups del editor.</p>
+                        <p><strong>Importante:</strong> para que <code>body.is_in_group("player")</code> funcione, el
+                            nodo <code>Player</code> tiene que estar en el grupo <code>player</code>. <strong>Ya lo
+                            has hecho en el apartado 2.1</strong>: si al abrir <code>player.tscn</code> el nodo
+                            <code>Player</code> no lleva la etiqueta <code>[player]</code>, vuelve a ese apartado y
+                            añádelo (Inspector → pestaña <code>Node</code> → sección <strong>Groups</strong> → botón
+                            <strong>+ Add Group</strong>).</p>
                     </blockquote>
                     <p><strong>Opción B (alternativa): usar <code>get_overlapping_bodies()</code></strong></p>
                     <p>Si no quieres usar señales, puedes comprobar en <code>_physics_process</code> si el enemigo está
@@ -1537,7 +1550,8 @@ elif global_position.x &lt; start_position.x - patrol_distance:
                                     <code>level1.tscn</code> y colisiona correctamente con el terreno.</span></label>
                         </li>
                         <li><label class="ck"><input type="checkbox"><span><code>Player</code> está en el grupo
-                                    <code>player</code> (visible en el panel Groups).</span></label></li>
+                                    <code>player</code> (en el árbol, el nodo lleva la etiqueta
+                                    <code>[player]</code>).</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span><code>Enemy</code> está instanciado en
                                     <code>level1.tscn</code> y patrulla de izquierda a derecha.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span>El enemigo tiene un <code>Area2D</code>
@@ -1606,7 +1620,8 @@ elif global_position.x &lt; start_position.x - patrol_distance:
                                 <td>El <code>Player</code> no está en el grupo <code>player</code>, el
                                     <code>Area2D</code> no tiene <code>CollisionShape2D</code>, o
                                     <code>monitoring</code> está desactivado</td>
-                                <td>Selecciona <code>Player</code> → Node → Groups → añade <code>player</code>. Verifica
+                                <td>Abre <code>player.tscn</code> y comprueba que el nodo <code>Player</code> lleva la
+                                    etiqueta <code>[player]</code> (lo hiciste en el apartado 2.1). Verifica
                                     que <code>Hitbox/CollisionShape2D</code> tenga forma. Comprueba que
                                     <code>Hitbox</code> tenga <code>monitoring = true</code>.</td>
                             </tr>
