@@ -1296,8 +1296,20 @@ func _on_restart_pressed() -&gt; void:
                             </ul>
                         </li>
                         <li>Arrastra <code>ParallaxFar</code> y <code>ParallaxNear</code> <strong>por encima</strong> de
-                            <code>Background</code> y <code>Terrain</code> en el árbol de escena (para que se dibujen
-                            detrás).</li>
+                            <code>Terrain</code> en el árbol de escena (para que se dibujen detrás del terreno).</li>
+                        <li>Ahora decide qué haces con <code>Background</code> (el <code>TileMapLayer</code> de fondo que
+                            dejaste en la 6.2). Recuerda que en Godot <strong>lo que está más arriba en el árbol se
+                            dibuja más detrás</strong>, así que:<ul>
+                                <li><strong>Colócalo por encima de <code>ParallaxFar</code></strong> en el árbol (es
+                                    decir, antes que él) si solo trae decoración suelta. Como lo que está más arriba
+                                    se dibuja más atrás, el fondo queda <strong>detrás</strong> y las capas de
+                                    parallax se ven por delante.</li>
+                                <li><strong>Oculta <code>Background</code></strong> (desmarca <strong>Visible</strong> en su
+                                    Inspector) o bórralo, <strong>si lo estabas usando como fondo de toda la escena</strong>
+                                    (cielo, montañas pintados por todo el nivel). Si lo dejas visible y por debajo de los
+                                    parallax, <strong>tapará las capas y no se verá nada</strong>.</li>
+                            </ul>
+                        </li>
                     </ol>
                     <blockquote>
                         <p><strong>Nota sobre <code>scroll_scale</code>:</strong> con <code>1</code> la capa se desplaza
@@ -1315,24 +1327,23 @@ func _on_restart_pressed() -&gt; void:
                     <h3>4.4 Ajustar el orden de dibujo</h3>
                     <p>El árbol de escena debería verse así:</p>
                     <pre><code>Level1 (Node2D)
+├── Background (TileMapLayer)      ← opcional: solo decoración (u oculto)
 ├── ParallaxFar (Parallax2D)       ← capa más lejana
 │   └── Sprite2D
 ├── ParallaxNear (Parallax2D)      ← capa cercana
 │   └── Sprite2D
-├── Background (TileMapLayer)      ← fondo del TileMap (opcional)
 ├── Terrain (TileMapLayer)         ← con colisión
 ├── Player (instancia)
 ├── Enemy (instancia)
 └── HUD (CanvasLayer)
 </code></pre>
                     <blockquote>
-                        <p><strong>Nota:</strong> Si usas <code>Background</code> (TileMapLayer) además del parallax,
-                            asegúrate de que <code>Background</code> tenga <code>collision_enabled = false</code> y esté
-                            <strong>debajo</strong> de <code>ParallaxFar</code> y <code>ParallaxNear</code> en el árbol
-                            (para que el parallax se dibuje detrás del fondo del TileMap). Si no usas
-                            <code>Background</code>, puedes eliminarlo. Si <code>Background</code> pinta cielo o
-                            montañas por toda la pantalla, taparía el parallax: elimínalo o deja en él solo detalles
-                            sueltos.</p>
+                        <p><strong>Nota:</strong> <code>Background</code> (TileMapLayer) es <strong>opcional</strong> y
+                            solo debería traer decoración suelta. Si lo mantienes, deja que
+                            <code>collision_enabled = false</code> y colócalo <strong>por encima</strong> de los
+                            parallax en el árbol, para que se dibuje <strong>detrás</strong> de ellos. Si lo estabas
+                            usando como fondo de toda la escena (cielo o montañas por todo el nivel), <strong>ocúltalo
+                            u elimínalo</strong>: si se dibuja por delante de las capas de parallax, las tapa.</p>
                     </blockquote>
                     <h3>4.5 Probar el parallax</h3>
                     <ol>
@@ -1586,6 +1597,14 @@ recoger monedas y evitar enemigos.
                                     de la textura</td>
                                 <td>Ajusta <code>repeat_size</code> al ancho de la textura. Si la textura es más pequeña
                                     que la pantalla, usa una textura más grande o ajusta el viewport.</td>
+                            </tr>
+                            <tr>
+                                <td>El parallax no se ve (ni se mueve)</td>
+                                <td><code>Background</code> está <strong>por debajo</strong> de los parallax en el
+                                    árbol, así que se dibuja <strong>por delante</strong> y los tapa</td>
+                                <td>Coloca <code>Background</code> <strong>por encima</strong> de
+                                    <code>ParallaxFar</code> en el árbol, u <strong>ocúltalo</strong> (desmarca
+                                    <strong>Visible</strong>) si lo usabas como fondo de toda la escena.</td>
                             </tr>
                             <tr>
                                 <td>El parallax tapa al jugador</td>
