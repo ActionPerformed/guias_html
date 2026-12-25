@@ -1265,6 +1265,19 @@ func _on_restart_pressed() -&gt; void:
                     </ul>
                     <p>Si no tienes imágenes, puedes usar <code>PlaceholderTexture2D</code> de colores sólidos para
                         practicar.</p>
+                    <div class="callout">
+                        <p><b>Si quieres sprites de verdad:</b> en
+                            <a href="https://spritepilot.com/free-game-assets/backgrounds" target="_blank"
+                                rel="noopener">SpritePilot</a> hay una sección de
+                            <strong>fondos gratis</strong> con fondos de pixel art que ya vienen <strong>en cuatro
+                            capas separadas</strong> (las capas del parallax), más sprites de criaturas, pickups y
+                            efectos. Es la forma más rápida de tener material de calidad: descargas las capas,
+                            las usas para <code>ParallaxFar</code> y <code>ParallaxNear</code> y tienes el efecto
+                            de profundidad sin pintar nada.</p>
+                        <p>Los recursos son <strong>CC0 1.0</strong> (dominio público): puedes usarlos y modificarlos
+                            libremente, incluso en proyectos que vendas, y <strong>no hay que dar atribución</strong>.
+                            No hace falta registrarse para descargarlos.</p>
+                    </div>
                     <blockquote>
                         <p><strong>Importante:</strong> Las texturas deben tener su <strong>esquina superior izquierda
                                 en (0, 0)</strong> para que el parallax funcione correctamente. Si la textura está
@@ -1351,6 +1364,8 @@ func _on_restart_pressed() -&gt; void:
                         <li>Ejecuta con <strong>F5</strong>.</li>
                         <li>Muévete hacia la derecha. Deberías ver que las capas de fondo se mueven a distintas
                             velocidades: la lejana más despacio, la cercana más rápido.</li>
+                        <li>Si no ves nada nuevo, mira el apartado 4.3: casi siempre es que
+                            <code>Background</code> está tapando las capas.</li>
                     </ol>
                     <div id="proto" class="lab"></div>
 
