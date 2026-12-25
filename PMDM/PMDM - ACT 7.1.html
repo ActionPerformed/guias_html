@@ -1091,9 +1091,10 @@ func game_over() -&gt; void:
                         <li>En <strong>Visible</strong>, desmarca la casilla (el botón estará oculto hasta que sea
                             necesario).</li>
                     </ol>
-                    <p><strong>Sustituye <code>hud.gd</code> por esta versión completa</strong> (conserva las funciones
-                        anteriores, añade el botón y reemplaza <code>show_message</code> por
-                        <code>show_game_over</code>):</p>
+                    <p><strong>Sustituye <code>hud.gd</code> por esta versión completa</strong>: conserva las
+                        funciones que ya tenías (<code>update_score</code>, <code>update_health</code>,
+                        <code>show_message</code> y <code>hide_message</code> <strong>siguen ahí</strong>) y
+                        <strong>añade</strong> el botón y una función nueva, <code>show_game_over</code>.</p>
                     <pre><code class="language-gdscript">extends CanvasLayer
 
 @onready var score_label: Label = $ScoreLabel
@@ -1112,9 +1113,20 @@ func update_score(new_score: int) -&gt; void:
 func update_health(new_health: int) -&gt; void:
     health_label.text = &quot;Health: &quot; + str(new_health)
 
-func show_game_over() -&gt; void:
-    message_label.text = &quot;Game Over&quot;
+# La del apartado 2.4, tal cual: sirve para CUALQUIER mensaje.
+func show_message(text: String) -&gt; void:
+    message_label.text = text
     message_label.visible = true
+
+# La del apartado 2.4, tal cual, y ahora además oculta el botón.
+func hide_message() -&gt; void:
+    message_label.visible = false
+    restart_button.visible = false
+
+# Nueva en este apartado: el Game Over en concreto.
+# Reutiliza show_message en vez de repetir su código.
+func show_game_over() -&gt; void:
+    show_message(&quot;Game Over&quot;)
     restart_button.visible = true
 
 func _on_restart_pressed() -&gt; void:
@@ -1122,7 +1134,22 @@ func _on_restart_pressed() -&gt; void:
     get_tree().paused = false
     get_tree().reload_current_scene()
 </code></pre>
+                    <blockquote>
+                        <p><strong>Fíjate en que nada se ha perdido.</strong> <code>show_message</code> y
+                            <code>hide_message</code> siguen en el fichero, y <code>show_game_over</code> no repite
+                            su código: la llama. Así el texto y la visibilidad se gestionan en un único sitio, y
+                            cualquier otro mensaje que quieras mostrar («¡Nivel superado!», «¡Vida extra!») sale
+                            con <code>show_message("...")</code> sin tocar nada más.</p>
+                    </blockquote>
                     <p><strong>Reemplaza la función <code>game_over()</code> en <code>level1.gd</code>:</strong></p>
+                    <blockquote>
+                        <p><strong>Hazlo en el mismo momento.</strong> La <code>game_over()</code> del apartado 2.6
+                            llamaba a <code>show_message()</code>; ahora llama a <code>show_game_over()</code>, que es
+                            la que además muestra el botón de reinicio. Si sustituyes <code>hud.gd</code> y te
+                            aparece el error <strong>«Invalid call. Nonexistent function 'show_message' in base
+                            'CanvasLayer'»</strong>, es que todavía tienes la <code>game_over()</code> antigua:
+                            cámbiala por la de abajo.</p>
+                    </blockquote>
                     <pre><code class="language-gdscript">func game_over() -&gt; void:
     hud.show_game_over()
     get_tree().paused = true
@@ -1461,6 +1488,7 @@ recoger monedas y evitar enemigos.
                                     <code>Layer = 10</code> (o un valor superior al del juego).</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span><code>hud.gd</code> tiene funciones
                                     <code>update_score</code>, <code>update_health</code>,
+                                    <code>show_message</code>, <code>hide_message</code> y
                                     <code>show_game_over</code>.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span><code>RestartButton</code> tiene
                                     <code>Process Mode = Always</code> (para funcionar con el juego
@@ -1528,6 +1556,15 @@ recoger monedas y evitar enemigos.
                                 <td>El juego está pausado y el botón no tiene <code>Process Mode = Always</code></td>
                                 <td>Selecciona <code>RestartButton</code> → Inspector → <strong>Process Mode</strong> →
                                     <strong>Always</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td>Error «Invalid call. Nonexistent function 'show_message' in base 'CanvasLayer'»</td>
+                                <td>Se sustituyó <code>hud.gd</code> en el apartado 3.2, pero
+                                    <code>level1.gd</code> sigue llamando a <code>show_message()</code> en
+                                    <code>game_over()</code></td>
+                                <td>En <code>level1.gd</code>, cambia <code>game_over()</code> para que llame a
+                                    <code>hud.show_game_over()</code> (la función que además muestra el botón de
+                                    reinicio).</td>
                             </tr>
                             <tr>
                                 <td>El reinicio no funciona</td>
