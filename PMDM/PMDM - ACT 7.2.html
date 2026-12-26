@@ -1024,14 +1024,16 @@ uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 flash_color : source_color = vec3(1.0, 1.0, 1.0);
 
 void fragment() {
-    // Leer el color original del sprite
-    vec4 base = texture(TEXTURE, UV);
+    // COLOR ya llega con el color del sprite (textura x modulate).
+    // No hace falta muestrear TEXTURE a mano: así funciona igual con
+    // un Sprite2D y con un AnimatedSprite2D (que usa AtlasTexture).
+    vec3 base = COLOR.rgb;
 
     // Mezclar el color original con el color del flash
-    vec3 mixed_rgb = mix(base.rgb, flash_color, flash);
+    vec3 mixed_rgb = mix(base, flash_color, flash);
 
-    // Mantener el alpha original (para no perder la transparencia)
-    COLOR = vec4(mixed_rgb, base.a);
+    // Escribir solo el RGB: el alpha original se mantiene
+    COLOR.rgb = mixed_rgb;
 }
 </code></pre>
                     <p><strong>Explicación:</strong></p>
@@ -1042,17 +1044,24 @@ void fragment() {
                         <li><code>uniform vec3 flash_color</code>: el color al que se mezcla el sprite.
                             <code>source_color</code> indica que es un color.</li>
                         <li><code>fragment()</code>: función que se ejecuta por cada píxel del sprite.</li>
-                        <li><code>texture(TEXTURE, UV)</code>: lee el color original del sprite.</li>
-                        <li><code>mix(base.rgb, flash_color, flash)</code>: mezcla el color original con el color del
+                        <li><code>COLOR.rgb</code>: al empezar <code>fragment()</code>, <code>COLOR</code> ya
+                            contiene el color del sprite (la textura multiplicada por el modulate). Por eso no
+                            escribimos <code>texture(TEXTURE, UV)</code>: las frames de un
+                            <code>AnimatedSprite2D</code> son <code>AtlasTexture</code>, y al muestrear la textura a
+                            mano se leería el atlas entero en vez del frame.</li>
+                        <li><code>mix(base, flash_color, flash)</code>: mezcla el color original con el color del
                             flash según el valor de <code>flash</code>. Si <code>flash = 0</code>, se ve el sprite
                             normal; si <code>flash = 1</code>, se ve completamente del color del flash.</li>
-                        <li><code>COLOR = vec4(mixed_rgb, base.a)</code>: asigna el color final, manteniendo el alpha
-                            original.</li>
+                        <li><code>COLOR.rgb = mixed_rgb</code>: asigna el color final. Al escribir solo
+                            <code>rgb</code>, el canal alfa (la transparencia) se conserva.</li>
                     </ul>
                     <h3>2.3 Aplicar el shader al jugador</h3>
                     <ol>
                         <li>Abre <code>player.tscn</code>.</li>
-                        <li>Selecciona el nodo <code>Sprite2D</code> del jugador.</li>
+                        <li>Selecciona el nodo <code>AnimatedSprite2D</code> del jugador. <strong>Es este nodo y no
+                            otro</strong>: desde la Guía 6.1 el personaje se dibuja con el
+                            <code>AnimatedSprite2D</code> (el <code>Sprite2D</code> original se borró), y el material
+                            hay que ponerlo en el nodo que realmente dibuja al jugador.</li>
                         <li>En el Inspector, busca <strong>Material</strong> y haz clic en <code>&lt;empty&gt;</code> →
                             <strong>New ShaderMaterial</strong>.</li>
                         <li>Haz clic en el recurso <code>ShaderMaterial</code> para editarlo.</li>
@@ -1060,31 +1069,42 @@ void fragment() {
                             selecciona <code>hit_flash.gdshader</code>.</li>
                     </ol>
                     <blockquote>
+                        <p><strong>Si el material lo pones en otro nodo, el jugador no parpadeará.</strong> Un material
+                            solo afecta al nodo que lo tiene: si lo asignas al <code>AnimatedSprite2D</code> pero lees
+                            el material de otro nodo (o al revés), el <code>set_shader_parameter()</code> no llega al
+                            material que se está dibujando.</p>
+                    </blockquote>
+                    <blockquote>
                         <p><strong>Advertencia importante:</strong> Si asignas el mismo <code>ShaderMaterial</code> a
                             varios nodos (por ejemplo, al jugador y a un enemigo), el
                             <code>set_shader_parameter()</code> cambiará el parámetro <strong>globalmente</strong> para
                             todos ellos. Para este proyecto solo lo usa el jugador, así que no hay problema. Si en el
                             futuro quieres que cada enemigo tenga su propio flash independiente, deberás asignar una
-                            copia en <code>_ready()</code> (<code>sprite.material = sprite.material.duplicate()</code>)
+                            copia en <code>_ready()</code> (<code>animated_sprite.material =
+                            animated_sprite.material.duplicate()</code>)
                             para que cada nodo tenga la suya.</p>
                     </blockquote>
                     <h3>2.4 Activar el flash desde el código</h3>
                     <p>Añade esta función a <code>player.gd</code>:</p>
-                    <pre><code class="language-gdscript">@onready var sprite: Sprite2D = $Sprite2D
-
-func flash_damage() -&gt; void:
-    var mat := sprite.material as ShaderMaterial
+                    <pre><code class="language-gdscript">func flash_damage() -&gt; void:
+    var mat := animated_sprite.material as ShaderMaterial
     if mat:
         mat.set_shader_parameter(&quot;flash&quot;, 1.0)
         # 2º parámetro (process_always): el temporizador sigue aunque el juego esté pausado
         await get_tree().create_timer(0.1, true).timeout
         mat.set_shader_parameter(&quot;flash&quot;, 0.0)
 </code></pre>
+                    <p>La variable <code>animated_sprite</code> ya existe: la declaraste en la Guía 6.1
+                        (<code>@onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D</code>). No hace
+                        falta declarar ninguna más.</p>
                     <p><strong>Explicación:</strong></p>
                     <ul>
-                        <li><code>sprite.material as ShaderMaterial</code>: obtiene el material del
-                            <code>Sprite2D</code>. La variable se llama <code>mat</code> porque <code>material</code> ya
-                            es una propiedad de <code>CanvasItem</code>.</li>
+                        <li><code>animated_sprite.material as ShaderMaterial</code>: obtiene el material del
+                            <code>AnimatedSprite2D</code>, que es el nodo donde pusiste el material en el 2.3. La
+                            variable local se llama <code>mat</code> porque <code>material</code> ya es una propiedad
+                            de <code>CanvasItem</code>. El <code>as ShaderMaterial</code> devuelve
+                            <code>null</code> si el material no es de ese tipo, y el <code>if mat</code> evita el
+                            error.</li>
                         <li><code>mat.set_shader_parameter("flash", 1.0)</code>: activa el flash.</li>
                         <li><code>await get_tree().create_timer(0.1, true).timeout</code>: espera 0,1 s. La firma es
                             <code>create_timer(time_sec, process_always, process_in_physics, ignore_time_scale)</code>:
@@ -1115,7 +1135,7 @@ func flash_damage() -&gt; void:
 
                     <h3>Autoevaluación 2</h3>
                     <p><strong>Pregunta:</strong> En el shader, ¿qué hace la función
-                        <code>mix(base.rgb, flash_color, flash)</code>? Si <code>flash</code> vale <code>0.5</code> y
+                        <code>mix(base, flash_color, flash)</code>? Si <code>flash</code> vale <code>0.5</code> y
                         <code>flash_color</code> es blanco <code>(1, 1, 1)</code>, ¿qué color resultante se obtiene para
                         un píxel originalmente rojo <code>(1, 0, 0)</code>?</p>
                     <details>
@@ -1501,7 +1521,7 @@ func flash_damage() -&gt; void:
                                     <code>jumped</code> y <code>level1.gd</code> la conecta para reproducir
                                     <code>JumpSound</code>.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span><code>hit_flash.gdshader</code> existe y está
-                                    aplicado al <code>Sprite2D</code> del jugador como
+                                    aplicado al <code>AnimatedSprite2D</code> del jugador como
                                     <code>ShaderMaterial</code>.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span><code>player.gd</code> tiene la función
                                     <code>flash_damage()</code> que activa y desactiva el parámetro <code>flash</code>
@@ -1557,10 +1577,20 @@ func flash_damage() -&gt; void:
                             </tr>
                             <tr>
                                 <td>El shader no hace nada</td>
-                                <td>El <code>ShaderMaterial</code> no está aplicado al <code>Sprite2D</code>, o
+                                <td>El <code>ShaderMaterial</code> no está aplicado al <code>AnimatedSprite2D</code>, o
                                     <code>flash</code> está en 0</td>
-                                <td>Selecciona <code>Sprite2D</code> → Inspector → <strong>Material</strong> debe ser un
-                                    <code>ShaderMaterial</code> con <code>hit_flash.gdshader</code>.</td>
+                                <td>Selecciona <code>AnimatedSprite2D</code> → Inspector → <strong>Material</strong>
+                                    debe ser un <code>ShaderMaterial</code> con
+                                    <code>hit_flash.gdshader</code>.</td>
+                            </tr>
+                            <tr>
+                                <td>El jugador no parpadea al recibir daño</td>
+                                <td>El material está en un nodo, pero el código lee el material de otro (por ejemplo, se
+                                    aplicó al <code>AnimatedSprite2D</code> y el script busca un
+                                    <code>Sprite2D</code> que ya no existe)</td>
+                                <td>En <code>player.gd</code>, usa <code>animated_sprite.material</code> (la variable que
+                                    ya tienes del apartado 3 de la 6.1) y comprueba que el material esté en el nodo
+                                    <code>AnimatedSprite2D</code>.</td>
                             </tr>
                             <tr>
                                 <td>El flash no se desactiva</td>
