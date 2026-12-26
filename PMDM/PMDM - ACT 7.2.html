@@ -834,7 +834,24 @@
                                 <li><code>MusicPlayer</code> (con <code>bgm.ogg</code>)</li>
                             </ul>
                         </li>
+                        <li><strong>Haz que <code>GameOverSound</code> y <code>HurtSound</code> suenen con el juego
+                            en pausa.</strong> Selecciona <code>GameOverSound</code> → Inspector →
+                            <strong>Process Mode</strong> → <strong>Always</strong>. Repite lo mismo con
+                            <code>HurtSound</code>.</li>
                     </ol>
+                    <blockquote>
+                        <p><strong>Este paso es obligatorio y va aquí, no después.</strong> Cuando el jugador muere, el
+                            nivel pone el árbol en pausa (<code>get_tree().paused = true</code>) y Godot
+                            <strong>silencia automáticamente los <code>AudioStreamPlayer</code> que heredan ese
+                            estado</strong>: el sonido de Game Over se queda en silencio y parece que el código está
+                            mal. Con <strong>Process Mode = Always</strong> el motor no pausa el stream y se oye.
+                            Es el mismo ajuste que hiciste con el botón <code>Restart</code> en la Guía 7.1, por el
+                            mismo motivo.</p>
+                        <p>Por qué <code>HurtSound</code> también lo necesita: en el último golpe se reproduce el
+                            sonido de daño <strong>y en el mismo instante</strong> el juego se pausa. Si el
+                            <code>HurtSound</code> hereda el estado de pausa, ese último «¡auch!» también se
+                            pierde.</p>
+                    </blockquote>
                     <p>Tu árbol de escena debería incluir estos nodos como hijos de <code>Level1</code>:</p>
                     <pre><code>Level1 (Node2D)
 ├── ... (Terrain, Player, Enemy, HUD, Parallax, etc.)
@@ -895,15 +912,27 @@ func take_damage() -&gt; void:
 func game_over() -&gt; void:
     hud.show_game_over()
     music_player.stop()
+    # Suena primero y despues se pausa el juego.
+    # Para que se oiga, GameOverSound necesita Process Mode = Always (paso 3 del 1.3).
     gameover_sound.play()
     get_tree().paused = true
 </code></pre>
                     <blockquote>
                         <p><strong>Atención a la pausa:</strong> <code>get_tree().paused = true</code> también detiene
-                            los <code>AudioStreamPlayer</code>, así que <code>GameOverSound</code> no se oiría.
-                            Selecciona <code>GameOverSound</code> (y <code>HurtSound</code>, para el último golpe) →
-                            Inspector → <strong>Process Mode</strong> → <strong>Always</strong>.</p>
+                            los <code>AudioStreamPlayer</code>, así que <code>GameOverSound</code> no se oiría. Ya lo
+                            has resuelto en el <strong>paso 3 del apartado 1.3</strong>, poniendo
+                            <code>Process Mode = Always</code> en <code>GameOverSound</code> y
+                            <code>HurtSound</code>.</p>
+                        <p>Si prefieres hacerlo por código en vez de en el Inspector, sustituye ese paso del 1.3 por
+                            estas dos líneas en <code>_ready()</code> de <code>level1.gd</code>:</p>
                     </blockquote>
+                    <pre><code class="language-gdscript">func _ready() -&gt; void:
+    # Estos dos sonidos suenan aunque el juego esté en pausa
+    gameover_sound.process_mode = Node.PROCESS_MODE_ALWAYS
+    hurt_sound.process_mode = Node.PROCESS_MODE_ALWAYS
+    ...</code></pre>
+                    <p>El <code>Process Mode</code> es una propiedad del nodo, así que las dos formas son
+                        equivalentes. Haz <strong>una</strong> de las dos, no las dos.</p>
                     <h3>1.6 Sonido de salto (con señal, más limpio)</h3>
                     <p>El sonido de salto debe reproducirse cuando el jugador salta. En lugar de que
                         <code>player.gd</code> busque el nodo <code>JumpSound</code> en la escena (frágil si la
@@ -1541,8 +1570,11 @@ func flash_damage() -&gt; void:
                             </tr>
                             <tr>
                                 <td>No se oye el sonido de Game Over</td>
-                                <td>El árbol se pausa y el <code>AudioStreamPlayer</code> también</td>
-                                <td><strong>Process Mode → Always</strong> en <code>GameOverSound</code>.</td>
+                                <td>El árbol se pausa y el <code>AudioStreamPlayer</code> también: Godot silencia
+                                    automáticamente los reproductores que heredan el estado de pausa</td>
+                                <td><strong>Process Mode → Always</strong> en <code>GameOverSound</code> (paso 3 del
+                                    apartado 1.3). Haz lo mismo con <code>HurtSound</code>, o el último golpe también
+                                    sale mudo.</td>
                             </tr>
                             <tr>
                                 <td>La exportación avisa de ETC2/ASTC</td>
