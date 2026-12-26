@@ -718,20 +718,20 @@
 <body>
     <div class="wrap">
         <nav><b>GODOT 4.8</b><a href="#s0">0. Qué vas a construir en esta guí</a><a href="#s1">1. Audio: efectos de
-                sonido y músi</a><a href="#s2">2. Shader mínimo: parpadeo al reci</a><a href="#s3">3. Exportación a
-                Android</a><a href="#s4">4. Pruebas de funcionamiento y opt</a><a href="#s5">5. Retos de ampliación
-                (opcionales</a><a href="#s6">6. Lista de verificación de entreg</a><a href="#s7">7. Problemas frecuentes
-                y solucion</a><a href="#s8">8. Cierre del curso</a>
+                sonido y músi</a><a href="#s2">2. Shader mínimo: parpadeo al reci</a><a href="#s3">3. Controles táctiles
+                para el mó</a><a href="#s4">4. Exportación a Android</a><a href="#s5">5. Pruebas de funcionamiento y
+                opt</a><a href="#s6">6. Retos de ampliación (opcionales</a><a href="#s7">7. Lista de verificación de
+                entreg</a><a href="#s8">8. Problemas frecuentes y solucion</a><a href="#s9">9. Cierre del curso</a>
             <div class="prog">Lista de verificación<div class="bar"><i id="pb"></i></div><span id="pt">0 / 0</span>
             </div>
         </nav>
         <main>
             <header class="hero">
                 <div class="chips"><span>DAM</span><span>Godot 4.8 stable</span><span>Actividad 7.2 · 4 de
-                        4</span><span>4 h</span></div>
+                        4</span><span>5 h</span></div>
                 <h1>Sonido, efectos y al móvil</h1>
-                <p>Añade audio, un shader de daño, exporta el APK y prueba tu juego en un Android. Último paso del
-                    videojuego de plataformas 2D.</p>
+                <p>Añade audio, un shader de daño, controles táctiles, exporta el APK y prueba tu juego en un
+                    Android. Último paso del videojuego de plataformas 2D.</p>
                 <div class="run" aria-hidden="true"><i></i></div>
             </header>
             <section class="sec" id="s0">
@@ -740,8 +740,8 @@
                     <blockquote>
                         <p><strong>Requisito previo:</strong> haber completado la Guía 7.1 (nivel
                             <code>level1.tscn</code> con monedas, HUD, Game Over, reinicio y parallax).
-                            <strong>Duración:</strong> 4 horas, práctica guiada en aula. <strong>Entregable:</strong> el
-                            juego con sonido y shader de daño, un APK y un registro de pruebas.
+                            <strong>Duración:</strong> 5 horas, práctica guiada en aula. <strong>Entregable:</strong> el
+                            juego con sonido, shader de daño y controles táctiles, un APK y un registro de pruebas.
                         </p>
                     </blockquote>
                     <p>En la Guía 7.1 construiste un prototipo jugable con monedas, puntuación, vida, Game Over y
@@ -750,12 +750,14 @@
                         <li>Añadir <strong>efectos de sonido</strong> para los eventos del juego (salto, moneda, daño,
                             Game Over) y música de fondo.</li>
                         <li>Aplicar un <strong>shader mínimo</strong> para que el jugador parpadee al recibir daño.</li>
+                        <li><strong>Añadir los controles táctiles</strong> para que el juego se pueda jugar en un
+                            móvil sin teclado.</li>
                         <li><strong>Exportar el juego a Android</strong> como APK.</li>
                         <li>Realizar <strong>pruebas de funcionamiento y optimización</strong> básicas.</li>
                         <li>Documentar el proceso de exportación y las pruebas realizadas.</li>
                     </ol>
                     <p>Al terminar, tendrás un juego completo y exportable, listo para instalar en un dispositivo
-                        Android.</p>
+                        Android y jugable sin teclado.</p>
                     <hr />
                 </div>
             </section>
@@ -1149,9 +1151,105 @@ void fragment() {
                 </div>
             </section>
             <section class="sec" id="s3">
-                <h2>3. Exportación a Android</h2>
+                <h2>3. Controles táctiles para el móvil</h2>
                 <div class="body">
-                    <h3>3.1 Requisitos previos</h3>
+                    <h3>3.1 Por qué el juego no se puede jugar todavía</h3>
+                    <p>El <code>player.gd</code> que escribiste en la Guía 6.1 lee las teclas con
+                        <code>Input.get_axis("ui_left", "ui_right")</code> y
+                        <code>Input.is_action_just_pressed("ui_accept")</code>. En un móvil <strong>no hay teclas</strong>,
+                        así que el APK que exportaste en el apartado anterior se abre, se ve el nivel... y el personaje
+                        no se mueve. <strong>No es un fallo del juego: es que le faltan los botones en pantalla.</strong></p>
+                    <p>La solución es <strong>emular</strong> esas teclas con botones que haya en la pantalla
+                        táctil. Y hay una buena noticia: <code>TouchScreenButton</code> puede <strong>activar una
+                        acción de entrada</strong> directamente, así que <strong>no hay que tocar ni una línea del
+                        script del jugador</strong>.</p>
+                    <blockquote>
+                        <p><strong>Importante:</strong> este apartado <strong>no es opcional</strong>. Exportar un juego
+                            que no se puede jugar no cuenta como entrega. Si tu dispositivo de prueba tiene teclado
+                            externo, puedes saltártelo, pero entonces el juego <strong>solo funciona en el aula</strong>,
+                            no en el móvil de un cliente.</p>
+                    </blockquote>
+                    <h3>3.2 Crear los botones táctiles</h3>
+                    <ol>
+                        <li>Abre <code>level1.tscn</code>.</li>
+                        <li>Añade un hijo de <code>Level1</code> → <strong>Add Child Node</strong> →
+                            <strong>CanvasLayer</strong>. Renómbralo a <code>TouchControls</code>.</li>
+                        <li>En su Inspector, pon <strong>Layer = 20</strong> (por encima del HUD, que tiene 10), para
+                            que los botones se dibujan encima de todo.</li>
+                        <li>Añade tres hijos de <code>TouchControls</code> → <strong>Add Child Node</strong> →
+                            <strong>TouchScreenButton</strong>. Renómbralos <code>BtnLeft</code>,
+                            <code>BtnRight</code> y <code>BtnJump</code>.</li>
+                        <li>Selecciona <code>BtnLeft</code> y, en el Inspector:<ul>
+                                <li><strong>Shape</strong>: crea una <code>RectangleShape2D</code> con un tamaño
+                                    aproximado de <code>(120, 120)</code> (es el área táctil: aunque no se vea, es
+                                    lo que recibe el dedo).</li>
+                                <li><strong>Action</strong>: escribe <code>ui_left</code>.</li>
+                                <li><strong>Position</strong>: ponlo abajo a la izquierda, por ejemplo
+                                    <code>(40, 520)</code> (las coordenadas van de origen en la esquina superior
+                                    izquierda).</li>
+                            </ul>
+                        </li>
+                        <li>Repite lo mismo con los otros dos: <code>BtnRight</code> con <strong>Action</strong>
+                            <code>ui_right</code> y posición <code>(180, 520)</code>; <code>BtnJump</code> con
+                            <strong>Action</strong> <code>ui_accept</code> y posición <code>(520, 520)</code>.</li>
+                        <li>En <strong>Visibility Mode</strong> de los tres, deja el valor por defecto
+                            (<code>ALWAYS</code>), para que los botones se vean siempre.</li>
+                    </ol>
+                    <div class="callout">
+                        <p><b>Las coordenadas dependen de tu pantalla.</b> Las que pones arriba valen para un móvil
+                            de 600×960. Si tu dispositivo es más ancho o más alto, los botones se quedan fuera de la
+                            pantalla. Usa el <strong>monitor de dispositivo</strong> de Godot
+                            (<strong>Debug → Visible Collision Shapes</strong> no; lo que sirve es
+                            <strong>Device</strong> en el panel de la derecha, arriba) para ver el tamaño, o simplemente
+                            mueve los botones en el editor hasta que se vean bien.</p>
+                    </div>
+                    <h3>3.3 Darles aspecto de botón</h3>
+                    <p>Un <code>TouchScreenButton</code> sin textura es invisible (aunque funciona). Dale aspecto con
+                        dos imágenes:</p>
+                    <ol>
+                        <li>Para cada uno de los tres botones, en <strong>Texture Normal</strong> haz clic en
+                            <code>&lt;empty&gt;</code> → <strong>Load</strong> y elige una imagen (puedes usar un
+                            círculo o una flecha).</li>
+                        <li>En <strong>Texture Pressed</strong> elige la misma imagen pero con otro tono, para que se
+                            vea qué botón estás pulsando.</li>
+                        <li>Si no tienes imágenes, puedes usar <code>PlaceholderTexture2D</code> de un color
+                            cualquiera: funcionalmente funciona igual, solo que se verá un rectángulo plano.</li>
+                    </ol>
+                    <h3>3.4 Probar los controles táctiles</h3>
+                    <ol>
+                        <li>Guarda todas las escenas.</li>
+                        <li>Ejecuta <code>level1.tscn</code> con <strong>F5</strong>.</li>
+                        <li>En el <strong>monitor de dispositivo</strong> (panel derecho, arriba), cambia el modo a
+                            <strong>Touch</strong> o usa <strong>Emulate Touch From Mouse</strong> en
+                            <strong>Project → Project Settings → Input Devices → Pointing</strong>. Así puedes
+                            probar los botones con el ratón del PC.</li>
+                        <li>Pulsa el botón izquierdo y el derecho: el personaje debe moverse igual que con las
+                            flechas del teclado.</li>
+                        <li>Pulsa el botón de saltar: el personaje debe saltar.</li>
+                    </ol>
+                    <blockquote>
+                        <p><strong>Si los botones no hacen nada:</strong> comprueba que el nodo del botón está dentro
+                            del <code>CanvasLayer</code> <code>TouchControls</code> (no suelto en
+                            <code>Level1</code>) y que su propiedad <strong>Action</strong> está bien escrita
+                            (<code>ui_left</code>, <code>ui_right</code>, <code>ui_accept</code>, en minúsculas).</p>
+                    </blockquote>
+                    <h3>Autoevaluación 3</h3>
+                    <p><strong>Pregunta:</strong> ¿Por qué los botones táctiles no necesitan cambiar el código del
+                        jugador, que sigue leyendo <code>Input.get_axis("ui_left", "ui_right")</code>?</p>
+                    <details>
+                        <summary>Ver respuesta orientativa</summary>
+                        <p>Porque <code>TouchScreenButton</code> <strong>no simula una tecla</strong>: activa la
+                            <strong>acción</strong> de entrada que tenga en su propiedad <code>Action</code>, y el
+                            <code>Input.get_axis()</code> del jugador lee esas acciones igual que leería el teclado. Si
+                            el jugador usara <code>Input.is_key_pressed(KEY_LEFT)</code> (una tecla concreta), los
+                            botones <strong>no</strong> funcionarían: por eso el script usa acciones y no teclas.</p>
+                    </details>
+                </div>
+            </section>
+            <section class="sec" id="s4">
+                <h2>4. Exportación a Android</h2>
+                <div class="body">
+                    <h3>4.1 Requisitos previos</h3>
                     <p>Para exportar a Android necesitas:</p>
                     <ol>
                         <li><strong>OpenJDK 17</strong> (o superior) instalado.</li>
@@ -1172,7 +1270,7 @@ void fragment() {
                             automáticamente. Se recomienda usar esta opción antes de recurrir a la configuración manual.
                         </p>
                     </blockquote>
-                    <h3>3.2 Configuración automática (recomendada en Godot 4.8)</h3>
+                    <h3>4.2 Configuración automática (recomendada en Godot 4.8)</h3>
                     <ol>
                         <li>En el editor de Godot, ve a <strong>Project → Setup Android Build...</strong>.</li>
                         <li>Godot mostrará un diálogo que ofrece descargar e instalar el <strong>Android SDK</strong> y
@@ -1182,9 +1280,9 @@ void fragment() {
                     </ol>
                     <blockquote>
                         <p><strong>Si el asistente no aparece o falla</strong>, usa la configuración manual de la
-                            sección 3.3.</p>
+                            sección 4.3.</p>
                     </blockquote>
-                    <h3>3.3 Configuración manual (si la automática no está disponible)</h3>
+                    <h3>4.3 Configuración manual (si la automática no está disponible)</h3>
                     <p><strong>Instalar OpenJDK 17:</strong></p>
                     <ol>
                         <li>Ve a <strong>adoptium.net/temurin/releases</strong> y descarga <strong>OpenJDK 17</strong>
@@ -1215,7 +1313,7 @@ void fragment() {
                             </ul>
                         </li>
                     </ol>
-                    <h3>3.4 Instalar las plantillas de exportación</h3>
+                    <h3>4.4 Instalar las plantillas de exportación</h3>
                     <ol>
                         <li>Ve a <strong>Editor → Manage Export Templates...</strong>.</li>
                         <li>Pulsa <strong>Download and Install</strong> para tu versión de Godot y espera a que termine.
@@ -1227,7 +1325,7 @@ void fragment() {
                             hace falta para compilar con <strong>Gradle</strong>, por ejemplo para exportar AAB (Reto
                             5). Para el APK de esta práctica bastan las plantillas de exportación.</p>
                     </blockquote>
-                    <h3>3.5 Crear el preset de exportación Android</h3>
+                    <h3>4.5 Crear el preset de exportación Android</h3>
                     <ol>
                         <li>Ve a <strong>Project → Export...</strong>.</li>
                         <li>Haz clic en <strong>Add...</strong> y selecciona <strong>Android</strong>.</li>
@@ -1247,18 +1345,35 @@ void fragment() {
                     <p>Antes de exportar, ve a <strong>Project → Project Settings → Rendering → Textures → VRAM
                             Compression</strong> y activa <strong>Import ETC2 ASTC</strong>: Android lo exige y, si
                         falta, la ventana de exportación lo avisa en rojo.</p>
-                    <h3>3.6 Exportar el APK</h3>
+                    <h3>4.6 Exportar el APK</h3>
                     <ol>
                         <li>En la ventana <strong>Export</strong>, selecciona el preset <strong>Android</strong>.</li>
                         <li>Haz clic en <strong>Export Project</strong>.</li>
                         <li>Elige un nombre para el archivo (por ejemplo, <code>plataformas2d.apk</code>).</li>
-                        <li>Deja <strong>marcado</strong> <strong>Export With Debug</strong>. Una build de
-                            <em>release</em> (desmarcado) exige configurar tu propio keystore de release; sin él, la
-                            exportación falla.</li>
+                        <li>En este mismo diálogo de guardado hay una casilla <strong>Export With Debug</strong>,
+                            <strong>encima de los botones</strong> <strong>Save</strong> y <strong>Cancel</strong>.
+                            <strong>Déjala como esté</strong> (normalmente ya viene desmarcada).<ul>
+                                <li>Si la dejas <strong>desmarcada</strong> (build de <em>release</em>), Godot te pide
+                                    tu propio keystore de release. Como en el 3.5 lo has dejado en blanco, usa el
+                                    <strong>keystore de debug</strong> que trae Godot y la exportación funciona
+                                    igual.</li>
+                                <li>Si la <strong>marcas</strong>, la build sale con depuración activada. Para una
+                                    práctica da igual; lo que <strong>no</strong> sirve es marcarla esperando que
+                                    arregle una exportación que falla: si te pide un keystore de release que no
+                                    tienes, eso se arregla en el 3.5, no aquí.</li>
+                            </ul>
+                        </li>
                         <li>Haz clic en <strong>Save</strong>.</li>
                     </ol>
                     <p>Godot generará el APK en la ubicación que elijas.</p>
-                    <h3>3.7 Instalar el APK en un dispositivo Android</h3>
+                    <blockquote>
+                        <p><strong>¿No ves la casilla?</strong> Es normal que no la veas: no está en la ventana
+                            <strong>Export</strong>, sino en el diálogo de <strong>guardar archivo</strong> que aparece
+                            después de pulsar <strong>Export Project</strong>, justo encima de los botones
+                            <strong>Save</strong> y <strong>Cancel</strong>. Y si tu versión de Godot no la muestra, no
+                            pasa nada: la exportación funciona igual y el APK se genera.</p>
+                    </blockquote>
+                    <h3>4.7 Instalar el APK en un dispositivo Android</h3>
                     <ol>
                         <li>Conecta un dispositivo Android al ordenador con <strong>depuración USB</strong> activada. Se
                             activa en <em>Opciones de desarrollador</em>, que aparecen al pulsar 7 veces sobre
@@ -1277,7 +1392,7 @@ void fragment() {
                             una aplicación con el mismo nombre de paquete pero firmada con una clave diferente.
                             Desinstala la versión anterior antes de instalar la nueva.</p>
                     </blockquote>
-                    <h3>Autoevaluación 3</h3>
+                    <h3>Autoevaluación 4</h3>
                     <p><strong>Pregunta:</strong> ¿Qué diferencia hay entre exportar como <strong>APK</strong> y como
                         <strong>Android App Bundle (AAB)</strong>? ¿Cuál usarías para probar en tu propio móvil y cuál
                         para publicar en Google Play? ¿Qué opción adicional debes activar para exportar AAB?</p>
@@ -1294,10 +1409,10 @@ void fragment() {
                     <hr />
                 </div>
             </section>
-            <section class="sec" id="s4">
-                <h2>4. Pruebas de funcionamiento y optimización</h2>
+            <section class="sec" id="s5">
+                <h2>5. Pruebas de funcionamiento y optimización</h2>
                 <div class="body">
-                    <h3>4.1 Checklist de pruebas funcionales</h3>
+                    <h3>5.1 Checklist de pruebas funcionales</h3>
                     <p>Antes de dar por terminada la actividad, prueba el juego en el dispositivo Android (o en el
                         editor) y verifica:</p>
                     <table>
@@ -1317,6 +1432,17 @@ void fragment() {
                             <tr>
                                 <td>El jugador salta con Espacio</td>
                                 <td>Salta solo en el suelo</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>Los botones táctiles mueven al personaje</td>
+                                <td>Con el botón izquierdo y el derecho, el jugador se mueve igual que con las
+                                    flechas</td>
+                                <td>☐</td>
+                            </tr>
+                            <tr>
+                                <td>El botón táctil de saltar funciona</td>
+                                <td>El jugador salta al pulsar el botón</td>
                                 <td>☐</td>
                             </tr>
                             <tr>
@@ -1392,13 +1518,11 @@ void fragment() {
                         </tbody>
                     </table>
                     <blockquote>
-                        <p><strong>Nota sobre controles táctiles:</strong> El juego actual usa flechas y Espacio, que no
-                            existen en un móvil. Si pruebas en un dispositivo Android sin teclado externo, el juego
-                            <strong>no será jugable</strong> a menos que añadas controles táctiles (ver Reto 1). Para la
-                            entrega mínima, basta con verificar que el APK se instala y ejecuta; los controles táctiles
-                            son una ampliación.</p>
+                        <p><strong>Sobre los controles táctiles:</strong> ya los has añadido en la sección 3, así
+                            que el juego <strong>es jugable en el móvil</strong> sin teclado externo. Si tu dispositivo
+                            de prueba tiene teclado, puedes comprobarlo también con las flechas.</p>
                     </blockquote>
-                    <h3>4.2 Medición del rendimiento</h3>
+                    <h3>5.2 Medición del rendimiento</h3>
                     <p>Antes de optimizar, <strong>mide</strong>. Godot incluye un <strong>Monitor de
                             Rendimiento</strong> que muestra FPS, uso de memoria, número de nodos, etc.</p>
                     <ol>
@@ -1418,7 +1542,7 @@ void fragment() {
 - Número de nodos en escena: ~25
 - Observaciones: sin caídas de FPS durante la partida
 </code></pre>
-                    <h3>4.3 Optimización básica</h3>
+                    <h3>5.3 Optimización básica</h3>
                     <p>Para un proyecto de este tamaño, la optimización más importante es <strong>evitar crear y
                             destruir nodos innecesariamente</strong>. Algunas prácticas recomendadas:</p>
                     <p><strong>1. Limitar el número de enemigos</strong></p>
@@ -1435,11 +1559,11 @@ void fragment() {
                     <p><strong>4. No abusar de <code>_process</code></strong></p>
                     <p>El script del enemigo usa <code>_physics_process</code>, que es correcto para movimiento y
                         colisiones. Evita poner lógica pesada en <code>_process</code> si no es necesaria.</p>
-                    <h3>4.4 Registro de pruebas</h3>
+                    <h3>5.4 Registro de pruebas</h3>
                     <p>Crea un archivo <code>pruebas.md</code> (o un documento en tu cuaderno) con una tabla como la de
-                        la sección 4.1, marcando cada prueba como superada o fallida, y anotando cualquier problema
-                        encontrado y su solución. Incluye también la medición de rendimiento de la sección 4.2.</p>
-                    <h3>Autoevaluación 4</h3>
+                        la sección 5.1, marcando cada prueba como superada o fallida, y anotando cualquier problema
+                        encontrado y su solución. Incluye también la medición de rendimiento de la sección 5.2.</p>
+                    <h3>Autoevaluación 5</h3>
                     <p><strong>Pregunta:</strong> ¿Por qué es importante probar el juego en un <strong>dispositivo
                             Android real</strong> y no solo en el editor de Godot? Nombra al menos dos razones.</p>
                     <details>
@@ -1456,18 +1580,16 @@ void fragment() {
                     <hr />
                 </div>
             </section>
-            <section class="sec" id="s5">
-                <h2>5. Retos de ampliación (opcionales)</h2>
+            <section class="sec" id="s6">
+                <h2>6. Retos de ampliación (opcionales)</h2>
                 <div class="body">
-                    <h3>Reto 1: Controles táctiles para Android (nivel básico)</h3>
-                    <p>El juego actual usa flechas y Espacio, que no existen en un móvil. Añade botones en pantalla
-                        (izquierda, derecha, saltar) usando <code>TouchScreenButton</code> o <code>Button</code> en el
-                        HUD.</p>
-                    <p><strong>Pista:</strong> usa <code>TouchScreenButton</code> (admite varios dedos a la vez;
-                        <code>Button</code> no) dentro de un <code>CanvasLayer</code> y asigna en su propiedad
-                        <strong>Action</strong> <code>ui_left</code>, <code>ui_right</code> y <code>ui_accept</code>: el
-                        script del jugador funciona sin cambiar una línea. Dale a cada botón una textura de al menos 48
-                        dp.</p>
+                    <h3>Reto 1: Botón de reinicio en el HUD (nivel básico)</h3>
+                    <p>Ahora que el juego se juega en el móvil,添 añade un botón para reiniciar la partida sin
+                        esperar a morir.</p>
+                    <p><strong>Pista:</strong> el <code>RestartButton</code> de la 7.1 ya llama a
+                        <code>reload_current_scene()</code>. Añade otro <code>Button</code> al HUD que llame a la misma
+                        función, y recuerda quitar la pausa antes de recargar (<code>get_tree().paused = false</code>).
+                        Necesita <strong>Process Mode = Always</strong> para funcionar con el juego pausado.</p>
                     <h3>Reto 2: Sonido de moneda con variación (nivel intermedio)</h3>
                     <p>Haz que el sonido de moneda tenga un <code>pitch_scale</code> ligeramente aleatorio cada vez que
                         se reproduce, para que no suene idéntico.</p>
@@ -1500,8 +1622,8 @@ void fragment() {
                     <hr />
                 </div>
             </section>
-            <section class="sec" id="s6">
-                <h2>6. Lista de verificación de entrega</h2>
+            <section class="sec" id="s7">
+                <h2>7. Lista de verificación de entrega</h2>
                 <div class="body">
                     <ul>
                         <li><label class="ck"><input type="checkbox"><span><code>JumpSound</code>,
@@ -1531,10 +1653,15 @@ void fragment() {
                                     jugador.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span>El APK se ha exportado correctamente y se
                                     instala en un dispositivo Android.</span></label></li>
-                        <li><label class="ck"><input type="checkbox"><span>El juego se ejecuta en Android (con teclado
-                                    externo o controles táctiles si los añadiste).</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>El juego se ejecuta y <strong>se juega
+                                    en Android</strong> sin teclado externo: los botones táctiles de la sección 3
+                                    mueven al personaje y saltan.</span></label></li>
+                        <li><label class="ck"><input type="checkbox"><span>Los tres <code>TouchScreenButton</code>
+                                    (<code>BtnLeft</code>, <code>BtnRight</code>, <code>BtnJump</code>) están en el
+                                    <code>CanvasLayer</code> <code>TouchControls</code> con sus acciones
+                                    <code>ui_left</code>, <code>ui_right</code> y <code>ui_accept</code>.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span>Has completado la tabla de pruebas de la
-                                    sección 4.1 y la has guardado en <code>pruebas.md</code>.</span></label></li>
+                                    sección 5.1 y la has guardado en <code>pruebas.md</code>.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span>Has anotado la medición de rendimiento (FPS,
                                     nodos) en <code>pruebas.md</code>.</span></label></li>
                         <li><label class="ck"><input type="checkbox"><span>Has respondido las preguntas de
@@ -1543,8 +1670,8 @@ void fragment() {
                     <hr />
                 </div>
             </section>
-            <section class="sec" id="s7">
-                <h2>7. Problemas frecuentes y soluciones</h2>
+            <section class="sec" id="s8">
+                <h2>8. Problemas frecuentes y soluciones</h2>
                 <div class="body">
                     <table>
                         <thead>
@@ -1607,6 +1734,29 @@ void fragment() {
                                     sale mudo.</td>
                             </tr>
                             <tr>
+                                <td>En el móvil el juego se ve pero el personaje no se mueve</td>
+                                <td>Faltan los botones táctiles: el <code>player.gd</code> lee
+                                    <code>ui_left</code>, <code>ui_right</code> y <code>ui_accept</code>, y en un
+                                    móvil no hay teclas que las pulsen</td>
+                                <td>Añade los <code>TouchScreenButton</code> de la sección 3 (uno por acción) dentro
+                                    del <code>CanvasLayer</code> <code>TouchControls</code>. El script del jugador no
+                                    se toca.</td>
+                            </tr>
+                            <tr>
+                                <td>Los botones táctiles no responden</td>
+                                <td>El <code>TouchScreenButton</code> está fuera del <code>CanvasLayer</code>, o su
+                                    propiedad <strong>Action</strong> está mal escrita</td>
+                                <td>Déjalo como hijo de <code>TouchControls</code> y comprueba que las acciones sean
+                                    exactamente <code>ui_left</code>, <code>ui_right</code> y <code>ui_accept</code>
+                                    (en minúsculas).</td>
+                            </tr>
+                            <tr>
+                                <td>Los botones se salen de la pantalla del móvil</td>
+                                <td>Las posiciones se fijaron para una pantalla concreta</td>
+                                <td>Usa el monitor de dispositivo (arriba en el panel derecho) para ver el tamaño real
+                                    y mueve los botones en el editor.</td>
+                            </tr>
+                            <tr>
                                 <td>La exportación avisa de ETC2/ASTC</td>
                                 <td>Falta la compresión de texturas para móvil</td>
                                 <td>Activa <strong>Import ETC2 ASTC</strong> en Project Settings.</td>
@@ -1650,8 +1800,8 @@ void fragment() {
                     <hr />
                 </div>
             </section>
-            <section class="sec" id="s8">
-                <h2>8. Cierre del curso</h2>
+            <section class="sec" id="s9">
+                <h2>9. Cierre del curso</h2>
                 <div class="body">
                     <p>En esta guía has:</p>
                     <ol>
@@ -1659,6 +1809,8 @@ void fragment() {
                             <strong>música de fondo</strong> en bucle.</li>
                         <li>Aplicado un <strong>shader mínimo</strong> de parpadeo al recibir daño, con temporizador que
                             respeta la pausa.</li>
+                        <li><strong>Añadido los controles táctiles</strong> con <code>TouchScreenButton</code>, de modo
+                            que el juego se juega en el móvil sin tocar el script del jugador.</li>
                         <li><strong>Exportado el juego a Android</strong> como APK, usando la configuración automática
                             de Godot 4.8 cuando está disponible.</li>
                         <li>Realizado <strong>pruebas de funcionamiento</strong> y <strong>medición de
@@ -1668,8 +1820,8 @@ void fragment() {
                     <p>Con esto, has completado el recorrido del curso: desde un personaje que se mueve y salta
                         (Act.6.1) hasta un juego completo con audio, efectos visuales y exportación móvil (Act.7.2). El
                         proyecto que tienes ahora es una <strong>base sólida</strong> sobre la que puedes seguir
-                        trabajando por tu cuenta: añadir más niveles, nuevos enemigos, controles táctiles, más efectos,
-                        etc.</p>
+                        trabajando por tu cuenta: añadir más niveles, nuevos enemigos, más efectos de sonido, un menú
+                        de pausa, etc.</p>
                     <blockquote>
                         <p><strong>Recuerda:</strong> el código de esta guía es una base. Los retos de ampliación son el
                             espacio donde puedes experimentar. Si algo no funciona, lee el mensaje de la pestaña
@@ -1761,7 +1913,7 @@ void fragment() {
             $('#fl').oninput = e => { flash = +e.target.value; draw() }; $('#fc').oninput = draw;
             $('#fd').onclick = () => { flash = 1; draw(); setTimeout(() => { flash = 0; draw() }, 100) }; draw();
         })();
-        /* ===== H. Registro de pruebas interactivo (sobre la tabla 4.1) ===== */
+        /* ===== H. Registro de pruebas interactivo (sobre la tabla 5.1) ===== */
         (function () {
             const tabla = $$('table').find(t => t.textContent.includes('☐')); if (!tabla) return;
             const EST = ['☐ Pendiente', '✅ Superada', '❌ Fallida'], filas = $$('tbody tr', tabla);
